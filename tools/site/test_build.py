@@ -593,7 +593,7 @@ class SmallPagesTest(unittest.TestCase):
 
     def test_guide_pictures_have_slots(self):
         bodies = "".join(body for _, _, body in guide.SECTIONS)
-        self.assertEqual(len(guide.PICTURES), 16)
+        self.assertEqual(len(guide.PICTURES), 17)
         for slot in guide.PICTURES:
             self.assertEqual(bodies.count(f"{{pic:{slot}}}"), 1, slot)
 

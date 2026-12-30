@@ -14,10 +14,10 @@ guide_pictures:
   win-download: win-download.png
   linux-terminal: linux-terminal.png
   first-games: first-games.png
-  steam-copy: steam-copy.png
   pick-tick: pick-tick.png
   play-button: play-button.png
   update-all: update-all.png
+  whats-new: whats-new.png
 
 # Pictures that are stand-ins for now.
 standins: []
