@@ -164,7 +164,13 @@ SECTIONS = [
 <li>On Steam, always start the modded game from CWAN's Play button or from the "Wobbly Life (modded)" shortcut. Steam's own Play button starts the game without mods.</li>
 <li>On the Xbox app version, the first start with mods takes a minute or two, and you need to be online for it. The screen may stay black for a while. That's normal, so don't close it. Later starts are faster.</li>
 </ul>
-<p>In the game, press F2 to open the mods menu.</p>{pic:play-ingame}"""),
+<p>In the game, press F2 to open the mods menu.</p>{pic:play-ingame}
+<h4>In the game</h4>
+<ul>
+<li>F2 opens the mods menu, which lists every mod with settings.</li>
+<li>F6 opens the console, where you can type commands.</li>
+<li>Each mod's page on the <a href="../mods/">Mods page</a> says how to use it.</li>
+</ul>"""),
     ("update", False, """<ol>
 <li>Open CWAN. It fetches the newest list of mods by itself when it starts. If CWAN has been open for a long time, press "Refresh".</li>
 <li>If any of your mods has a new version, the "Update all" button turns yellow and shows how many. Press it, and the updates go into the queue.{next}{pic:update-all}
@@ -173,6 +179,9 @@ SECTIONS = [
 </ol>
 <p>When a new version of the app is out, CWAN shows a bar at the top of its window that says "A new CWAN is out." Press "Open the download page", download the new file, close CWAN and open the new one. Your mods, your modded game and your worlds stay. Then delete the old file and keep the new one where it is.{next}</p>
 <p>When Wobbly Life gets an update: on Steam your modded copy stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
+    ("normal-game", False, """<p><b>On Steam:</b> open Steam and press Play there. That starts your normal game, without mods. To play with mods again, press Play in CWAN.</p>
+<p>The normal game and the modded instance each keep their own worlds. A house you buy in the modded instance isn't in the normal game, but it's still there the next time you play with mods.</p>
+<p><b>On the Xbox app:</b> the mods are in the game itself, so you need to remove them first. See <a href="#remove-everything">Remove CWAN and all mods</a>. Your normal worlds then come back.</p>"""),
     ("remove-a-mod", False, """<ol>
 <li>Press "Remove" on the mod's tile. The "Installed" button above the tiles shows only the mods you have.{next}</li>
 <li>Close the game if it's open, then press "Apply changes".{next}</li>
@@ -237,7 +246,8 @@ LAYOUT = [
     ("step", "play", 4, "Play", [("body", "play"), ("done",)]),
     ("head", "later", None, "Later on", []),
     ("later", "update", None, "Update your mods", [("body", "update")]),
+    ("later", "normal-game", None, "Play the normal game", [("body", "normal-game")]),
     ("later", "remove-a-mod", None, "Remove one mod", [("body", "remove-a-mod")]),
-    ("later", "remove-everything", None, "Remove everything", [("body", "remove-everything")]),
+    ("later", "remove-everything", None, "Remove CWAN and all mods", [("body", "remove-everything")]),
     ("later", "help", None, "Something went wrong", [("body", "help")]),
 ]

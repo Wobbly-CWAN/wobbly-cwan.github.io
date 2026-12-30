@@ -56,6 +56,78 @@ taglines:
   LostAndFound: "Dropped an artifact in the sea? It floats, and finds its way back."
   HostTools: "Host bigger online games: up to 16 players, with kick and ban."
 
+# Interim, until the catalog has x_cwan_howto: each mod page's "How to use it". Text between backticks is typed.
+howto:
+  Disasters:
+    - "Start a world on your own or in split screen."
+    - "Press F2 and choose Disasters."
+    - "Choose Tsunami, then press Start."
+    - "You can also start a Tornado, a Supertornado or a Flood. A tornado takes a few minutes to reach you."
+    - "To end a disaster, choose Stop all in the same menu."
+    - "Disasters also come by themselves, about every 45 minutes of play. \"How often disasters come\" changes that or turns it off."
+    - "To use commands instead, press F6 and type `tsunami city`, `tornado super` or `flood`."
+    - "It stays off in online games."
+  CheatsMenu:
+    - "Load a world. Use a new one: a world with cheats never earns Steam achievements again."
+    - "Pause, choose Mods, then Cheats Menu on the This world tab."
+    - "Switch on \"Cheats on in this world\", choose the cheats you want, and press Apply."
+    - "To use commands instead, press F6 and type `cheats on`, then `cheats confirm`."
+    - "Then try `money +500`, `noclip` or `spawn list`."
+    - "Online, the host decides. Weather, time and rules such as no knockouts apply to everyone."
+    - "A friend's own world can lose its achievements too, once a cheat helps them."
+  BuildMode:
+    - "Load a world."
+    - "Press F2 and choose Build mode. You can now fly."
+    - "Hold left click to place an object and fine-tune its position."
+    - "Point at an object and press F to change it."
+    - "Right click takes you back."
+    - "It's for your own games on this PC. You can't build while someone from another PC is in your game."
+  HostTools:
+    - "In the main menu, choose World, then Custom Game. The normal Host button doesn't use this mod."
+    - "Choose how many players can join, up to 16, and press Start."
+    - "In the game, press F8. There you can message, kick and ban players, and close the game to new ones."
+    - "Kicked players can come back. Banned players can't, until you unban them."
+    - "Your settings and bans are saved for next time."
+    - "Your friends don't need this mod."
+  WobblyScript:
+    - "In the main menu, choose World, then Custom Game."
+    - "Under Script packs, tick Tag and choose it as the starting mode. Press Start."
+    - "To stop Tag, press F6 and type `mode none`. `mode tag` starts it again."
+    - "You need at least two players. Split-screen players count."
+    - "Your friends don't need this mod."
+  EasyButtons:
+    - "Walk up to a red button. An outline shows which one you'll press."
+    - "Press F, or Y on a controller."
+    - "It's always on. To change how close you have to be, pause and choose Mods."
+  HelicopterDoors:
+    - "Go to a cargo or rescue helicopter."
+    - "Press F at a red button by the door, or Y on a controller."
+    - "While flying, press C, or left on the D-pad."
+    - "Online, everyone in the game needs this mod."
+  MultipleHouses:
+    - "\"Make this my home\" on a house's sign sets where you start."
+    - "To change the limit, pause and choose Mods. Or press F6 and type `config cwan.multiplehouses Houses.Limit 8`."
+    - "Online, the host sets the limit. Everyone who wants more houses needs the mod."
+  PlayableAreaExpansion:
+    - "It's off until you switch it on. Load a world, pause, and choose Mods, then This world."
+    - "Choose Playable Area Expansion and set how high and how far you can fly."
+    - "Press Apply."
+    - "Online, everyone should have the mod."
+  GraphicsOverhaul:
+    - "It works by itself. Load a world to see the new sky."
+    - "Online, only you see the new sky."
+  VehicleHandling:
+    - "It works by itself. Get in a car and drive."
+    - "To change its settings, pause and choose Mods."
+    - "Online, the host's settings decide how cars drive."
+  LostAndFound:
+    - "It works by itself. Artifacts and mission items float when you drop them in the sea."
+    - "If you leave one behind, it goes back to where you found it."
+    - "Pizza and other job items still sink."
+
+# Their texts already say who needs the mod online, so "Good to know" doesn't add a line.
+no_online_line: [Disasters, BuildMode, MultipleHouses]
+
 # Interim, until the catalog has x_cwan_experimental.
 experimental: [GraphicsOverhaul]
 

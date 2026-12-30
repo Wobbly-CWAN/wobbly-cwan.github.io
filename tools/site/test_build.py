@@ -93,7 +93,7 @@ class CatalogTest(unittest.TestCase):
         media = os.path.join(self.tmp, "media")
         os.makedirs(media, exist_ok=True)
         site = build.Site(os.path.join(self.tmp, "out"))
-        return build.Pages(site, build.modules(self.meta, {"helpers": ["Helper"]}), config or {}, media, index or {}, "1",
+        return build.Pages(site, build.modules(self.meta, dict({"helpers": ["Helper"]}, **(config or {}))), config or {}, media, index or {}, "1",
                            build.game_groups(self.meta), manuals)
 
     def test_download_button_and_release_links(self):
@@ -151,7 +151,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('class="nopic notile"', page)
         for missing in ("What's new", "Report a problem", "Source code", "All changes", "Game version", "Needs:"):
             self.assertNotIn(missing, page)
-        self.assertIn("Works on: Steam<", page)
+        self.assertIn("Works with the PC game from: Steam<", page)
+        for missing in ("How to use it", "Online:"):
+            self.assertNotIn(missing, page)
         self.assertEqual(page.count("<h1>"), 1)
 
     def test_mod_page_with_everything(self):
@@ -162,6 +164,43 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("<li>One &lt;b&gt;</li></ul>", page)
         self.assertIn("https://github.com/Wobbly-CWAN/y/blob/HEAD/CHANGELOG.md", page)
         self.assertIn("Game versions 0.9 to 1.2", page)
+
+    def test_how_to_use_it(self):
+        self.mod("Old", "1.0", depends=[{"name": "ModdingToolkit"}], x_cwan_network="host")
+        pages = self.pages(config={"howto": {"Old": ["Type `a <b>` & go."], "Twin": ["Wait."]}})
+        page = pages.mod_page(pages.mods["Old"])
+        self.assertIn('<h2 id="how-to-use">How to use it</h2>\n<ol><li>Type <code>a &lt;b&gt;</code> &amp; go.</li></ol>\n'
+                      "<p>F2 opens the mods menu. F6 opens the console, where you type commands.</p>", page)
+        self.assertLess(page.index('id="how-to-use"'), page.index("What it does"))
+        self.assertIn("<li>Online: only the host needs it.</li>", page)
+        other = pages.mod_page(pages.mods["Twin"])   # no toolkit, so no line about its keys
+        self.assertIn("<ol><li>Wait.</li></ol>", other)
+        self.assertNotIn("F2 opens", other)
+
+    def test_catalog_how_to_wins_and_the_online_line_can_be_left_out(self):
+        self.mod("Old", "1.0", x_cwan_howto=["From the catalog."], x_cwan_network="local")
+        pages = self.pages(config={"howto": {"Old": ["From the site."]}, "no_online_line": ["Old"]})
+        page = pages.mod_page(pages.mods["Old"])
+        self.assertIn("From the catalog.", page)
+        self.assertNotIn("From the site.", page)
+        self.assertNotIn("Online:", page)
+
+    def test_how_to_limits(self):
+        self.pages(config={"howto": {"Old": ["x" * 160] * 8}})
+        for howto in ({"Old": ["x"] * 9}, {"Old": ["x" * 161]}, {"Old": "x"}):
+            with self.assertRaises(SystemExit, msg=str(howto)):
+                self.pages(config={"howto": howto})
+        for ident in ("Nobody", "Gone"):   # not in the catalog, or delisted
+            with self.assertRaises(SystemExit, msg=ident):
+                build.check_howto_ids(self.pages().mods, {"howto": {ident: ["x"]}})
+
+    def test_every_mod_with_a_tagline_has_a_how_to(self):
+        import yaml
+        with open(os.path.join(build.ROOT, "data", "site.yml"), encoding="utf-8") as f:
+            config = yaml.safe_load(f)
+        self.assertEqual(set(config["howto"]), set(config["taglines"]))
+        for ident, lines in config["howto"].items():
+            self.assertEqual(build.howto_lines(ident, lines), lines)
 
     def test_game_versions(self):
         self.mod("Exact", "1.0", game_version="1.2")
@@ -605,9 +644,9 @@ class SmallPagesTest(unittest.TestCase):
         self.assertNotIn('class="pill"', page)
         self.assertNotIn('class="jump"', page)
         self.assertEqual(page.count('class="gstep num"'), 4)
-        self.assertEqual(page.count('class="gstep later"'), 4)
+        self.assertEqual(page.count('class="gstep later"'), 5)
         folds = re.findall(r"<details\b[^>]*>", page[page.index('class="gacc"'):])  # the header menu is one too
-        self.assertEqual(len(folds), 10)
+        self.assertEqual(len(folds), 11)
         for fold in folds:
             self.assertRegex(fold, r"\sopen>")
             self.assertNotIn("name=", fold)
@@ -615,7 +654,7 @@ class SmallPagesTest(unittest.TestCase):
                       "Play", "Later on"):
             self.assertIn(words, page)
         order = ("get-cwan", "windows", "windows-warning", "smart-app-control", "linux", "first-start", "steam",
-                 "game-pass", "not-found", "pick-mods", "play", "later", "update", "remove-a-mod",
+                 "game-pass", "not-found", "pick-mods", "play", "later", "update", "normal-game", "remove-a-mod",
                  "remove-everything", "help")
         positions = [page.index(f'id="{anchor}"') for anchor in order]
         self.assertEqual(positions, sorted(positions))

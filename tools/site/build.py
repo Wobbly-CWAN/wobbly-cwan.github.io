@@ -134,6 +134,34 @@ def listed_mods(meta, config):
     return {i: m for i, m in modules(meta, config).items() if not m["library"]}
 
 
+HOWTO_LINES, HOWTO_LENGTH = 8, 160
+TOOLKIT = ("ModdingToolkit", "ModdingToolkit" + TWIN)
+ONLINE = {"host": "Online: only the host needs it.", "everyone": "Online: everyone in the game needs it.",
+          "local": "Online: it only changes your own game."}
+
+
+def howto_lines(ident, lines):
+    """A mod's "How to use it": at most HOWTO_LINES lines of plain text. A longer or other value stops the build."""
+    if not lines:
+        return []
+    if (not isinstance(lines, list) or len(lines) > HOWTO_LINES
+            or not all(isinstance(line, str) and len(line) <= HOWTO_LENGTH for line in lines)):
+        sys.exit(f"error: {ident}: \"how to use it\" must be a list of at most {HOWTO_LINES} lines "
+                 f"of {HOWTO_LENGTH} characters")
+    return lines
+
+
+def typed(line):
+    """Escaped, with the text between backticks shown as something to type."""
+    return re.sub("`([^`]+)`", r"<code>\1</code>", e(line))
+
+
+def check_howto_ids(mods, config):
+    for ident in config.get("howto", {}):
+        if ident not in mods:
+            sys.exit(f"error: data/site.yml: howto for {ident}, which isn't a listed mod")
+
+
 def modules(meta, config):
     """Every module in the catalog that isn't delisted; a -IL2CPP twin is its mod's Game Pass build."""
     catalog = load_catalog(meta)
@@ -168,6 +196,9 @@ def modules(meta, config):
             "license": data.get("license"), "game_min": low, "game_max": high, "gp_min": gp_min, "gp_max": gp_max,
             "needs": [catalog[d["name"]]["name"] for d in data.get("depends", [])
                       if d.get("name") in catalog and not is_helper(d["name"], catalog, helpers)],
+            "howto": howto_lines(ident, data.get("x_cwan_howto") or config.get("howto", {}).get(ident)),
+            "network": data.get("x_cwan_network"),
+            "toolkit": any(d.get("name") in TOOLKIT for d in data.get("depends", [])),
         }
         if ident.endswith(TWIN):
             mods[ident]["gamepass"] = True
@@ -562,8 +593,10 @@ class Pages:
 
     def good_to_know(self, mod):
         editions = [name for name, on in (("Steam", mod["steam"]), ("PC Game Pass", mod["gamepass"])) if on]
-        lines = [f'Works on: {" and ".join(editions)}']
+        lines = [f'Works with the PC game from: {" and ".join(editions)}']
         lines.append(self.game_line(mod))
+        if mod["network"] in ONLINE and mod["id"] not in self.config.get("no_online_line", []):
+            lines.append(ONLINE[mod["network"]])
         if mod["needs"]:
             lines.append(f'Needs: {", ".join(mod["needs"])}. CWAN adds them by itself.')
         if mod["experimental"]:
@@ -596,6 +629,12 @@ class Pages:
         title = f"{name}: " + ("a helper library in the CWAN catalog" if mod["library"] else "a CWAN mod for Wobbly Life")
         what = ("" if mod["library"] and mod["abstract"] == mod["tagline"]
                 else f'<h2>What it does</h2>\n<p>{e(mod["abstract"])}</p>')
+        use = ""
+        if mod["howto"]:
+            steps = "".join(f"<li>{typed(line)}</li>" for line in mod["howto"])
+            use = f'<h2 id="how-to-use">How to use it</h2>\n<ol>{steps}</ol>'
+            if mod["toolkit"]:
+                use += "\n<p>F2 opens the mods menu. F6 opens the console, where you type commands.</p>"
         by = by_line(mod["authors"])
         by = f'<p class="by">{e(by)}</p>' if by else ""
         main = f"""<section class="detail"><div class="wrap">
@@ -609,6 +648,7 @@ class Pages:
 <div class="dside">
 <a class="btn big primary" href="{rel}install/">Get CWAN</a>
 <p class="sub">{how}</p>
+{use}
 {what}
 {self.whats_new(mod["id"])}
 <h2>Good to know</h2>
@@ -943,7 +983,7 @@ def favicon_ico():
     return buffer.getvalue()
 
 
-def build(meta, media, out, base="/", manuals=None):
+def build(meta, media, out, base="/", manuals=None, strict=False):
     import yaml
     with open(os.path.join(ROOT, "data", "site.yml"), encoding="utf-8") as f:
         config = yaml.safe_load(f)
@@ -952,6 +992,8 @@ def build(meta, media, out, base="/", manuals=None):
         sys.exit(f"error: no media index at {index_path}: a site without pictures must not replace a good one")
     index = read_json(index_path)["mods"]
     mods = modules(meta, config)
+    if strict:  # the real catalog; the tests build from a small one
+        check_howto_ids(mods, config)
     version = read_json(os.path.join(meta, "client-version.json"))["version"].lstrip("v")
     site = Site(out)
     for name in ("site.css", "site.js", "mods.js"):
@@ -1005,7 +1047,7 @@ def main(argv=None):
             return
     if not (args.meta and args.media and args.out):
         parser.error("--meta, --media and --out are needed")
-    build(args.meta, args.media, args.out, args.base_path, args.manuals)
+    build(args.meta, args.media, args.out, args.base_path, args.manuals, strict=True)
 
 
 if __name__ == "__main__":
