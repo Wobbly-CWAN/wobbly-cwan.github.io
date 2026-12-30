@@ -6,6 +6,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+
+import yaml
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -170,7 +172,7 @@ class CatalogTest(unittest.TestCase):
         pages = self.pages(config={"howto": {"Old": ["Type `a <b>` & go."], "Twin": ["Wait."]}})
         page = pages.mod_page(pages.mods["Old"])
         self.assertIn('<h2 id="how-to-use">How to use it</h2>\n<ol><li>Type <code>a &lt;b&gt;</code> &amp; go.</li></ol>\n'
-                      "<p>F2 opens the mods menu. F6 opens the console, where you type commands.</p>", page)
+                      "<p>F2 opens the mods menu. F6 opens the <a href=\"../../console/\">console</a>, where you type commands.</p>", page)
         self.assertLess(page.index('id="how-to-use"'), page.index("What it does"))
         self.assertIn("<li>Online: only the host needs it.</li>", page)
         other = pages.mod_page(pages.mods["Twin"])   # no toolkit, so no line about its keys
@@ -526,6 +528,42 @@ class ManualPagesTest(unittest.TestCase):
         text = pages.manuals["Tool"].pages["mods/tool/manual/index.html"]
         self.assertEqual(text.count("<picture>"), manual.MAX_PICTURE_USES)
         self.assertEqual(text.count('class="mnopic"'), 200 - manual.MAX_PICTURE_USES)
+
+
+class ConsoleAndSearchTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(build.ROOT, "data", "site.yml"), encoding="utf-8") as f:
+            cls.config = yaml.safe_load(f)
+
+    def test_search_words_find_a_listed_mod(self):
+        listed = [build.keywords(i, w) for i, w in self.config["keywords"].items() if i not in self.config["helpers"]]
+        for word in ("console", "command", "commands", "server", "multiplayer", "friends"):
+            self.assertTrue(any(word in k for words in listed for k in words), word)
+
+    def test_keyword_limits_and_unknown_ids(self):
+        for bad in (["x"] * 16, ["two words"], "x"):
+            with self.assertRaises(SystemExit, msg=str(bad)):
+                build.keywords("A", bad)
+        build.check_keyword_ids({"A": {}}, {"keywords": {"A": ["x"]}})
+        with self.assertRaises(SystemExit):
+            build.check_keyword_ids({"A": {}}, {"keywords": {"B": ["x"]}})
+
+    def test_console_page(self):
+        groups = build.load_commands()  # stops on a row without all four cells
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        pages = build.Pages(build.Site(out), {}, {}, "", {}, "1")
+        page = pages.console_page()
+        for group in groups:
+            self.assertIn(f'<h2 id="{group["id"]}">', page)
+        self.assertEqual(page.count('class="mtable"'), len(groups) + 1)
+        self.assertNotIn("`", page)
+
+    def test_newer_version_warns(self):
+        groups = [{"id": "A", "version": "1.0"}]
+        self.assertEqual(build.command_warnings(groups, {"A": {"version": "1.0"}}), [])
+        self.assertEqual(len(build.command_warnings(groups, {"A": {"version": "1.0.1"}})), 1)
 
 
 class HomeWordsTest(unittest.TestCase):

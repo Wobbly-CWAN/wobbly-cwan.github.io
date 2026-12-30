@@ -40,6 +40,9 @@
       (hiddenLibs > 0 ? ' Helper libraries are hidden: tick "Show helper libraries" under More filters.' : '') +
       (version ? ' Try "Any" under Game version.' : '')
     $('empty').hidden = shown > 0
+    // the "No mods match" box has the same line, so above the results only while there are some
+    const has = list => list.some(w => q.value.toLowerCase().includes(w))
+    $('help-console').hidden = !shown || !has(['console', 'command', 'cheat', 'key'])
   }
 
   const read = () => {

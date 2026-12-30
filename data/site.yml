@@ -125,6 +125,18 @@ howto:
     - "If you leave one behind, it goes back to where you found it."
     - "Pizza and other job items still sink."
 
+# Interim, until the catalog has x_cwan_keywords: more words the Mods page's search finds a mod by.
+keywords:
+  HostTools: [server, multiplayer, friends, online, host, hosting, admin, lobby, dedicated, crossplay, kick, ban, commands, console]
+  WobblyScript: [multiplayer, friends, online, server, minigame, game, modes, tag, lua, commands, console]
+  CheatsMenu: [console, command, commands, cheat, money, spawn, fly, teleport, weather]
+  Disasters: [tsunami, tornado, flood, wave, storm, commands, console]
+  ModdingToolkit: [console, command, commands, help, bind, keys, menu]
+  HelicopterDoors: [multiplayer, friends, online]
+  MultipleHouses: [multiplayer, friends, online]
+  PlayableAreaExpansion: [multiplayer, friends, online]
+  VehicleHandling: [multiplayer, friends, online]
+
 # Their texts already say who needs the mod online, so "Good to know" doesn't add a line.
 no_online_line: [Disasters, BuildMode, MultipleHouses]
 

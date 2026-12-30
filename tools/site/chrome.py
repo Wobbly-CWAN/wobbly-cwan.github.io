@@ -95,7 +95,7 @@ def bar(rel, section, search=""):
 
 def footer(rel):
     links = [(name, rel + href) for _, name, href in SECTIONS]
-    links += [("Install guide", rel + "install/"), ("For parents", rel + "parents/"), ("Download", rel + "install/"), ("GitHub", ORG)]
+    links += [("Install guide", rel + "install/"), ("Console and commands", rel + "console/"), ("For parents", rel + "parents/"), ("Download", rel + "install/"), ("GitHub", ORG)]
     nav = "".join(f'<a href="{html.escape(href)}">{name}</a>' for name, href in links)
     return ('<div class="cwan-foot"><div class="cwan-footin">\n'
             f'<div>{wordmark("c", 30)}<p>A fan project for Wobbly Life: a mod manager, a catalog of mods, and tools for mod makers. '

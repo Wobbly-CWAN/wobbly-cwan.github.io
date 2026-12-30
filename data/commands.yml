@@ -1,0 +1,53 @@
+# The tables on /console/, one per mod. `version` is the release the rows were checked against; the build warns when
+# the catalog has a newer one. Text between backticks is typed.
+- id: ModdingToolkit
+  title: "Always there (Modding Toolkit)"
+  version: "0.7.1"
+  rows:
+    - {type: "`help`, `help <word>`", what: "Lists commands", cheats: "no", who: "you"}
+    - {type: "`cheats`, `cheats on`, `cheats off`", what: "Shows whether cheats are on, or turns them on or off", cheats: "no", who: "everyone"}
+    - {type: "`money 500`, `money +500`, `money -500`", what: "Sets, adds or takes money", cheats: "yes", who: "you"}
+    - {type: "`pos`", what: "Shows where you are", cheats: "no", who: "you"}
+    - {type: "`mods`", what: "Lists your mods", cheats: "no", who: "you"}
+    - {type: "`config`", what: "Lists the mods with settings", cheats: "no", who: "you"}
+    - {type: "`config <mod>`", what: "Shows one mod's settings", cheats: "no", who: "you"}
+    - {type: "`config <mod> <setting> <value>`", what: "Changes a setting", cheats: "no", who: "depends on the setting"}
+    - {type: "`bind`, `unbind`, `binds`", what: "Binds commands to keys, see below", cheats: "no", who: "you"}
+- id: CheatsMenu
+  title: "Cheats Menu"
+  version: "0.6.1"
+  rows:
+    - {type: "`spawn list`, `spawn list <word>`", what: "Lists what you can spawn (add to the world)", cheats: "yes", who: "you"}
+    - {type: "`spawn <name>`", what: "Spawns it", cheats: "yes", who: "everyone"}
+    - {type: "`clearspawned`", what: "Removes what was spawned", cheats: "yes", who: "everyone"}
+    - {type: "`tp marker`", what: "Takes you to your map marker", cheats: "yes", who: "you"}
+    - {type: "`travel`", what: "Goes to Space or back", cheats: "yes", who: "everyone"}
+    - {type: "`noclip`", what: "Lets you fly through walls", cheats: "yes", who: "you"}
+    - {type: "`speed 2`, `jump 2`", what: "Makes you run faster or jump higher", cheats: "yes", who: "you"}
+    - {type: "`time 18`", what: "Sets the hour", cheats: "yes", who: "everyone"}
+    - {type: "`weather`, `weather <name>`", what: "Shows the names, or sets the weather. Not on Game Pass yet", cheats: "yes", who: "everyone"}
+    - {type: "`unlock`", what: "Shows clothes and vehicles you can unlock", cheats: "yes", who: "you"}
+    - {type: "`presents`, `artifacts`, `fish`", what: "Shows how many are on your map", cheats: "yes", who: "you"}
+- id: Disasters
+  title: "Disasters (on your own or in split screen)"
+  version: "0.3.2"
+  rows:
+    - {type: "`tornado`, `tornado super`, `tornado stop`", what: "Starts or stops a tornado", cheats: "not tested yet", who: "this PC's players"}
+    - {type: "`flood`, `flood city`, `flood stop`", what: "Starts or stops a flood. Sizes: beach, small, medium, city, big, farm, mountain", cheats: "not tested yet", who: "this PC's players"}
+    - {type: "`tsunami`, `tsunami beach`, `tsunami city`, `tsunami farm`", what: "Starts a wave. To stop it: F2, Disasters, Stop all", cheats: "not tested yet", who: "this PC's players"}
+- id: HostTools
+  title: "Host Tools (for the host, in a Custom Game)"
+  version: "0.3.0"
+  rows:
+    - {type: "`players`", what: "Lists everyone, with numbers", cheats: "no", who: "you"}
+    - {type: "`kick 3`", what: "Kicks player 3. They can come back", cheats: "no", who: "that player"}
+    - {type: "`kickpc 3`", what: "Kicks everyone on that PC", cheats: "no", who: "that PC"}
+    - {type: "`ban 3`, `bans`, `unban 1`", what: "Bans a PC, lists bans, removes a ban", cheats: "no", who: "that PC"}
+    - {type: "`announce Dinner time`", what: "Shows a message on every screen", cheats: "no", who: "everyone"}
+    - {type: "`lock time 12`, `lock weather <name>`, `lock time off`", what: "Locks the time or weather, or unlocks it", cheats: "no", who: "everyone"}
+- id: WobblyScript
+  title: "WobblyScript"
+  version: "1.0.1"
+  rows:
+    - {type: "`mode`, `mode tag`, `mode none`", what: "Shows, starts or stops a game mode", cheats: "no", who: "everyone"}
+    - {type: "`cmd`", what: "Lists the commands of your script packs", cheats: "no", who: "you"}

@@ -162,6 +162,43 @@ def check_howto_ids(mods, config):
             sys.exit(f"error: data/site.yml: howto for {ident}, which isn't a listed mod")
 
 
+KEYWORDS = 15
+
+
+def keywords(ident, words):
+    """A mod's search words: at most KEYWORDS single words. Another value stops the build."""
+    if not words:
+        return []
+    if (not isinstance(words, list) or len(words) > KEYWORDS
+            or not all(isinstance(word, str) and len(word.split()) == 1 for word in words)):
+        sys.exit(f"error: {ident}: keywords must be a list of at most {KEYWORDS} single words")
+    return words
+
+
+def check_keyword_ids(catalog, config):
+    """Helpers count: the toolkit is one, and its words are found once helper libraries are shown."""
+    for ident in config.get("keywords", {}):
+        if ident not in catalog:
+            sys.exit(f"error: data/site.yml: keywords for {ident}, which isn't in the catalog")
+
+
+def load_commands():
+    """The tables of /console/ (data/commands.yml). Every row has all four cells."""
+    import yaml
+    with open(os.path.join(ROOT, "data", "commands.yml"), encoding="utf-8") as f:
+        groups = yaml.safe_load(f)
+    for group in groups:
+        for row in group["rows"]:
+            if set(row) != {"type", "what", "cheats", "who"} or not all(isinstance(v, str) and v for v in row.values()):
+                sys.exit(f"error: data/commands.yml: {group['id']}: a row needs type, what, cheats and who: {row}")
+    return groups
+
+
+def command_warnings(groups, mods):
+    return [f"warning: {g['id']}: the catalog has {mods[g['id']]['version']}, data/commands.yml was checked against {g['version']}"
+            for g in groups if g["id"] in mods and version_key(mods[g["id"]]["version"]) > version_key(g["version"])]
+
+
 def modules(meta, config):
     """Every module in the catalog that isn't delisted; a -IL2CPP twin is its mod's Game Pass build."""
     catalog = load_catalog(meta)
@@ -198,6 +235,7 @@ def modules(meta, config):
                       if d.get("name") in catalog and not is_helper(d["name"], catalog, helpers)],
             "howto": howto_lines(ident, data.get("x_cwan_howto") or config.get("howto", {}).get(ident)),
             "network": data.get("x_cwan_network"),
+            "keywords": keywords(ident, data.get("x_cwan_keywords") or config.get("keywords", {}).get(ident)),
             "toolkit": any(d.get("name") in TOOLKIT for d in data.get("depends", [])),
         }
         if ident.endswith(TWIN):
@@ -309,6 +347,7 @@ class Pages:
             mod["games"] = games_for(mod, self.games)
         self.mods = {i: m for i, m in everything.items() if not m["library"]}
         self.media, self.index, self.client_version = media, index, client_version
+        self.commands = load_commands()
         self.standins = set(config.get("standins", []))
         self.manuals = {}
         for mod in everything.values():
@@ -479,8 +518,10 @@ class Pages:
         icon, head_icon = self.icons(mod, rel)
         visual = self.visual(mod, icon, rel, "(max-width:520px) 100vw, (max-width:860px) 50vw, 290px")
         words = " ".join((name, mod["tagline"], mod["abstract"], mod["author"], ident)).lower()
-        if rel and ident in self.manuals:  # the Mods page only: Home has a size budget
-            words += " " + self.manuals[ident].words
+        if rel:  # the Mods page only: Home has a size budget
+            words += " " + " ".join(mod["keywords"])
+            if ident in self.manuals:
+                words += " " + self.manuals[ident].words
         flags = [k for k in ("steam", "gamepass", "library", "experimental") if mod[k]]
         data = (f'data-words="{e(words)}" data-name="{e(name.lower())}" data-date="{e(mod["date"])}" '
                 f'data-game="{" ".join(sorted(mod["games"], key=two_parts))}" '
@@ -543,7 +584,8 @@ class Pages:
 </div>
 <p id="gp-note" class="sub" hidden>On PC Game Pass the game is always the newest version ({newest}).</p>
 </div>
-<div id="empty" hidden><p id="empty-text">No mods match</p><button type="button" class="btn" id="reset">Clear filters</button></div>
+<p id="help-console" hidden>For commands, see <a href="../console/">Console and commands</a>.</p>
+<div id="empty" hidden><p id="empty-text">No mods match</p><p>For commands, see <a href="../console/">Console and commands</a>.</p><button type="button" class="btn" id="reset">Clear filters</button></div>
 <div class="grid tiles">
 {cards}
 <a class="card yours" href="../mod-development/#get-listed"><span class="plus" aria-hidden="true">+</span><h2>Yours?</h2><p>Made a mod? Get it listed here.</p></a>
@@ -625,6 +667,8 @@ class Pages:
         source = manual.source_of(mod, self.config)
         guide_url = "manual/" if mod["id"] in self.manuals else source.url if source else None
         links = [("Manual", guide_url), ("Report a problem", bugs), ("Source code", repo), ("All changes", changelog)]
+        if any(g["id"] == mod["id"] for g in self.commands):
+            links.append(("Commands", f"{rel}console/#{mod['id']}"))
         buttons = "".join(f'<a class="btn" href="{e(url)}">{label}</a>' for label, url in links if url)
         title = f"{name}: " + ("a helper library in the CWAN catalog" if mod["library"] else "a CWAN mod for Wobbly Life")
         what = ("" if mod["library"] and mod["abstract"] == mod["tagline"]
@@ -634,7 +678,8 @@ class Pages:
             steps = "".join(f"<li>{typed(line)}</li>" for line in mod["howto"])
             use = f'<h2 id="how-to-use">How to use it</h2>\n<ol>{steps}</ol>'
             if mod["toolkit"]:
-                use += "\n<p>F2 opens the mods menu. F6 opens the console, where you type commands.</p>"
+                use += (f'\n<p>F2 opens the mods menu. F6 opens the <a href="{rel}console/">console</a>, '
+                        'where you type commands.</p>')
         by = by_line(mod["authors"])
         by = f'<p class="by">{e(by)}</p>' if by else ""
         main = f"""<section class="detail"><div class="wrap">
@@ -841,6 +886,7 @@ class Pages:
         main = f"""<section class="contact"><div class="wrap">
 <h1>Contact</h1>
 <p class="intro">Pick what fits. Each one tells you where to go and what to say.</p>
+<p>For commands, see <a href="../console/">Console and commands</a>.</p>
 <p>For problems with installing, see the <a href="../install/#help">step by step guide</a>.</p>
 <p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
 <div class="gacc" data-start="closed">
@@ -851,6 +897,50 @@ class Pages:
 </div></section>"""
         return self.document("../", "contact", "Contact: CWAN for Wobbly Life",
                              "Where to report a problem with CWAN or a mod, and how to reach us.", main)
+
+    def command_table(self, heads, rows):
+        head = "".join(f"<th>{h}</th>" for h in heads)
+        body = "".join("<tr>" + "".join(f"<td>{typed(c)}</td>" for c in row) + "</tr>\n" for row in rows)
+        return f'<div class="mtable"><table>\n<tr>{head}</tr>\n{body}</table></div>'
+
+    def console_page(self):
+        examples = self.command_table(("Command", "What it does", "You need"), (
+            ("`tsunami city`", "Starts a big wave", "Disasters"),
+            ("`tornado super`", "Starts a giant tornado", "Disasters"),
+            ("`money +500`", "Gives you 500", "Cheats on"),
+            ("`weather`", "Lists the names you can use for the weather", "Cheats Menu, cheats on")))
+        tables = "\n".join(
+            f'<h2 id="{e(g["id"])}">{e(g["title"])}</h2>\n' + self.command_table(
+                ("Command", "What it does", "Needs cheats", "Who it affects"),
+                [(r["type"], r["what"], r["cheats"], r["who"]) for r in g["rows"]]) for g in self.commands)
+        main = f"""<section class="guide"><div class="wrap mbody">
+<h1>Console and commands</h1>
+<p class="intro">The console is a window in the game where you type commands. It's made for PC, and has nothing to do with game consoles such as Xbox or PlayStation.</p>
+<h2>Open it</h2>
+<ol>
+<li>Start the game with CWAN's Play button and load a world.</li>
+<li>Press <b>F6</b>.</li>
+<li>Type <code>help</code> and press Enter to list all commands.</li>
+</ol>
+<p><code>help weather</code> lists only the commands with "weather" in them.</p>
+<h2>Examples</h2>
+{examples}
+<h2>Cheats</h2>
+<p>Some commands only work with cheats on. Type <code>cheats on</code>. If the game asks, type <code>cheats confirm</code>. <code>cheats off</code> turns them off, and <code>cheats</code> shows whether they're on.</p>
+<p><b>Before you turn them on:</b> a world where cheats were on never earns Steam achievements again, even after you turn them off. Use a new world for cheats. Your worlds in the normal Steam game aren't touched.</p>
+<p>We're still checking some of these commands in the game.</p>
+{tables}
+<h2>Bind a command to a key</h2>
+<p><code>bind ctrl+f5 money +100</code> runs <code>money +100</code> when you press Ctrl and F5. <code>bind ctrl+f5</code> shows what that key does, <code>unbind ctrl+f5</code> clears it, and <code>binds</code> lists all your keys.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Names with spaces go in quotes: <code>config "My Mod" Rules.Name "Big Bob"</code>.</li>
+<li>In split screen, add <code>p2</code>, <code>p3</code> or <code>p4</code> at the end to run a command as that player.</li>
+<li>Online, the host decides what's allowed. Friends without mods have no console.</li>
+</ul>
+</div></section>"""
+        return self.document("../", "console", "Console and commands: CWAN for Wobbly Life",
+                             "How to open the console in Wobbly Life with mods, and the commands you can type.", main)
 
     def not_found_page(self, base):
         """GitHub serves this at any depth, so its links start at the site root."""
@@ -994,6 +1084,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     mods = modules(meta, config)
     if strict:  # the real catalog; the tests build from a small one
         check_howto_ids(mods, config)
+        check_keyword_ids(load_catalog(meta), config)
     version = read_json(os.path.join(meta, "client-version.json"))["version"].lstrip("v")
     site = Site(out)
     for name in ("site.css", "site.js", "mods.js"):
@@ -1003,6 +1094,8 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     site.write("assets/favicon.svg", chrome.favicon_svg())
     site.write("assets/favicon.ico", favicon_ico())
     pages = Pages(site, mods, config, media, index, version, game_groups(meta), manuals)
+    for warning in command_warnings(pages.commands, mods):
+        print(warning)
     note = guide.version_warning(version)
     if note:
         print(note)
@@ -1016,6 +1109,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
             site.write(rel, text)
     site.write("parents/index.html", pages.parents_page())
     site.write("contact/index.html", pages.contact_page())
+    site.write("console/index.html", pages.console_page())
     base = f"/{base.strip('/')}/".replace("//", "/")
     site.write("404.html", pages.not_found_page(base))
     site.write("sitemap.xml", sitemap(out, config["site_url"].rstrip("/") + base))

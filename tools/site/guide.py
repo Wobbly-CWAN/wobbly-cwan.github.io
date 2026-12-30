@@ -168,7 +168,7 @@ SECTIONS = [
 <h4>In the game</h4>
 <ul>
 <li>F2 opens the mods menu, which lists every mod with settings.</li>
-<li>F6 opens the console, where you can type commands.</li>
+<li>F6 opens the <a href="../console/">console</a>, where you can type commands.</li>
 <li>Each mod's page on the <a href="../mods/">Mods page</a> says how to use it.</li>
 </ul>"""),
     ("update", False, """<ol>
