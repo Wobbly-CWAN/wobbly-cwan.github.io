@@ -32,9 +32,9 @@
   title: "Disasters (on your own or in split screen)"
   version: "0.3.2"
   rows:
-    - {type: "`tornado`, `tornado super`, `tornado stop`", what: "Starts or stops a tornado", cheats: "not tested yet", who: "this PC's players"}
-    - {type: "`flood`, `flood city`, `flood stop`", what: "Starts or stops a flood. Sizes: beach, small, medium, city, big, farm, mountain", cheats: "not tested yet", who: "this PC's players"}
-    - {type: "`tsunami`, `tsunami beach`, `tsunami city`, `tsunami farm`", what: "Starts a wave. To stop it: F2, Disasters, Stop all", cheats: "not tested yet", who: "this PC's players"}
+    - {type: "`tornado`, `tornado super`, `tornado stop`", what: "Starts or stops a tornado", cheats: "no", who: "this PC's players"}
+    - {type: "`flood`, `flood city`, `flood stop`", what: "Starts or stops a flood. Sizes: beach, small, medium, city, big, farm, mountain", cheats: "no", who: "this PC's players"}
+    - {type: "`tsunami`, `tsunami beach`, `tsunami city`, `tsunami farm`", what: "Starts a wave. To stop it: F2, Disasters, Stop all", cheats: "no", who: "this PC's players"}
 - id: HostTools
   title: "Host Tools (for the host, in a Custom Game)"
   version: "0.3.0"
@@ -42,7 +42,7 @@
     - {type: "`players`", what: "Lists everyone, with numbers", cheats: "no", who: "you"}
     - {type: "`kick 3`", what: "Kicks player 3. They can come back", cheats: "no", who: "that player"}
     - {type: "`kickpc 3`", what: "Kicks everyone on that PC", cheats: "no", who: "that PC"}
-    - {type: "`ban 3`, `bans`, `unban 1`", what: "Bans a PC, lists bans, removes a ban", cheats: "no", who: "that PC"}
+    - {type: "`ban 3`, `bans`, `unban 1`", what: "Removes everyone on that PC and blocks that player's account, lists bans, removes a ban", cheats: "no", who: "that PC"}
     - {type: "`announce Dinner time`", what: "Shows a message on every screen", cheats: "no", who: "everyone"}
     - {type: "`lock time 12`, `lock weather <name>`, `lock time off`", what: "Locks the time or weather, or unlocks it", cheats: "no", who: "everyone"}
 - id: WobblyScript
