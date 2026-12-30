@@ -121,7 +121,7 @@ SECTIONS = [
     ("update", False, """<ol>
 <li>Open CWAN. It fetches the newest list of mods by itself when it starts. If CWAN has been open for a long time, press "Refresh".</li>
 <li>If any of your mods has a new version, the "Update all" button turns yellow and shows how many. Press it, and the updates go into the queue.{next}{pic:update-all}
-<p>To see what changed, press "Details" on the mod.{next}</p>{pic:whats-new}</li>
+<p>Want to see what changed first? Click the mod's picture.{next}</p>{pic:whats-new}</li>
 <li>Close the game if it's open, then press "Apply changes".{next}</li>
 </ol>
 <p>When a new version of the app is out, CWAN shows a bar at the top of its window that says "A new CWAN is out." Press "Open the download page", download the new file, close CWAN and open the new one. Your mods, your modded game and your worlds stay. Then delete the old file and keep the new one where it is.{next}</p>
