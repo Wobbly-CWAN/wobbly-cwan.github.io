@@ -10,16 +10,18 @@ You need to be able to copy a command into a terminal and change a line of text.
 
 ## What you need
 
-- **Wobbly Life on Steam.** Mods work on PC Game Pass too, but this page uses Steam, where CWAN can give you a separate copy of the game to experiment in.
+- **Wobbly Life on Steam.** Mods work on PC Game Pass too, but this page uses Steam, where CWAN can give you a modded instance, a separate copy of the game to experiment in.
 - **[CWAN](https://github.com/Wobbly-CWAN/CWAN/releases/latest)**, the mod manager. On Windows, get `cwan-windows.exe`. Windows warns you the first time, because the file isn't signed. On Linux, get `cwan-mono.exe` and start it with `mono cwan-mono.exe`; CWAN's [README](https://github.com/Wobbly-CWAN/CWAN#download) says what Mono needs.
 - **The [.NET SDK](https://dotnet.microsoft.com/download)**, version 8 or newer. It turns your code into a mod.
 - **A text editor.** Visual Studio, VS Code and Rider all work.
 
 You'll meet two names. **BepInEx** is the mod loader: it starts with the game and loads what's in its `plugins` folder. **ModdingToolkit** is our library on top of it, with messages, menus and settings, so you don't have to work out how the game does them.
 
-## 1. Make a modded copy of the game
+<a id="1-make-a-modded-copy-of-the-game"></a>
 
-Open CWAN. The first time, it lists the Wobbly Life installs it found. Pick your game and click **Create modded instance**, then **Create instance**. It takes about 2.4 GB and comes with BepInEx and ModdingToolkit. The copy has its own saves, so nothing you break touches your real worlds.
+## 1. Make a modded instance of the game
+
+Open CWAN. The first time, it lists the Wobbly Life installs it found. Pick your game and click **Create modded instance**, then **Create instance**. It takes about 2.4 GB and comes with BepInEx and ModdingToolkit. The instance has its own saves, so nothing you break touches your real worlds.
 
 When the list of mods opens, choose **File > Open instance folder**. You need that folder's path in step 4.
 
@@ -57,10 +59,10 @@ HelloWobbly/
 
 ## 4. Put it in the game
 
-Close the game if it's running. Then, with your copy's folder between the quotes:
+Close the game if it's running. Then, with your instance's folder between the quotes:
 
 ```
-dotnet build HelloWobbly/HelloWobbly.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\modded copy"
+dotnet build HelloWobbly/HelloWobbly.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\modded instance"
 ```
 
 On Linux the folder looks like `/home/you/...`. On Windows, don't end the path with a backslash: `\"` breaks the command.
@@ -117,15 +119,15 @@ Close the game, run the command from step 4 again, and press Play. Your new swit
 
 ## When it doesn't work
 
-Look in `BepInEx/LogOutput.log` in the copy's folder. It's written fresh each time the game starts.
+Look in `BepInEx/LogOutput.log` in the instance's folder. It's written fresh each time the game starts.
 
 | What you see | What to try |
 |---|---|
-| There's no log file | You started the Steam game. Start the copy, with **Play** in CWAN |
-| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the copy. If not, step 4 went to another folder |
+| There's no log file | You started the Steam game. Start the instance, with **Play** in CWAN |
+| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the instance. If not, step 4 went to another folder |
 | Your mod is there but does nothing | Look for lines with `Error` and your mod's name |
 | The log says ModdingToolkit is missing or too old | Update ModdingToolkit in CWAN |
-| Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded copy's |
+| Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded instance's |
 | Step 4 can't copy the file | The game is still running |
 
 In the game, F6 opens a console and F3 a debug screen with your position.
@@ -144,9 +146,9 @@ Three things people look for first:
 
 One thing to know before you build something big: ModdingToolkit hasn't reached version 1.0, and until then its calls can still change. [Will toolkit updates break my mod?](bring-your-mod.md#will-toolkit-updates-break-my-mod) explains what that means for your mod.
 
-When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Examples shows a bigger one](examples.md#changing-the-games-own-code-with-a-way-out). To see what there is to patch, open `Wobbly Life_Data/Managed/Game.dll` from the copy's folder in [ILSpy](https://github.com/icsharpcode/ILSpy). Read it as much as you like, but don't publish the game's code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
+When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Examples shows a bigger one](examples.md#changing-the-games-own-code-with-a-way-out). To see what there is to patch, open `Wobbly Life_Data/Managed/Game.dll` from the instance's folder in [ILSpy](https://github.com/icsharpcode/ILSpy). Read it as much as you like, but don't publish the game's code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
 
-**When a new toolkit comes out,** raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` and `min_version` in `HelloWobbly.netkan` to its version, and update ModdingToolkit in your copy with CWAN.
+**When a new toolkit comes out,** raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` and `min_version` in `HelloWobbly.netkan` to its version, and update ModdingToolkit in your instance with CWAN.
 
 ## A key for a command
 
@@ -192,7 +194,7 @@ A setting can be on/off, a number, text or an enum. For a place, use three numbe
 <figure class="dia" id="from-your-pc-to-a-player">
 <svg viewBox="0 0 360 338" role="img" aria-label="Four steps: you build and try the mod on your PC, a tag makes a GitHub release, one file goes into the catalog by pull request, and players install it with CWAN.">
 <rect class="b" x="10" y="10" width="340" height="60" rx="10"/>
-<text x="24" y="35">Your PC</text><text class="s" x="24" y="56">Build it and try it in the modded copy</text>
+<text x="24" y="35">Your PC</text><text class="s" x="24" y="56">Build it and try it in the modded instance</text>
 <path class="l" d="M180 70V84"/><path class="a" d="M180 95l-7-11h14z"/>
 <rect class="b" x="10" y="96" width="340" height="60" rx="10"/>
 <text x="24" y="121">Your GitHub release</text><text class="s" x="24" y="142">Push a tag; GitHub makes the zips</text>

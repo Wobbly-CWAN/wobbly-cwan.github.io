@@ -76,12 +76,14 @@ Open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN)
 
 A direct link to one Thunderstore version works, but then every update needs a pull request. Nexus downloads need a login, so CWAN can't fetch them. In both cases, put the same zip on a GitHub release as well. Your existing page stays as it is.
 
-### Try it in a CWAN copy
+<a id="try-it-in-a-cwan-copy"></a>
 
-On Steam, CWAN makes a separate modded copy of the game. ModdingToolkit is always in it, even if your mod doesn't use it, so check three things:
+### Try it in a CWAN instance
+
+On Steam, CWAN makes a modded instance, a separate copy of the game for mods. ModdingToolkit is always in it, even if your mod doesn't use it, so check three things:
 
 - **Keys.** The toolkit uses F2 and Tab for its mods menu, F3 for a debug screen and F6 for a console. If your mod uses one of those, both react.
-- **Saves.** A copy has its own saves. Files your mod writes elsewhere in the game's save folder, and Unity's `PlayerPrefs`, are still shared with the unmodded game.
+- **Saves.** An instance has its own saves. Files your mod writes elsewhere in the game's save folder, and Unity's `PlayerPrefs`, are still shared with the unmodded game.
 - **`Update` and `OnGUI`.** The game normally destroys the object BepInEx's plugins live on, so their `Update` and `OnGUI` stop running unless `HideManagerGameObject` is switched on in `BepInEx/config/BepInEx.cfg`. The toolkit prevents that. Your CWAN players don't need the setting.
 
 ## 2. Add a settings page
@@ -172,7 +174,7 @@ public class Plugin : ToolkitMod
 
 Run `dotnet build -c Release`. The Steam build goes to `bin/Release/net472` and the Game Pass one to `bin/Release/net6.0`. If Game Pass is too much for now, put `<Editions>Steam</Editions>` in the project file and come back to it later.
 
-To try the Steam build, close the game and run `dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<your modded copy>"`. It builds the mod and copies it to the right folder.
+To try the Steam build, close the game and run `dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<your modded instance>"`. It builds the mod and copies it to the right folder.
 
 Some code builds for Game Pass and then fails there. The build warns about many of these cases, not all, and [each warning is explained](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#analyzer). The most common ones:
 

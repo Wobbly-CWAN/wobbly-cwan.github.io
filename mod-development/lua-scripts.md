@@ -41,8 +41,8 @@ CWAN/scripts/party/
 
 How to find the game's folder:
 
-- **Steam:** in CWAN, press **Manage instances...**, right-click your modded instance and choose **Open folder**. That's the modded copy. The folder Steam opens is the plain game, and a pack there never loads.
-- **PC Game Pass:** there is no copy. Use the folder named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`.
+- **Steam:** in CWAN, press **Manage instances...**, right-click your modded instance (a separate copy of the game for mods) and choose **Open folder**. That's the modded instance. The folder Steam opens is the plain game, and a pack there never loads.
+- **PC Game Pass:** there is no instance. Use the folder named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`.
 
 If there's no `scripts` folder inside `CWAN` yet, make it. The names have to match exactly.
 

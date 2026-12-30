@@ -129,11 +129,11 @@ SECTIONS = [
     ("steam", False, """<ol>
 <li>Pick "Wobbly Life (Steam)" and press "Create modded instance..." at the top right. A modded instance is a copy of the game with its own mods.{next}</li>
 <li>CWAN shows what it's about to do. You don't need to change "Name" or "Folder", or "Version" if you see it. Leave the box for a shortcut ticked: it puts a "Wobbly Life (modded)" icon on your desktop and in the Start menu (on Linux, the applications menu). Then press "Create instance".{next}{pic:steam-copy}</li>
-<li>Wait while CWAN copies the game. The window says how much space the copy needs. It can take a few minutes.</li>
-<li>CWAN then adds two helpers to the copy, BepInEx and Modding Toolkit, and fetches the list of mods. You need to be online for this. There's nothing to press: the list of mods opens by itself.{next}</li>
+<li>Wait while CWAN copies the game. The window says how much space the instance needs. It can take a few minutes.</li>
+<li>CWAN then adds two helpers to the instance, BepInEx and Modding Toolkit, and fetches the list of mods. You need to be online for this. There's nothing to press: the list of mods opens by itself.{next}</li>
 </ol>
 <p>What you end up with: a second Wobbly Life in its own folder, and the mods go into that one. The game Steam installed isn't touched. Steam keeps updating it, and Steam's own Play button still starts it without mods.</p>
-<p>Your worlds: the copy starts with a copy of your saved worlds. After that the two games keep their worlds apart. The copy's worlds stay on this computer; Steam Cloud doesn't sync them.</p>"""),
+<p>Your worlds: the instance starts with a copy of your saved worlds. After that the two games keep their worlds apart. The instance's worlds stay on this computer; Steam Cloud doesn't sync them.</p>"""),
     ("game-pass", False, """<ol>
 <li>Pick "Wobbly Life (Xbox app)" and press "Add mods".{next}</li>
 <li>CWAN explains what will happen. Press "Add mods" again.{pic:gp-add-mods}</li>
@@ -178,7 +178,7 @@ SECTIONS = [
 <li>Close the game if it's open, then press "Apply changes".{next}</li>
 </ol>
 <p>When a new version of the app is out, CWAN shows a bar at the top of its window that says "A new CWAN is out." Press "Open the download page", download the new file, close CWAN and open the new one. Your mods, your modded game and your worlds stay. Then delete the old file and keep the new one where it is.{next}</p>
-<p>When Wobbly Life gets an update: on Steam your modded copy stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
+<p>When Wobbly Life gets an update: on Steam your modded instance stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
     ("normal-game", False, """<p><b>On Steam:</b> open Steam and press Play there. That starts your normal game, without mods. To play with mods again, press Play in CWAN.</p>
 <p>The normal game and the modded instance each keep their own worlds. A house you buy in the modded instance isn't in the normal game, but it's still there the next time you play with mods.</p>
 <p><b>On the Xbox app:</b> the mods are in the game itself, so you need to remove them first. See <a href="#remove-everything">Remove CWAN and all mods</a>. Your normal worlds then come back.</p>"""),
@@ -194,7 +194,7 @@ SECTIONS = [
 <li>Close CWAN, then delete that folder.</li>
 <li>Delete the "Wobbly Life (modded)" shortcut if you have one, and the CWAN file you downloaded.</li>
 </ol>
-<p>The game Steam installed was never changed, so there's nothing to undo there. Worlds you made in the modded copy are saved in a different place and stay on the computer.</p>
+<p>The game Steam installed was never changed, so there's nothing to undo there. Worlds you made in the modded instance are saved in a different place and stay on the computer.</p>
 <h4>On the Xbox app (PC Game Pass)</h4>
 <ol>
 <li>In CWAN, choose File, then "Remove all mods...".{pic:gp-remove-all}</li>

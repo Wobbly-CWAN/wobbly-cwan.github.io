@@ -758,7 +758,7 @@ class Pages:
 </div>
 <div id="removing"><h2>How to remove it</h2>
 <p>To remove one mod, press Remove on it in CWAN, then Apply changes.</p>
-<p><b>Everything, on Steam:</b> in CWAN, press "Manage instances...", right-click the modded instance and choose "Open folder". Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the copy are saved somewhere else, so they stay on the PC.</p>
+<p><b>Everything, on Steam:</b> in CWAN, press "Manage instances...", right-click the modded instance and choose "Open folder". Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the instance are saved somewhere else, so they stay on the PC.</p>
 <p><b>Everything, on PC Game Pass:</b> in CWAN, choose File, then "Remove all mods". Your normal worlds come back, and the worlds made with mods are kept. Then delete the CWAN file.</p>
 <p>The <a href="../install/#remove-everything">guide</a> has the same steps with pictures.</p>
 </div>
