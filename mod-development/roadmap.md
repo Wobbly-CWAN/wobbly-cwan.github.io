@@ -13,7 +13,7 @@ This page is for you if you'd like to help, or just want to know where things ar
 1. **Keeping up with the game.** When Wobbly Life gets an update, the mod manager, the Modding Toolkit and the listed mods are brought up to date first. Everything else waits.<br>
    *Why first:* a mod that doesn't start helps nobody.
 2. **A stable Modding Toolkit.** The toolkit is at 0.7 and its calls can still change. We're reviewing all of them, and then 1.0 freezes them, so a mod you write keeps working when the toolkit updates.<br>
-   *Why before the rest:* every C# mod stands on it, ours and yours.
+   *Why before the rest:* every C# mod depends on it, ours and yours.
 3. **Stable infrastructure.** The mod manager (a simpler window with pictures and an update queue is being built), the catalog, both editions of the game, a signed Windows app, and this site with its docs.<br>
    *Why before new mods:* players have to be able to install a mod before a new one is worth making.
 4. **Tools for hosts and game modes.** Host Tools on its way to 1.0, and WobblyScript, whose first release (1.0, with Tag) is out. Its calls can still change until 2.0, which freezes them. <br>
@@ -25,11 +25,11 @@ This page is for you if you'd like to help, or just want to know where things ar
 
 ## Multiplayer: two roads
 
-Multiplayer mods here go two ways on purpose, like a fork in the road.
+Multiplayer mods here go two ways on purpose.
 
 **Host Tools: play with everyone.** A lot of people want to play with friends who are on a console, or who don't know how to mod the game. Host Tools is for them. Only the host installs it, and it adds as much as it can on the host's side, so every player in the game benefits, with mods or without.
 
-**Custom servers: build something new.** This is the opposite road: new server infrastructure built around custom experiences, where everyone who joins has the same mods and maps. The server part isn't built yet. The pieces it will stand on are being built now, and you can use them today:
+**Custom servers: build something new.** This is the opposite road: new server infrastructure built around custom experiences, where everyone who joins has the same mods and maps. The server part isn't built yet. The parts it will be built from are being made now, and you can use them today:
 
 - **Map Overlay** is the base for custom maps: maps that sit on top of the game's own island.
 - **Build Mode** edits the map. Today it works in single player and split screen.
@@ -41,7 +41,7 @@ Multiplayer mods here go two ways on purpose, like a fork in the road.
 
 ### Good places to start
 
-- **Make a small mod and tell us where the guide lost you.** *State:* the guide is new and few people have followed it.<br>*Help that fits:* an hour of your time and honest notes.<br>*Start:* [Make your first mod](getting-started.md), then post in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
+- **Make a small mod and tell us where the guide was unclear.** *State:* the guide is new and few people have followed it.<br>*Help that fits:* an hour of your time and honest notes.<br>*Start:* [Make your first mod](getting-started.md), then post in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 - **List a mod you already made.** *State:* open, and no mod from outside the project has gone through it yet, so you'd be testing the path for everyone after you.<br>*Help that fits:* your mod, and patience with us.<br>*Start:* [Bring your mod to CWAN](bring-your-mod.md).
 - **Pictures.** *State:* some mods in the catalog have no icon or screenshots, and they look empty in the app and on this site.<br>*Help that fits:* screenshots of a mod in the game, taken the way [the template describes](https://github.com/Wobbly-CWAN/mod-template#icon-and-screenshots).<br>*Start:* a pull request to [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN#images-icon-and-screenshots), with the author's OK.
 

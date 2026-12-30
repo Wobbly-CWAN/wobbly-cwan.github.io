@@ -61,9 +61,9 @@ The first guide has [the full list](getting-started.md#what-you-need).
 
 **Use both** when your game mode needs something scripts can't do yet. A C# mod can give scripts new calls, and then the game mode itself stays a short script.
 
-### Making something for multiplayer? Which road are you on?
+### Multiplayer: pick your road
 
-Multiplayer here goes two ways, like a fork in the road.
+Multiplayer here goes two ways.
 
 - **Play with everyone.** You want friends to join with the plain game: friends on a console, or friends who don't know how to mod. Stay on the host's side. Host Tools works that way, and so does a Lua script, which only the host needs.
 - **Build something new.** You want a custom experience where everyone who joins has the same mods and maps. That's the custom servers road. The server part isn't built yet; Map Overlay, Build Mode and WobblyScript are the pieces you can use today.
