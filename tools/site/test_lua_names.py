@@ -98,14 +98,17 @@ class KeptCopy(unittest.TestCase):
         calls, builtins = read(KEPT, "script-calls.md"), read(KEPT, "lua-builtins.md")
         tag = read(KEPT, "tag").strip()
         cases = {"mark": calls.replace("- works for: host", "- works for: nobody", 1),
-                 "title": calls.replace(tag.removeprefix("v"), "9.9.9", 1), "missing": None, "good": calls}
+                 "title": calls.replace(tag.removeprefix("v"), "9.9.9", 1),
+                 "heading": calls.replace("\n### ", "\n### class x()\n\n### ", 1),
+                 "list line": calls.replace("- works for: ", "- colour: red\n- works for: ", 1),
+                 "not UTF-8": calls.encode() + b"\xff\xfe\n", "missing": None, "good": calls}
         for case, text in cases.items():
             with self.subTest(case=case), tempfile.TemporaryDirectory() as source:
                 os.mkdir(os.path.join(source, "docs"))
                 for name, content in (("script-calls.md", text), ("lua-builtins.md", builtins)):
                     if content is not None:
-                        with open(os.path.join(source, "docs", name), "w", encoding="utf-8", newline="\n") as f:
-                            f.write(content)
+                        with open(os.path.join(source, "docs", name), "wb") as f:
+                            f.write(content if isinstance(content, bytes) else content.encode())
                 doc, _, shown, why = lua_calls.load(source, tag, KEPT)
                 self.assertEqual((shown, doc.version), (tag, tag.removeprefix("v")))
                 if case == "good":

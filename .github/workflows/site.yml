@@ -2,7 +2,12 @@ name: Site
 
 # Builds the site and publishes it to GitHub Pages.
 # A push always publishes. The daily run and a run by hand publish only when the built site differs from the live one
-# (the catalog and the mods' releases change without a commit here). A failed run leaves the live site as it was.
+# (the catalog and the mods' releases change without a commit here).
+#
+# A release of ours that can't be built doesn't stop the daily run or a run by hand: they publish with our references
+# at the versions the live site has, and then end red (job "held"), every day until it is fixed. A push publishes only
+# what builds. An older version of the reference that can't be built is left out, and the run ends red the same way.
+# Any other failure leaves the live site as it was.
 
 on:
   push:
@@ -36,6 +41,9 @@ jobs:
       pages: read
     outputs:
       publish: ${{ steps.changed.outputs.publish }}
+      held: ${{ steps.build.outputs.held }}
+      why: ${{ steps.build.outputs.why }}
+      lines: ${{ steps.build.outputs.lines }}
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
@@ -75,7 +83,8 @@ jobs:
           repos=$(python3 -I -c 'import json; print(" ".join(s["repo"] for s in json.load(open("sources.json"))))')
           found=
           for repo in $repos; do
-            found+="$repo@$(gh api "repos/Wobbly-CWAN/$repo/releases/latest" -q .tag_name) "
+            # A missing release is for the build to report: it can still publish the last good version.
+            found+="$repo@$(gh api "repos/Wobbly-CWAN/$repo/releases/latest" -q .tag_name || echo none) "
           done
           echo "$found"
           echo "key=$(printf '%s' "$found" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
@@ -127,8 +136,15 @@ jobs:
       - name: DocFX
         run: dotnet tool restore
 
-      - name: Mod Development pages
-        run: tools/build-site.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+      # Both builds and their checks: tools/ci-build.sh. After a failure on the daily run or a run by hand,
+      # once more with the versions of our references that the live site was built from.
+      - name: Build and check
+        id: build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          python3 -I -B tools/site/publish.py --event "${{ github.event_name }}" \
+            --base-url "${{ steps.pages.outputs.base_url }}" --logs "$RUNNER_TEMP/logs"
 
       - name: Keep the older versions for the next run
         if: steps.older.outputs.cache-matched-key != format('older-{0}', hashFiles('_cache/keys'))
@@ -137,35 +153,34 @@ jobs:
           path: _cache
           key: older-${{ hashFiles('_cache/keys') }}
 
-      - name: The other pages
-        run: |
-          python3 -I -B tools/site/build.py --meta "$RUNNER_TEMP/meta" --media "$RUNNER_TEMP/media" \
-            --manuals _manuals --out _site --base-path "${{ steps.pages.outputs.base_path }}/" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
-
-      - name: Checks
-        run: |
-          tools/check-site.sh --publish 2>&1 | tee "$RUNNER_TEMP/check.log"
-          # The script calls must come from the release, not from the copy kept here.
-          if grep -q '^warning: WobblyScript: script calls left out' "$RUNNER_TEMP/build.log"; then
-            echo 'ERROR: the script calls come from the kept copy, not from the release'; exit 1
-          fi
-
       - name: Summary
         if: always()
+        env:
+          HELD: ${{ steps.build.outputs.held }}
+          WHY: ${{ steps.build.outputs.why }}
+          LINES: ${{ steps.build.outputs.lines }}
         run: |
           {
+            if [ "$HELD" = true ]; then
+              echo '### Held at the last good versions'
+              printf '```\n%s\n```\n' "$WHY"
+            fi
+            if [ -n "$LINES" ]; then
+              echo '### Older versions left out'
+              printf '```\n%s\n```\n' "$LINES"
+            fi
             echo '### Sources'
             echo '```'
             cat _src/versions.json 2>/dev/null || echo 'none'
             echo '```'
             echo '### Warnings'
             echo '```'
-            grep -h '^warning:' "$RUNNER_TEMP/manuals.log" "$RUNNER_TEMP/build.log" 2>/dev/null || echo 'none'
+            grep -h '^warning:' "$RUNNER_TEMP/manuals.log" "$RUNNER_TEMP"/logs/*/build.log 2>/dev/null || echo 'none'
             grep -h '^manuals:' "$RUNNER_TEMP/manuals.log" 2>/dev/null || true
             echo '```'
             echo '### Checks'
             echo '```'
-            grep -hE '^(ERROR|[0-9]+ errors|site checks passed)' "$RUNNER_TEMP/check.log" 2>/dev/null | head -60 || echo 'not run'
+            grep -hE '^(ERROR|[0-9]+ errors|site checks passed)' "$RUNNER_TEMP"/logs/*/check.log 2>/dev/null | head -60 || echo 'not run'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -204,3 +219,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Red also on days when nothing changed and deploy was skipped.
+  held:
+    needs: [build, deploy]
+    if: always() && (needs.build.outputs.held == 'true' || needs.build.outputs.lines != '')
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - env:
+          HELD: ${{ needs.build.outputs.held }}
+          WHY: ${{ needs.build.outputs.why }}
+          LINES: ${{ needs.build.outputs.lines }}
+        run: |
+          if [ "$HELD" = true ]; then
+            echo "::error::The site is published with the last good versions of our references. $WHY"
+          fi
+          if [ -n "$LINES" ]; then
+            echo "::error::The site is published without these older versions of the reference: $LINES"
+          fi
+          exit 1

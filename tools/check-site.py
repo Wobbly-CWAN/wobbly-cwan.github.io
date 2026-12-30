@@ -45,7 +45,7 @@ for source in sources:
 
 for p in ("index.html", "install/index.html", "mod-development/index.html", "mod-development/reference/index.html",
           "mod-development/examples.html", "mod-development/reference/wobblyscript/lua.html",
-          "mod-development/reference/wobblyscript/lua/player.html", "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html"):
+          "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html"):
     if not os.path.isfile(os.path.join(site, p)):
         errors.append(f"missing page: {p}")
 
@@ -352,11 +352,12 @@ else:
         errors.append(f"navigation: the Lua calls entries are {children}, the pages are {sorted(on_disk)}")
     index = json.load(open(os.path.join(site, "index.json"), encoding="utf-8"))
     base = "mod-development/reference/wobblyscript/"
-    for name, words_wanted in (("lua/player.html", ("teleport", "free_spots")),
-                               ("lua/events.html", ("player_joined",)),
-                               ("lua.html", ("teleport", "player_joined", "free_spots"))):
-        words = " ".join(str(v) for v in index.get(base + name, {}).values())
-        errors += [f"index.json: {name} lacks {w!r}" for w in words_wanted if w not in words]
+    # The search finds each table: the last name of its first entry is in its page's words and in the overview's.
+    for one in lua_pages.pages(doc):
+        word = re.split(r"[ .:]", one.entries[0][1].key)[-1]
+        for name in (f"lua/{one.slug}.html", "lua.html"):
+            if word not in " ".join(str(v) for v in index.get(base + name, {}).values()):
+                errors.append(f"index.json: {name} lacks {word!r}")
     if os.path.isfile("tools/site/static_nav.py"):
         for p, source in lua_texts.items():
             lists = re.findall(r'<nav class="toc cwan-toc0".*?</nav>', source, re.S)
@@ -380,7 +381,11 @@ else:
             errors += [f"{start}: no link to {link}" for link in
                        ('mod-development/reference/wobblyscript/lua.html"',
                         'mod-development/reference/wobblyscript/lua.html#lua-builtins"') if link not in started]
-        if "mods/wobblyscript/manual/players-without-mods/" not in text:
+        # A reference held at an older release (publish.py) links to GitHub: the manual here is a newer one.
+        built = json.load(open("_src/versions.json", encoding="utf-8"))
+        same = json.load(open("_manuals/WobblyScript/manual.json", encoding="utf-8")).get("tag") \
+            == next((s["ref"] for s in built if s["id"] == "wobblyscript"), None)
+        if same and "mods/wobblyscript/manual/players-without-mods/" not in text:
             errors.append(f"{page}: no link to the manual's page for players without mods")
     if publish and "aren't here yet" in html.unescape(text):
         errors.append(f"{page}: not ready to publish: it shows the kept copy, not the release's file")

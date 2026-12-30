@@ -2,15 +2,23 @@
 # Builds the site into _site/.
 #   tools/build-site.sh                      clone each source in sources.json from GitHub (CI)
 #   tools/build-site.sh --local <workspace>  export each source from a checkout under <workspace>, no network lookups
+#   tools/build-site.sh --pins <file>        each source at the commit a site's versions.json names (publish.py)
+# An older line of the reference that can't be built is left out and named in _src/lines-failed.
 # Older lines of the reference are built once and kept in _cache/.
 # Set DOCFX to run a docfx other than the one in .config/dotnet-tools.json.
 set -euo pipefail
 
 workspace=
-if [ "${1:-}" = --local ]; then
-  workspace=$(cd "${2:?--local needs the workspace folder}" && pwd)
-elif [ $# -gt 0 ]; then
-  echo "usage: $0 [--local <workspace>]" >&2
+pins=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --local) workspace=$(cd "${2:?--local needs the workspace folder}" && pwd); shift 2 ;;
+    --pins) pins=$(realpath -e "${2:?--pins needs a versions.json}"); shift 2 ;;
+    *) echo "usage: $0 [--local <workspace> | --pins <versions.json>]" >&2; exit 2 ;;
+  esac
+done
+if [ -n "$workspace" ] && [ -n "$pins" ]; then
+  echo "$0: --pins and --local can't be used together" >&2
   exit 2
 fi
 
@@ -38,6 +46,23 @@ while IFS=$'\t' read -r id repo ref title notice editions; do
     commit=$(git -C "$workspace/$repo" rev-parse "$ref^{commit}")
     mkdir -p "_src/$repo"
     git -C "$workspace/$repo" archive "$ref" | tar -x -C "_src/$repo"
+  elif [ -n "$pins" ]; then
+    # The commit, not the tag: a tag can be moved.
+    pinned=$(python3 -I -c '
+import json, re, sys
+path, ident, repo = sys.argv[1:]
+for s in json.load(open(path)):
+    if s.get("id") == ident and s.get("repo") == repo:
+        ref, commit = str(s.get("ref")), str(s.get("commit"))
+        if re.fullmatch(r"v?[0-9]+(\.[0-9]+)*", ref) and re.fullmatch(r"[0-9a-f]{40}", commit):
+            print(ref, commit)
+            sys.exit()
+sys.exit(f"pins: nothing for {ident}")
+' "$pins" "$id" "$repo")
+    read -r ref commit <<< "$pinned"
+    git init -q "_src/$repo"
+    git -C "_src/$repo" fetch -q --depth 1 "https://github.com/Wobbly-CWAN/$repo.git" "$commit"
+    git -C "_src/$repo" checkout -q FETCH_HEAD
   else
     if [ "$ref" = latest-release ]; then
       ref=$(gh api "repos/Wobbly-CWAN/$repo/releases/latest" -q .tag_name)
@@ -48,6 +73,12 @@ while IFS=$'\t' read -r id repo ref title notice editions; do
   echo "$id: $repo $ref ($commit)"
   versions+=("$id" "$repo" "$ref" "$commit")
 done <<< "$sources"
+python3 -I -c '
+import json, sys
+a = sys.argv[1:]
+out = [dict(zip(("id", "repo", "ref", "commit"), a[i:i+4])) for i in range(0, len(a), 4)]
+json.dump(out, open("_src/versions.json", "w"), indent=2)
+' "${versions[@]}"
 
 "${docfx[@]}" metadata docfx.json
 
@@ -168,14 +199,20 @@ cache_key=$(python3 -I -B "$tools/versions.py" key)
 kept=()
 built=()
 : > _src/lines.tsv
+: > _src/lines-failed
 while IFS=$'\t' read -r id repo ref title notice editions min; do
   for ((i = 0; i < ${#versions[@]}; i += 4)); do
     [ "${versions[i]}" = "$id" ] && latest=${versions[i + 2]}
   done
   if [ -n "$workspace" ]; then
-    tags=$(git -C "$workspace/$repo" tag -l)
+    tags=$(git -C "$workspace/$repo" tag -l) || tags=unknown
   else
-    tags=$(git ls-remote --tags "https://github.com/Wobbly-CWAN/$repo.git" | sed 's|.*refs/tags/||')
+    tags=$(git ls-remote --tags "https://github.com/Wobbly-CWAN/$repo.git" | sed 's|.*refs/tags/||') || tags=unknown
+  fi
+  if [ "$tags" = unknown ]; then
+    echo "$id: ERROR: the release tags can't be listed: no older versions" >&2
+    echo "$id (no tag list)" >> _src/lines-failed
+    continue
   fi
   old=$(python3 -I -B "$tools/versions.py" lines --latest "$latest" ${min:+--min "$min"} <<< "$tags")
   while IFS=$'\t' read -r line tag; do
@@ -185,7 +222,16 @@ while IFS=$'\t' read -r id repo ref title notice editions min; do
       echo "$id $line: $tag (kept)"
     else
       echo "$id $line: $tag"
-      build_line "$id" "$repo" "$title" "$notice" "$editions" "$line" "$tag" "$entry"
+      # One old line must not stop the site. Not inside "if" or "||": bash would ignore errexit in there.
+      set +e
+      (set -e; build_line "$id" "$repo" "$title" "$notice" "$editions" "$line" "$tag" "$entry")
+      status=$?
+      set -e
+      if [ "$status" != 0 ]; then
+        echo "$id $line: ERROR: $tag can't be built: left out" >&2
+        echo "$id $line ($tag)" >> _src/lines-failed
+        continue
+      fi
     fi
     kept+=("${entry#_cache/}")
     built+=("$id"$'\t'"$line"$'\t'"$tag")
@@ -205,12 +251,6 @@ for entry in _cache/*/; do
 done
 printf '%s\n' "${kept[@]}" > _cache/keys
 
-python3 -I -c '
-import json, sys
-a = sys.argv[1:]
-out = [dict(zip(("id", "repo", "ref", "commit"), a[i:i+4])) for i in range(0, len(a), 4)]
-json.dump(out, open("_src/versions.json", "w"), indent=2)
-' "${versions[@]}"
 python3 -I -B "$tools/versions.py" record _src/versions.json _src/lines.tsv
 
 "${docfx[@]}" build docfx.json --warningsAsErrors

@@ -60,6 +60,8 @@ def load(source, tag, kept):
             raise script_calls.Refused(f"{DOCS}/{CALLS}", 1, "title", f"says {doc.version}, the tag is {tag}")
         lua_pages.check(doc, f"{DOCS}/{CALLS}")
         return doc, read(source, f"{DOCS}/{BUILTINS}"), tag, None
+    except UnicodeDecodeError:
+        why = f"{DOCS}/{CALLS}: not UTF-8"
     except (OSError, script_calls.Refused) as error:
         why = str(error) if isinstance(error, script_calls.Refused) else f"{os.path.relpath(error.filename, source)}: not in {tag}"
     try:
