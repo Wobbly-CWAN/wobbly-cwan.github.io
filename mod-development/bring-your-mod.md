@@ -94,6 +94,8 @@ Add the toolkit to your project file:
 <PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.6.0" />
 ```
 
+The version is the lowest one your mod accepts. If you raise it, raise it in all the places on this page.
+
 `TargetFramework` has to be `net472`, and `UnityEngine.Modules`, if you have it, version `2022.3.62`; with older ones the build fails. The project also needs BepInEx's package feed, `https://nuget.bepinex.dev/v3/index.json`, in a `NuGet.Config` next to your project; [the template's](https://github.com/Wobbly-CWAN/mod-template/blob/main/NuGet.Config) has it. Then, in the code:
 
 ```csharp

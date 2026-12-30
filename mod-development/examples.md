@@ -160,6 +160,8 @@ addons.register{ id = "countdown", start = function()
 end }
 ```
 
+Banners go out at most one every 4 seconds, so players see these numbers about 4 seconds apart. The log line comes after 3. For a countdown players can follow, use `wait(4)`, or one banner that says how long is left.
+
 From the [README, "Tasks"](https://github.com/Wobbly-CWAN/WobblyScript#tasks). The section after it shows [commands](https://github.com/Wobbly-CWAN/WobblyScript#commands) players can type.
 
 ### A whole game: Tag

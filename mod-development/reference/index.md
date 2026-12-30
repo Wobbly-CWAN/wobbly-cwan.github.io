@@ -18,3 +18,4 @@ Version [!INCLUDE [](wobblyscript/csharp/_version.md)].
 
 - [Lua calls, for scripts](wobblyscript/lua.md): everything a script pack can call. This is the one you need to write scripts.
 - [C# API, for mods that add script functions](wobblyscript/csharp/index.md): only for a C# mod that offers its own calls to scripts.
+- Host Tools' [list of script calls](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/docs/script-calls.md)

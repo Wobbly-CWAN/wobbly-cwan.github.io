@@ -65,7 +65,7 @@ The first guide has [the full list](getting-started.md#what-you-need).
 
 Multiplayer here goes two ways.
 
-- **Play with everyone.** You want friends to join with the plain game: friends on a console, or friends who don't know how to mod. Stay on the host's side. Host Tools works that way, and so does a Lua script, which only the host needs.
+- **Play with everyone.** You want friends to join with the plain game: friends on a console, or friends who don't know how to mod. Stay on the host's side. Host Tools works that way, and so does a Lua script, [which only the host needs](lua-scripts.md#what-runs-where).
 - **Build something new.** You want a custom experience where everyone who joins has the same mods and maps. That's the custom servers road. The server part isn't built yet; Map Overlay, Build Mode and WobblyScript are the pieces you can use today.
 
 [Multiplayer: two roads](roadmap.md#multiplayer-two-roads) says more about both.
@@ -158,5 +158,6 @@ Want to help, or to see what's being built? [Read the roadmap](roadmap.md).
 - [Reference](reference/index.md), generated from the code: the [Modding Toolkit](reference/toolkit/index.md) for C# mods, the [Lua calls](reference/wobblyscript/lua.md) for scripts.
 - [Steam and Game Pass](steam-and-game-pass.md): what differs for a C# mod.
 - [Extending our mods](mods/index.md): how our mods work and why.
+- [What to use for what](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what): a table from task to toolkit call.
 
 Stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).
