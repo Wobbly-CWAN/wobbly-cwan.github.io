@@ -91,7 +91,7 @@ If your mod uses [`Config.Bind`](https://docs.bepinex.dev/articles/dev_guide/plu
 Add the toolkit to your project file:
 
 ```xml
-<PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.6.0" />
+<PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.7.1" />
 ```
 
 The version is the lowest one your mod accepts. If you raise it, raise it in all the places on this page.
@@ -100,7 +100,7 @@ The version is the lowest one your mod accepts. If you raise it, raise it in all
 
 ```csharp
 [BepInPlugin("you.mymod", "My Mod", "1.2.0")]
-[BepInDependency("cwan.moddingtoolkit", "0.6.0")]
+[BepInDependency("cwan.moddingtoolkit", "0.7.1")]
 public class Plugin : BaseUnityPlugin
 {
     void Awake()
