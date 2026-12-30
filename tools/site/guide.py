@@ -221,7 +221,7 @@ LAYOUT = [
         ("tabs", "os", "Your computer", [
             ("windows", "Windows", "On Windows", [
                 ("body", "windows"),
-                ("box", "downloaded", "Is it downloading? Here's what to do now"),
+                ("box", "downloaded", "After the download"),
                 ("box", "windows-warning", 'The blue "Windows protected your PC" box'),
                 ("fold", "smart-app-control", 'No "Run anyway" button?')]),
             ("linux", "Linux", "On Linux", [("body", "linux")])]),
