@@ -78,7 +78,7 @@ howto:
   BuildMode:
     - "Load a world."
     - "Press F2 and choose Build mode. You can now fly."
-    - "Hold left click to place an object and fine-tune its position."
+    - "Hold left click to place an object and fine-tune its position. With floor and roof pieces, holding places a row."
     - "Point at an object and press F to change it."
     - "Right click takes you back."
     - "It's for your own games on this PC. You can't build while someone from another PC is in your game."
