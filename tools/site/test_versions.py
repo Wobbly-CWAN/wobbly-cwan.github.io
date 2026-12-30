@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -109,10 +110,8 @@ class SitemapTest(unittest.TestCase):
                 full = os.path.join(out, path)
                 os.makedirs(os.path.dirname(full), exist_ok=True)
                 open(full, "w").close()
-            found = build.sitemap(out, "https://example.org/")
-        self.assertIn("reference/toolkit/A.html", found)
-        self.assertNotIn("0.6", found)
-        self.assertNotIn("1.0", found)
+            found = re.findall(r"<loc>(.*?)</loc>", build.sitemap(out, "https://example.org/"))
+        self.assertEqual(found, ["https://example.org/mod-development/reference/toolkit/A.html"])
 
 
 class KeyTest(unittest.TestCase):
