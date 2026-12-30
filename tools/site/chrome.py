@@ -5,6 +5,8 @@ import re
 
 ORG = "https://github.com/Wobbly-CWAN"
 RELEASE = ORG + "/CWAN/releases/latest"
+WINDOWS_FILE = RELEASE + "/download/cwan-windows.exe"
+LINUX_FILE = RELEASE + "/download/cwan-mono.exe"
 
 PATHS = ["M78 30A34.4 34.4 0 1 0 78 70", "M8 18L28 82L50 42L72 82L92 18",
          "M14 84L50 16L86 84M31 58L69 58", "M18 84L18 16L82 84L82 16"]
@@ -93,7 +95,7 @@ def bar(rel, section, search=""):
 
 def footer(rel):
     links = [(name, rel + href) for _, name, href in SECTIONS]
-    links += [("Install guide", rel + "install/"), ("For parents", rel + "parents/"), ("Download", RELEASE), ("GitHub", ORG)]
+    links += [("Install guide", rel + "install/"), ("For parents", rel + "parents/"), ("Download", rel + "install/"), ("GitHub", ORG)]
     nav = "".join(f'<a href="{html.escape(href)}">{name}</a>' for name, href in links)
     return ('<div class="cwan-foot"><div class="cwan-footin">\n'
             f'<div>{wordmark("c", 30)}<p>A fan project for Wobbly Life: a mod manager, a catalog of mods, and tools for mod makers. '

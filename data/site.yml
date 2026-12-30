@@ -11,7 +11,6 @@ hero:
 
 # The install guide's pictures, slot: file under media/guide/. A slot without one shows nothing (tools/site/guide.py).
 guide_pictures:
-  win-download: win-download.png
   linux-terminal: linux-terminal.png
   first-games: first-games.png
   pick-tick: pick-tick.png

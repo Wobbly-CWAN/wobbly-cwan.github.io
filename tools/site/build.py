@@ -397,14 +397,19 @@ class Pages:
                  else f'<span class="initial">{e(self.all[ident]["name"][0])}</span>')
         return f'<span class="nopic{cls}" style="--h:{hue}">{inner}</span>'
 
+    def download_button(self, rel):
+        return (f'<a class="btn big primary" href="{chrome.WINDOWS_FILE}" data-after="{rel}install/#downloaded">'
+                'Download CWAN for Windows</a>')
+
     def hero_cards(self):
-        """The mockup's three tilted picture cards: decoration, so no links and no alt text."""
+        """The mockup's three tilted picture cards, each a link to its mod's page."""
         out = []
         for i, item in enumerate(self.config["hero"]):
             if item["id"] not in self.mods:
                 sys.exit(f"error: hero mod {item['id']} is not listed")
-            out.append(self.site.picture(os.path.join(ROOT, item["image"]), "hero", "(max-width:860px) 232px, 340px",
-                                         "", cls=f"s{i + 1}", eager=True, high=i == 0))
+            picture = self.site.picture(os.path.join(ROOT, item["image"]), "hero", "(max-width:860px) 232px, 340px",
+                                        self.mods[item["id"]]["name"], eager=True, high=i == 0)
+            out.append(f'<a class="s{i + 1}" href="mods/{item["id"].lower()}/">{picture}</a>')
         return "\n".join(out)
 
     def hue(self, ident):
@@ -597,7 +602,7 @@ class Pages:
 {self.gallery(mod, icon, rel)}
 </div>
 <div class="dside">
-<a class="btn big primary" href="{rel}index.html#get-cwan">Get CWAN</a>
+<a class="btn big primary" href="{rel}install/">Get CWAN</a>
 <p class="sub">{how}</p>
 {what}
 {self.whats_new(mod["id"])}
@@ -625,7 +630,7 @@ class Pages:
 
     def install_page(self):
         unsigned = bool(self.config.get("unsigned"))
-        download = f'<a class="btn big primary" href="{chrome.RELEASE}">Download CWAN for Windows</a>'
+        download = self.download_button("../")
         sections = {anchor: (only_unsigned, body) for anchor, only_unsigned, body in guide.SECTIONS}
 
         def text(anchor):
@@ -634,7 +639,9 @@ class Pages:
             if only_unsigned and not unsigned:
                 return None
             body = (body.replace("{next}", "").replace("{download}", download).replace("{release}", chrome.RELEASE)
+                    .replace("{windows_file}", chrome.WINDOWS_FILE).replace("{linux_file}", chrome.LINUX_FILE)
                     .replace("{blocked}", guide.BLOCKED if unsigned else ""))
+            body = re.sub(r"\{draw:([\w-]+)\}", lambda m: guide.drawing(m.group(1)), body)
             return re.sub(r"\{pic:([\w-]+)\}", lambda m: self.guide_picture(m.group(1)), body)
 
         def part(kind, *args):
@@ -810,7 +817,7 @@ class Pages:
         return self.document(e(base), "", "Page not found: CWAN for Wobbly Life", "This page wobbled off.", main)
 
     def page(self):
-        download = f'<a class="btn big primary" href="{chrome.RELEASE}">Download CWAN for Windows</a>'
+        download = self.download_button("")
         cards = "\n".join(self.mod_card(m, "", "h3") for m in latest(self.mods.values())[:6])
         collage = "".join(
             self.site.picture(self.shot(i), i, "(max-width:860px) 50vw, 190px", "", only=(480,))
@@ -834,10 +841,10 @@ class Pages:
 <h1><span>More fun in Wobbly Life.</span> <span>Mods made easy.</span></h1>
 <p class="lead">CWAN is a fan project with two aims: make the game more fun to play, and make mods easy to get and easy to make.</p>
 {download}
-<p class="sub"><a href="install/">Step by step guide</a> · <a href="{chrome.RELEASE}">Linux and other downloads</a> · version {e(self.client_version)}</p>
+<p class="sub"><a href="install/">Step by step guide</a> · <a href="install/#linux">On Linux?</a> · version {e(self.client_version)}</p>
 <ul class="ticks"><li>Steam and PC Game Pass</li><li>Free and open source</li><li>No account, no ads</li></ul>
 </div>
-<div class="stack" aria-hidden="true">
+<div class="stack">
 {self.hero_cards()}
 </div>
 </div></section>

@@ -43,6 +43,22 @@
 
 })()
 
+// The download button: the browser fetches the file and the page stays still, so move on to what to do next.
+// The click itself is left alone. Only a move within this page: loading another page would cancel a download
+// that hasn't been answered yet.
+;(() => {
+  let timer
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[data-after]')
+    if (!link || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey) return
+    const to = new URL(link.dataset.after, location.href)
+    if (to.pathname !== location.pathname || to.search !== location.search) return
+    clearTimeout(timer)
+    timer = setTimeout(() => location.assign(link.dataset.after), 1500)
+  })
+  addEventListener('pagehide', () => clearTimeout(timer))
+})()
+
 // "Last updated" in words. d: whole days since; null leaves the date as it is.
 function ago(d) {
   if (d <= 0) return 'today'

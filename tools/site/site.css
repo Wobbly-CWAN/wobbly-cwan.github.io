@@ -107,7 +107,9 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .ticks li{background:rgba(255,255,255,.92);color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem}
 .cwan .ticks li::before{content:"";display:inline-block;width:.5em;height:.85em;border:solid #1e9e52;border-width:0 4px 4px 0;transform:rotate(42deg);margin:0 .55em .05em .15em}
 .cwan .stack{position:relative;aspect-ratio:1.25;max-width:540px;width:100%;justify-self:center}
-.cwan .stack img{position:absolute;width:68%;height:auto;border:6px solid #fff;border-radius:18px;box-shadow:0 10px 0 rgba(20,33,61,.28)}
+.cwan .stack a{position:absolute;width:68%;border-radius:18px}
+.cwan .stack a:focus-visible{outline:4px solid var(--yellow);outline-offset:3px;z-index:1}
+.cwan .stack img{width:100%;height:auto;border:6px solid #fff;border-radius:18px;box-shadow:0 10px 0 rgba(20,33,61,.28)}
 .cwan .stack .s1{left:0;top:2%;transform:rotate(-5deg)}.cwan .stack .s2{right:0;top:27%;transform:rotate(4deg)}.cwan .stack .s3{left:9%;bottom:0;transform:rotate(-2deg)}
 
 /* what you get, how it works */
@@ -229,6 +231,9 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .guide h4{font:800 1.1rem/1.25 var(--round);margin:18px 0 6px}
 .cwan .guide pre{margin:8px 0;padding:12px 16px;overflow-x:auto;background:var(--panel);border:2px solid var(--rule);border-radius:12px}
 .cwan .gpic{margin:12px 0 20px}
+.cwan .gdraw{max-width:420px;margin:12px 0 20px}
+.cwan .gdraw svg{display:block;width:100%;height:auto}
+.cwan .gdraw figcaption{font-size:.9rem;color:var(--soft);margin-top:4px}
 .cwan .gpic .pic{border:3px solid var(--line);border-radius:16px}
 .cwan .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cwan .gtools{display:flex;justify-content:flex-end;min-height:48px;margin:18px 0 10px}
@@ -285,7 +290,7 @@ body.cwan{font-size:17px}
 .cwan .heroin,.cwan .steps,.cwan .three{grid-template-columns:minmax(0,1fr)}
 .cwan .herotext .wm{display:none}
 .cwan .hero .btn.big,.cwan .make .btn{width:100%}
-.cwan .stack{max-width:400px;order:-1;aspect-ratio:1.5}.cwan .stack img{width:58%}.cwan .stack .s3{left:20%}
+.cwan .stack{max-width:400px;order:-1;aspect-ratio:1.5}.cwan .stack a{width:58%}.cwan .stack .s3{left:20%}
 .cwan .grid{grid-template-columns:1fr 1fr}
 .cwan .dgrid{grid-template-columns:minmax(0,1fr)}
 }

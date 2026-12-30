@@ -96,6 +96,47 @@ class CatalogTest(unittest.TestCase):
         return build.Pages(site, build.modules(self.meta, {"helpers": ["Helper"]}), config or {}, media, index or {}, "1",
                            build.game_groups(self.meta), manuals)
 
+    def test_download_button_and_release_links(self):
+        home = self.pages(config={"hero": [], "unsigned": True}).page()
+        install = self.pages(config={"unsigned": True}).install_page()
+        for page, rel, count in ((home, "", 2), (install, "../", 1)):
+            button = f'href="{chrome.WINDOWS_FILE}" data-after="{rel}install/#downloaded">Download CWAN for Windows</a>'
+            self.assertEqual(page.count(button), count)
+            self.assertEqual(page.count("Download CWAN for Windows"), count)
+        self.assertTrue(chrome.WINDOWS_FILE.endswith("/releases/latest/download/cwan-windows.exe"))
+        self.assertIn('<a href="install/#linux">On Linux?</a>', home)
+        self.assertNotIn(f'href="{chrome.RELEASE}"', home)
+        self.assertEqual(re.findall(rf'<a href="{re.escape(chrome.RELEASE)}">([^<]*)</a>', install),
+                         ["our page on GitHub", "release page"])
+        self.assertEqual(install.count(f'href="{chrome.RELEASE}"'), 2)
+        self.assertIn(f'href="{chrome.LINUX_FILE}">cwan-mono.exe</a>', install)
+        self.assertEqual(install.count('id="downloaded"'), 1)
+
+    def test_drawings(self):
+        page = self.pages(config={"unsigned": True}).install_page()
+        self.assertNotIn("{draw:", page)
+        for label, _ in guide.DRAWINGS.values():
+            self.assertEqual(page.count(f'role="img" aria-label="{label}"'), 1, label)
+        self.assertEqual(len(guide.DRAWINGS), 4)
+        self.assertEqual(page.count('class="gdraw"'), 4)
+        signed = self.pages(config={"unsigned": False}).install_page()
+        self.assertEqual(signed.count('class="gdraw"'), 2)
+        self.assertNotIn("The blue box. Click More info", signed)
+        self.assertIn('id="downloaded"', signed)
+
+    def test_hero_cards_are_links_to_mod_pages(self):
+        from PIL import Image
+        picture = os.path.join(self.tmp, "hero.jpg")
+        Image.new("RGB", (48, 27)).save(picture)
+        config = {"hero": [{"id": i, "image": picture} for i in ("Old", "Twin", "Old")]}
+        pages = self.pages(config=config)
+        cards = pages.hero_cards()
+        links = re.findall(r'<a class="s(\d)" href="mods/([\w-]+)/">.*?alt="([^"]*)"', cards)
+        self.assertEqual(links, [("1", "old", "Old"), ("2", "twin", "Twin"), ("3", "old", "Old")])
+        built = {f"mods/{m['id'].lower()}/" for m in pages.mods.values()}
+        self.assertTrue(all(f"mods/{ident}/" in built for _, ident, _ in links))
+        self.assertIn('<div class="stack">', pages.page())
+
     def test_needs_leaves_helpers_out(self):
         self.mod("Old", "1.0", depends=[{"name": "Lib"}, {"name": "Helper"}, {"name": "Twin"}])
         self.assertEqual(self.listed()["Old"]["needs"], ["Twin"])
@@ -544,9 +585,9 @@ class SmallPagesTest(unittest.TestCase):
         for link in parser.found:
             if link.startswith("#") and link != "#main":
                 self.assertIn(link[1:], anchors)
-        for left in ("{next}", "{pic:", "{download}", "{release}", "{blocked}", "[NEXT CLIENT]"):
+        for left in ("{next}", "{pic:", "{draw:", "{windows_file}", "{linux_file}", "{download}", "{release}", "{blocked}", "[NEXT CLIENT]"):
             self.assertNotIn(left, page)
-        self.assertNotIn("<figure", page)
+        self.assertNotIn('class="gpic"', page)
         self.assertEqual(page.count("[CWAN SESSION"), 0)
         signed = self.pages(unsigned=False).install_page()
         for gone in ("windows-warning", "smart-app-control"):
@@ -593,7 +634,7 @@ class SmallPagesTest(unittest.TestCase):
 
     def test_guide_pictures_have_slots(self):
         bodies = "".join(body for _, _, body in guide.SECTIONS)
-        self.assertEqual(len(guide.PICTURES), 17)
+        self.assertEqual(len(guide.PICTURES), 14)
         for slot in guide.PICTURES:
             self.assertEqual(bodies.count(f"{{pic:{slot}}}"), 1, slot)
 

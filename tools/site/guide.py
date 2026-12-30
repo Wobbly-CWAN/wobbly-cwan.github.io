@@ -1,7 +1,8 @@
 """The install guide's words. LAYOUT says where each one goes; build.py's install_page() lays them out.
 
-Tokens: {pic:slot} is a picture slot, {download} the download button, {release} the releases page, {blocked} the
-help line that only holds while the app is unsigned. {next} marks a sentence to read again when the next client
+Tokens: {pic:slot} is a picture slot, {draw:name} one of DRAWINGS, {download} the download button, {release} the
+releases page, {windows_file} and {linux_file} the files themselves, {blocked} the help line that only holds while
+the app is unsigned. {next} marks a sentence to read again when the next client
 ships; it never reaches the page.
 """
 
@@ -16,9 +17,6 @@ def version_warning(client_version):
 
 # slot: alt text. The files are named in data/site.yml under guide_pictures and live in media/guide/.
 PICTURES = {
-    "win-download": "The part of the download page called Assets, with cwan-windows.exe second in the list",
-    "win-smartscreen-1": "The blue Windows box that says Windows protected your PC",
-    "win-smartscreen-2": "The same box after More info, with the Run anyway button",
     "win-sac": "The Windows message that Smart App Control blocked an app",
     "linux-terminal": "A terminal with the command mono cwan-mono.exe",
     "first-games": "The Manage instances window with the games CWAN found and the Create modded instance button at the top right",
@@ -35,10 +33,56 @@ PICTURES = {
     "gp-remove-all": "The File menu with Remove all mods",
 }
 
+# Drawings that stand where there is no real picture: name: (label, svg contents) on a 360 by 220 canvas. The blue
+# box keeps Windows' colours; the other two follow the theme.
+_RING = 'fill="none" stroke="#ff5d5d" stroke-width="5"'
+_BLUE = ('<rect width="360" height="220" rx="6" fill="#0a5fb4"/>'
+         '<g fill="#fff" font-size="18"><text x="24" y="48" font-size="23">Windows protected your PC</text>'
+         '<text x="24" y="100" text-decoration="underline">More info</text></g>')
+
+
+def _button(x, words):
+    return (f'<rect x="{x}" y="162" width="124" height="36" fill="none" stroke="#fff" stroke-width="2"/>'
+            f'<text x="{x + 62}" y="186" fill="#fff" font-size="18" text-anchor="middle">{words}</text>')
+
+
+DRAWINGS = {
+    "find-file": ("The download arrow at the top right of a browser",
+                  '<rect x="2" y="2" width="356" height="216" rx="14" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>'
+                  '<path d="M2 62h356" stroke="currentColor" stroke-width="3"/>'
+                  '<rect x="18" y="18" width="260" height="28" rx="14" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/>'
+                  '<path d="M320 20v20m-9-9l9 9 9-9M309 45h22" fill="none" stroke="currentColor" stroke-width="3.5" '
+                  'stroke-linecap="round" stroke-linejoin="round"/>'
+                  f'<circle cx="320" cy="32" r="23" {_RING}/>'
+                  '<rect x="92" y="78" width="250" height="68" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>'
+                  '<path d="M110 92h20l10 10v30h-30z" fill="none" stroke="currentColor" stroke-width="2.5"/>'
+                  '<text x="154" y="119" fill="currentColor" font-size="18">cwan-windows.exe</text>'),
+    "double-click": ("Double-click cwan-windows.exe",
+                     '<path d="M70 24h66l30 30v102H70z" fill="var(--panel)" stroke="currentColor" stroke-width="4" '
+                     'stroke-linejoin="round"/>'
+                     '<path d="M136 24v30h30" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'
+                     '<text x="118" y="194" fill="currentColor" font-size="20" text-anchor="middle">cwan-windows.exe</text>'
+                     '<path d="M138 100v52l13-12 9 21 11-5-9-20h18z" fill="var(--panel)" stroke="currentColor" '
+                     'stroke-width="3.5" stroke-linejoin="round"/>'
+                     '<text x="214" y="112" fill="currentColor" font-size="24" font-weight="700">click click</text>'),
+    "smartscreen-1": ("The blue box. Click More info",
+                      _BLUE + f'<ellipse cx="63" cy="94" rx="56" ry="22" {_RING}/>' + _button(212, "Don't run")),
+    "smartscreen-2": ("The same box. Click Run anyway",
+                      _BLUE + _button(70, "Run anyway") + _button(212, "Don't run")
+                      + f'<rect x="62" y="154" width="140" height="52" rx="14" {_RING}/>'),
+}
+
+
+def drawing(name):
+    label, inner = DRAWINGS[name]
+    return (f'<figure class="gdraw"><svg viewBox="0 0 360 220" role="img" aria-label="{label}">{inner}</svg>'
+            '<figcaption>A drawing. Yours may look a little different.</figcaption></figure>')
+
+
 TITLE = "Get CWAN and your first mods"
 
 INTRO = """<p class="intro">CWAN is a small app that puts mods into Wobbly Life for you. This page shows you each step, from the download to your first modded game. You need Wobbly Life on a PC and an internet connection.</p>
-<p>Are you a kid? Do the first part together with a parent. Windows will ask a question that's theirs to answer.</p>"""
+<p>Are you a kid? Do the first part together with a parent. Windows will ask a question that's theirs to answer. Parents: <a href="../parents/">here's what CWAN does on your computer</a>.</p>"""
 
 BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="#windows-warning">the blue box</a> and <a href="#smart-app-control">no "Run anyway" button</a> in step 1.</li>
 """
@@ -46,21 +90,25 @@ BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="#windows-w
 # (id, only while unsigned, html)
 SECTIONS = [
     ("windows", False, """<ol>
-<li>Press the button. It opens CWAN's download page on GitHub.
-<p>{download}</p>
-<p>Scroll to the bottom of that page, to the part called "Assets". Click cwan-windows.exe there and your browser downloads it. It's one big file, and there's nothing else to install. The other files in that list are for Linux and for people who make mods.</p>{pic:win-download}</li>
-<li>Your browser may say the file isn't downloaded often. That's true, CWAN is new. Choose to keep it.</li>
-<li>Move the file somewhere it can stay, such as a new folder called CWAN in your Documents. Don't leave it in Downloads if you tidy that folder up: the shortcuts CWAN makes later need the file to stay where it is.</li>
-<li>Double-click the file to start CWAN.</li>
+<li>Press the button. Your browser downloads one file, cwan-windows.exe.
+<p>{download}</p></li>
+<li>Go on below.</li>
 </ol>"""),
-    ("windows-warning", True, """<p>The first time you start CWAN, Windows shows a blue box that says "Windows protected your PC".</p>{pic:win-smartscreen-1}
-<p>Here's what it means. Apps can carry a digital signature that tells Windows who made them. CWAN doesn't have one yet; we're working on it. Windows shows this box for every app without a signature that not many people have downloaded. It doesn't mean Windows found something bad in the file.</p>
-<p>To go on:</p>
-<ol>
-<li>Click "More info".</li>
-<li>A "Run anyway" button should show up. Click it.{pic:win-smartscreen-2}</li>
+    ("downloaded", False, """<ol>
+<li><b>Find the file.</b> Look at the top right of your browser for a small arrow. Click it. You'll see cwan-windows.exe.{draw:find-file}</li>
+<li><b>Does your browser ask if you want to keep it?</b> Choose "Keep". CWAN is new, so not many people have downloaded it yet.</li>
+<li><b>Give it a home.</b> Make a folder called CWAN in your Documents and move the file there. The shortcuts CWAN makes later need the file to stay in one place.</li>
+<li><b>Double-click the file.</b>{draw:double-click}</li>
+<li><b>A blue box?</b> That's expected. The next part shows what to press.</li>
 </ol>
-<p>Windows asks only the first time for each download of CWAN. Get CWAN only from this site or from our GitHub page. If a parent wants to look first: all of CWAN's code is public, and the releases page has a SHA256SUMS file to check the download against.</p>"""),
+<p>Nothing downloaded? <a href="{windows_file}">Try the download again</a>, or get the file from <a href="{release}">our page on GitHub</a>.</p>"""),
+    ("windows-warning", True, """<p>The first time, Windows shows a blue box: "Windows protected your PC". Are you a kid? Get a parent now.</p>
+<ol>
+<li>Click "More info".{draw:smartscreen-1}</li>
+<li>Click "Run anyway".{draw:smartscreen-2}</li>
+</ol>
+<p><b>Why does it show up?</b> Windows shows this box for new apps that don't carry a paid-for signature and that few people have downloaded. CWAN doesn't have a signature yet. The box doesn't mean Windows found something bad.</p>
+<p><b>For parents:</b> get CWAN only from this site or our GitHub page. All of its code is public. The <a href="{release}">release page</a> has a SHA256SUMS file if you want to check the download.</p>"""),
     ("smart-app-control", True, """<p>Some Windows 11 PCs, mostly newer ones, have a setting called Smart App Control switched on. It can block apps that have no signature, and Microsoft says there's no way to let a single app through.</p>{pic:win-sac}
 <p>This one is for a parent to decide. There are two ways:</p>
 <ul>
@@ -71,7 +119,7 @@ SECTIONS = [
     ("linux", False, """<p>Wobbly Life runs on Linux through Steam and Proton, and CWAN works with that. The Xbox app version is Windows only.</p>
 <ol>
 <li>Install Mono, the program that runs CWAN on Linux, together with its WinForms package. Your distribution's package manager has both.</li>
-<li>Download cwan-mono.exe from the <a href="{release}">releases page</a>. It's under "Assets" at the bottom of the page. Despite the .exe name, this is the Linux file.</li>
+<li>Download <a href="{linux_file}">cwan-mono.exe</a>. The name ends in .exe, but this is the Linux file.</li>
 <li>Open a terminal in the folder where you saved it and type:
 <pre><code>mono cwan-mono.exe</code></pre>{pic:linux-terminal}</li>
 <li>There's nothing to set up in Steam. CWAN starts the modded game through Proton by itself, and starts Steam first if it isn't running. One thing has to be true: you've started Wobbly Life from Steam at least once on this computer.</li>
@@ -174,6 +222,7 @@ LAYOUT = [
         ("tabs", "os", "Your computer", [
             ("windows", "Windows", "On Windows", [
                 ("body", "windows"),
+                ("box", "downloaded", "Is it downloading? Here's what to do now"),
                 ("box", "windows-warning", 'The blue "Windows protected your PC" box'),
                 ("fold", "smart-app-control", 'No "Run anyway" button?')]),
             ("linux", "Linux", "On Linux", [("body", "linux")])]),
