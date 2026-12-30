@@ -64,7 +64,7 @@ howto:
     - "Choose Tsunami, then press Start."
     - "You can also start a Tornado, a Supertornado or a Flood. A tornado takes a few minutes to reach you."
     - "To end a disaster, choose Stop all in the same menu."
-    - "Disasters also come by themselves, about every 45 minutes of play. \"How often disasters come\" changes that or turns it off."
+    - "Disasters also come by themselves, about every 45 minutes of play. To change that, pause, choose Mods, then Disasters, and set \"How often disasters come\"."
     - "To use commands instead, press F6 and type `tsunami city`, `tornado super` or `flood`."
     - "It stays off in online games."
   CheatsMenu:
