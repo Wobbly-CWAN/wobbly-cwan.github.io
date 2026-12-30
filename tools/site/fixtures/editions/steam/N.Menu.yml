@@ -1,0 +1,64 @@
+### YamlMime:ManagedReference
+items:
+- uid: N.Menu
+  parent: N
+  type: Class
+  nameWithType: Menu
+  children:
+  - N.Menu.Add(Bep.Plugin)
+  - N.Menu.Id
+  - N.Menu.Log
+  - N.Menu.Same(System.String)
+  syntax:
+    content: class Menu
+  inheritance:
+  - System.Object
+- uid: N.Menu.Add(Bep.Plugin)
+  id: Plugin)
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Add
+  overload: N.Menu.Add*
+  syntax:
+    content: void Add(Plugin)
+    parameters:
+    - id: mod
+      type: Bep.Plugin
+- uid: N.Menu.Id
+  id: Id
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Id
+  overload: N.Menu.Id*
+  syntax:
+    content: System.Guid Id()
+    return:
+      type: System.Guid
+- uid: N.Menu.Log
+  id: Log
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Log
+  overload: N.Menu.Log*
+  syntax:
+    content: System.Void Log()
+- uid: N.Menu.Same(System.String)
+  id: String)
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Same
+  overload: N.Menu.Same*
+  syntax:
+    content: void Same(String)
+    parameters:
+    - id: mod
+      type: System.String
+references:
+- uid: N.Menu.Add(Bep.Plugin)
+  name: Plugin)
+- uid: N.Menu.Id
+  name: Id
+- uid: N.Menu.Log
+  name: Log
+- uid: N.Menu.Same(System.String)
+  name: String)

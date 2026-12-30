@@ -1,0 +1,13 @@
+### YamlMime:ManagedReference
+items:
+- uid: N.Base
+  parent: N
+  type: Class
+  nameWithType: Base
+  children: []
+  syntax:
+    content: 'class Base : Plugin'
+  inheritance:
+  - System.Object
+  - N.Plugin
+references: []

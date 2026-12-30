@@ -1,0 +1,27 @@
+file	gate	site	entries
+good-basic.md	accept	accept	call=test.thing.poke,call=test.thing.count,event=event test.thing.poked,field=test.thing.last
+good-crlf.md	accept	accept	call=test.thing.poke,call=test.thing.count,event=event test.thing.poked,field=test.thing.last
+good-bom.md	accept	accept	call=test.thing.poke,call=test.thing.count,event=event test.thing.poked,field=test.thing.last
+good-tilde.md	accept	accept	call=test.thing.go,call=test.thing.stop
+good-subheading.md	accept	accept	call=test.thing.go
+good-two-majors.md	accept	accept	call=test.thing.go,call=test.thing.go
+good-name-with-space.md	accept	accept	call=test.thing.go
+good-html.md	accept	accept	call=test.thing.go
+bad-title.md	reject	reject	
+bad-second-title.md	reject	reject	
+bad-section-heading.md	reject	reject	
+bad-heading.md	reject	reject	
+bad-brackets.md	reject	reject	
+bad-prefix.md	reject	reject	
+bad-duplicate.md	reject	reject	
+bad-since.md	reject	reject	
+bad-mark.md	reject	reject	
+bad-list-line.md	reject	reject	
+bad-list-order.md	reject	reject	
+bad-description.md	reject	reject	
+bad-description-long.md	reject	reject	
+bad-description-sentence.md	reject	accept	
+bad-argument.md	reject	accept	
+bad-argument-order.md	reject	accept	
+bad-argument-rest.md	reject	accept	
+bad-returns.md	reject	accept	

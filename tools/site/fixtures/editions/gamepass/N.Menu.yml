@@ -1,0 +1,64 @@
+### YamlMime:ManagedReference
+items:
+- uid: N.Menu
+  parent: N
+  type: Class
+  nameWithType: Menu
+  children:
+  - N.Menu.Add(N.Plugin)
+  - N.Menu.Id
+  - N.Menu.Same(System.String)
+  - N.Menu.Unload
+  syntax:
+    content: class Menu
+  inheritance:
+  - System.Object
+- uid: N.Menu.Add(N.Plugin)
+  id: Plugin)
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Add
+  overload: N.Menu.Add*
+  syntax:
+    content: void Add(Plugin)
+    parameters:
+    - id: mod
+      type: N.Plugin
+- uid: N.Menu.Id
+  id: Id
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Id
+  overload: N.Menu.Id*
+  syntax:
+    content: Il2.Guid Id()
+    return:
+      type: Il2.Guid
+- uid: N.Menu.Same(System.String)
+  id: String)
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Same
+  overload: N.Menu.Same*
+  syntax:
+    content: void Same(String)
+    parameters:
+    - id: mod
+      type: System.String
+- uid: N.Menu.Unload
+  id: Unload
+  parent: N.Menu
+  type: Method
+  nameWithType: Menu.Unload
+  overload: N.Menu.Unload*
+  syntax:
+    content: System.Void Unload()
+references:
+- uid: N.Menu.Add(N.Plugin)
+  name: Plugin)
+- uid: N.Menu.Id
+  name: Id
+- uid: N.Menu.Same(System.String)
+  name: String)
+- uid: N.Menu.Unload
+  name: Unload

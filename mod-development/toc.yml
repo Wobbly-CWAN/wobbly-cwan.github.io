@@ -1,0 +1,42 @@
+# The one navigation of the Mod Development section, shown on every page of it.
+# A set of generated pages is one entry: href to the set's generated toc.yml (pulled in as its children),
+# topicHref to the set's start page. Those toc.yml files are excluded in docfx.json so that no page picks
+# one of them as its own list.
+- name: Start here
+  href: index.md
+- name: Guides
+  expanded: true
+  items:
+  - name: Make your first mod
+    href: getting-started.md
+  - name: Examples
+    href: examples.md
+  - name: Lua scripts
+    href: lua-scripts.md
+  - name: Steam and Game Pass
+    href: steam-and-game-pass.md
+  - name: Bring your mod
+    href: bring-your-mod.md
+  - name: For mod authors
+    href: for-authors.md
+- name: Extending our mods
+  href: mods/index.md
+  expanded: true
+  items:
+  - name: Disasters
+    href: mods/disasters.md
+- name: Roadmap
+  href: roadmap.md
+- name: Reference
+  href: reference/index.md
+  expanded: true
+  items:
+  - name: Modding Toolkit (C#)
+    href: reference/toolkit/toc.yml
+    topicHref: reference/toolkit/index.md
+  - name: WobblyScript Lua calls
+    href: reference/wobblyscript/lua/toc.yml
+    topicHref: reference/wobblyscript/lua.md
+  - name: WobblyScript C# API
+    href: reference/wobblyscript/csharp/toc.yml
+    topicHref: reference/wobblyscript/csharp/index.md

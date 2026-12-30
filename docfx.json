@@ -1,0 +1,53 @@
+{
+  "metadata": [
+    {
+      "src": [{ "src": "_src/ModdingToolkit/src", "files": ["ModdingToolkit/ModdingToolkit.csproj", "ModdingToolkit.Testing/ModdingToolkit.Testing.csproj"] }],
+      "dest": "mod-development/reference/toolkit",
+      "properties": { "TargetFramework": "net472" },
+      "filter": "filterConfig.yml",
+      "disableGitFeatures": true
+    },
+    {
+      "src": [{ "src": "_src/ModdingToolkit/src", "files": ["ModdingToolkit/ModdingToolkit.csproj", "ModdingToolkit.Testing/ModdingToolkit.Testing.csproj"] }],
+      "dest": "_src/meta/toolkit-gamepass",
+      "properties": { "TargetFramework": "net6.0" },
+      "filter": "filterConfig.yml",
+      "disableGitFeatures": true
+    },
+    {
+      "src": [{ "src": "_src/WobblyScript", "files": ["WobblyScript/WobblyScript.csproj"] }],
+      "dest": "mod-development/reference/wobblyscript/csharp",
+      "properties": { "TargetFramework": "net472" },
+      "filter": "filterConfig.yml",
+      "disableGitFeatures": true
+    },
+    {
+      "src": [{ "src": "_src/WobblyScript", "files": ["WobblyScript/WobblyScript.csproj"] }],
+      "dest": "_src/meta/wobblyscript-gamepass",
+      "properties": { "TargetFramework": "net6.0" },
+      "filter": "filterConfig.yml",
+      "disableGitFeatures": true
+    }
+  ],
+  "rules": { "InvalidFileLink": "info", "UidNotFound": "error" },
+  "build": {
+    "content": [
+      { "files": ["toc.yml", "mod-development/toc.yml", "mod-development/**/*.md", "mod-development/reference/**/*.yml"],
+        "exclude": ["mod-development/reference/**/toc.yml"] }
+    ],
+    "overwrite": [{ "files": ["overwrite/*.md"] }],
+    "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg"] }],
+    "output": "_site",
+    "template": ["default", "modern", "templates/cwan"],
+    "fileMetadata": {
+      "_disableNextArticle": { "mod-development/reference/**": true }
+    },
+    "globalMetadata": {
+      "_appName": "Wobbly-CWAN",
+      "_appFaviconPath": "assets/favicon.ico",
+      "_appTitle": "CWAN for Wobbly Life",
+      "_enableSearch": true,
+      "_disableContribution": true
+    }
+  }
+}

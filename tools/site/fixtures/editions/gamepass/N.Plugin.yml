@@ -1,0 +1,23 @@
+### YamlMime:ManagedReference
+items:
+- uid: N.Plugin
+  parent: N
+  type: Class
+  nameWithType: Plugin
+  children:
+  - N.Plugin.Load
+  syntax:
+    content: class Plugin
+  inheritance:
+  - System.Object
+- uid: N.Plugin.Load
+  id: Load
+  parent: N.Plugin
+  type: Method
+  nameWithType: Plugin.Load
+  overload: N.Plugin.Load*
+  syntax:
+    content: System.Void Load()
+references:
+- uid: N.Plugin.Load
+  name: Load

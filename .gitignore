@@ -1,0 +1,7 @@
+_site/
+_src/
+obj/
+mod-development/reference/*/
+!mod-development/reference/index.md
+__pycache__/
+_manuals/

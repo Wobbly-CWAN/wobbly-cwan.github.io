@@ -1,0 +1,150 @@
+"""The Lua calls pages of the reference, from a WobblyScript tag: docs/script-calls.md and docs/lua-builtins.md.
+
+script_calls.py reads the first file and lua_pages.py makes the pages: lua.md (the overview) and lua/ (one page
+per table, Lua's own functions, and the list for the navigation). DocFX builds them, so they sit in the
+reference's navigation and search.
+
+A file that can't be read, or can't become pages, never stops the build: the pages are made from the copy kept
+in data/script-calls/.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lua_pages  # noqa: E402
+import script_calls  # noqa: E402
+
+REPO = ("Wobbly-CWAN", "WobblyScript")
+CORE = "WobblyScript/Core"
+DOCS = "docs"
+CALLS, BUILTINS = "script-calls.md", "lua-builtins.md"
+# Calls with no module in their name.
+BARE = ("require", "wait", "use")
+
+
+def read(source, path):
+    with open(os.path.join(source, path), encoding="utf-8-sig") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def allowlist(source):
+    """Allowlist.Names, as the tag's C# source writes it."""
+    block = re.search(r"\bNames\s*=\s*\{(.*?)\};", read(source, f"{CORE}/Allowlist.cs"), re.S)
+    names = re.findall(r'"([^"\\]*)"', block[1]) if block else []
+    if len(names) < 100:
+        sys.exit(f"lua calls: only {len(names)} names read from Allowlist.cs")
+    return names
+
+
+def calls(names):
+    return [n for n in names if ("." in n and not n.startswith("<")) or n in BARE]
+
+
+def own_names(names, doc):
+    """The names of Lua's own functions: what a pack can call that isn't an entry of the file."""
+    keys = {e.key for s in doc.sections for e in s.entries}
+    return [n for n in calls(names) if n not in keys]
+
+
+# ---------------------------------------------------------------- the files
+def load(source, tag, kept):
+    """(Doc, the text of lua-builtins.md, the tag they are from, None or why the kept copy was used)."""
+    version = tag.removeprefix("v")
+    try:
+        doc = script_calls.parse(read(source, f"{DOCS}/{CALLS}"), f"{DOCS}/{CALLS}")
+        if doc.version != version:
+            raise script_calls.Refused(f"{DOCS}/{CALLS}", 1, "title", f"says {doc.version}, the tag is {tag}")
+        lua_pages.check(doc, f"{DOCS}/{CALLS}")
+        return doc, read(source, f"{DOCS}/{BUILTINS}"), tag, None
+    except (OSError, script_calls.Refused) as error:
+        why = str(error) if isinstance(error, script_calls.Refused) else f"{os.path.relpath(error.filename, source)}: not in {tag}"
+    try:
+        kept_tag = read(kept, "tag").strip()
+        doc = script_calls.parse(read(kept, CALLS), f"{kept}/{CALLS}")
+        lua_pages.check(doc, f"{kept}/{CALLS}")
+        return doc, read(kept, BUILTINS), kept_tag, why
+    except (OSError, script_calls.Refused) as error:
+        sys.exit(f"lua calls: {why}; and the kept copy can't be read: {error}")
+
+
+def keep(source, tag, kept):
+    """Copies the two files of a tag that reads well into the kept copy."""
+    doc, _, shown, why = load(source, tag, kept)
+    if why:
+        sys.exit(f"lua calls: not kept: {why}")
+    os.makedirs(kept, exist_ok=True)
+    for name in (CALLS, BUILTINS):
+        shutil.copyfile(os.path.join(source, DOCS, name), os.path.join(kept, name))
+    with open(os.path.join(kept, "tag"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(tag + "\n")
+    print(f"lua calls: kept {doc.mod} {doc.version} in {kept}")
+
+
+def players_page(manuals, tag):
+    """The manual's page on this site when the fetched manual has it at this tag, else the file on GitHub.
+    The address is written from lua.md's folder."""
+    owner, name = REPO
+    try:
+        with open(os.path.join(manuals, "WobblyScript", "manual.json"), encoding="utf-8") as f:
+            info = json.load(f)
+        if info["tag"] == tag and any(f["path"] == "players-without-mods.md" for f in info["files"]):
+            return "../../../mods/wobblyscript/manual/players-without-mods/"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return f"https://github.com/{owner}/{name}/blob/{tag}/{DOCS}/players-without-mods.md"
+
+
+def build(source, tag, kept, manuals):
+    """({path under reference/wobblyscript/: text}, [notes], the tag shown, None or why that isn't the tag asked for)."""
+    doc, builtins, shown, why = load(source, tag, kept)
+    site = lua_pages.Site(REPO, shown, DOCS, "Lua calls", "WobblyScript's own calls", "wobblyscript-lua",
+                          players_page(manuals or os.devnull, shown), why, tag.removeprefix("v"))
+    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site)
+    return found, notes, shown, why
+
+
+def write(found, out):
+    """Writes the set into out: lua.md and a fresh lua/ beside it."""
+    shutil.rmtree(os.path.join(out, "lua"), ignore_errors=True)
+    os.makedirs(os.path.join(out, "lua"))
+    for path, text in found.items():
+        with open(os.path.join(out, *path.split("/")), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    for name in ("source", "tag"):
+        p.add_argument(f"--{name}", required=True)
+    p.add_argument("--out", help="the set's folder: lua.md and lua/ are written into it")
+    p.add_argument("--kept", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                  "data", "script-calls", "WobblyScript"))
+    p.add_argument("--manuals", default="", help="what fetch_manuals.py wrote, for the link to the manual")
+    p.add_argument("--keep", action="store_true", help="copy this tag's two files into --kept and stop")
+    args = p.parse_args(argv)
+    if args.keep:
+        return keep(args.source, args.tag, args.kept)
+    if not args.out:
+        p.error("--out is needed")
+    found, notes, shown, why = build(args.source, args.tag, args.kept, args.manuals)
+    if why:
+        print(f"warning: WobblyScript: script calls left out: {why}; the pages show {shown}")
+    else:
+        try:
+            kept_tag = read(args.kept, "tag").strip()
+        except OSError:
+            kept_tag = "nothing"
+        if kept_tag != shown:
+            print(f"note: lua calls: the kept copy is {kept_tag}, the release is {shown}: run lua_calls.py --keep")
+    for note in notes:
+        print(f"note: lua calls: {note}")
+    write(found, args.out)
+    print(f"lua calls: {len(found) - 2} pages, the overview and the list in {args.out}")
+
+
+if __name__ == "__main__":
+    main()

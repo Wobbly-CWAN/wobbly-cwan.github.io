@@ -1,0 +1,192 @@
+"""The install guide's words. LAYOUT says where each one goes; build.py's install_page() lays them out.
+
+Tokens: {pic:slot} is a picture slot, {download} the download button, {release} the releases page, {blocked} the
+help line that only holds while the app is unsigned. {next} marks a sentence to read again when the next client
+ships; it never reaches the page.
+"""
+
+WRITTEN_FOR = "1.36.5-cwan.10"
+
+def version_warning(client_version):
+    """The guide quotes one client's buttons. A warning only: the nightly build mustn't stop on a release."""
+    if client_version != WRITTEN_FOR:
+        return (f"warning: the install guide was written for {WRITTEN_FOR}, the client is {client_version}: "
+                "check the {next} places in tools/site/guide.py")
+
+
+# slot: alt text. The files are named in data/site.yml under guide_pictures and live in media/guide/.
+PICTURES = {
+    "win-download": "The part of the download page called Assets, with cwan-windows.exe second in the list",
+    "win-smartscreen-1": "The blue Windows box that says Windows protected your PC",
+    "win-smartscreen-2": "The same box after More info, with the Run anyway button",
+    "win-sac": "The Windows message that Smart App Control blocked an app",
+    "linux-terminal": "A terminal with the command mono cwan-mono.exe",
+    "first-games": "The Manage Game Instances window with one game in the list and the Make modded copy button",
+    "steam-copy": "The Make a modded copy window, with the shortcut box ticked and the Make copy button",
+    "gp-add-mods": "The Add mods window for the Xbox app version, with its Add mods button",
+    "gp-mods-on": "The CWAN message that says Mods are on!",
+    "pick-tick": "The mod list with Build Mode and Disasters ticked, and the Apply button at the top",
+    "pick-apply": "The Changeset page with its three buttons at the bottom right: Back, Clear and Apply",
+    "play-button": "The Play button at the top of the CWAN window",
+    "play-ingame": "The mods menu inside Wobbly Life",
+    "update-all": "The mod list with the Update all button lit and two mods that have a new version",
+    "steam-remove": "The list of game instances with the Open directory choice",
+    "gp-remove-all": "The File menu with Remove all mods",
+}
+
+TITLE = "Get CWAN and your first mods"
+
+INTRO = """<p class="intro">CWAN is a small app that puts mods into Wobbly Life for you. This page shows you each step, from the download to your first modded game. You need Wobbly Life on a PC and an internet connection.</p>
+<p>Are you a kid? Do the first part together with a parent. Windows will ask a question that's theirs to answer.</p>"""
+
+BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="#windows-warning">the blue box</a> and <a href="#smart-app-control">no "Run anyway" button</a> in step 1.</li>
+"""
+
+# (id, only while unsigned, html)
+SECTIONS = [
+    ("windows", False, """<ol>
+<li>Press the button. It opens CWAN's download page on GitHub.
+<p>{download}</p>
+<p>Scroll to the bottom of that page, to the part called "Assets". Click cwan-windows.exe there and your browser downloads it. It's one big file, and there's nothing else to install. The other files in that list are for Linux and for people who make mods.</p>{pic:win-download}</li>
+<li>Your browser may say the file isn't downloaded often. That's true, CWAN is new. Choose to keep it.</li>
+<li>Move the file somewhere it can stay, such as a new folder called CWAN in your Documents. Don't leave it in Downloads if you tidy that folder up: the shortcuts CWAN makes later need the file to stay where it is.</li>
+<li>Double-click the file to start CWAN.</li>
+</ol>"""),
+    ("windows-warning", True, """<p>The first time you start CWAN, Windows shows a blue box that says "Windows protected your PC".</p>{pic:win-smartscreen-1}
+<p>Here's what it means. Apps can carry a digital signature that tells Windows who made them. CWAN doesn't have one yet; we're working on it. Windows shows this box for every app without a signature that not many people have downloaded. It doesn't mean Windows found something bad in the file.</p>
+<p>To go on:</p>
+<ol>
+<li>Click "More info".</li>
+<li>A "Run anyway" button should show up. Click it.{pic:win-smartscreen-2}</li>
+</ol>
+<p>Windows asks only the first time for each download of CWAN. Get CWAN only from this site or from our GitHub page. If a parent wants to look first: all of CWAN's code is public, and the releases page has a SHA256SUMS file to check the download against.</p>"""),
+    ("smart-app-control", True, """<p>Some Windows 11 PCs, mostly newer ones, have a setting called Smart App Control switched on. It can block apps that have no signature, and Microsoft says there's no way to let a single app through.</p>{pic:win-sac}
+<p>This one is for a parent to decide. There are two ways:</p>
+<ul>
+<li>Wait. Once CWAN has a signature, Smart App Control will let it through. We'll say so on this page.</li>
+<li>Turn Smart App Control off: open Windows Security, then "App &amp; browser control", then "Smart App Control settings". It protects the whole PC, not just against CWAN, so think about it first. With recent Windows updates it can be switched back on later. Without them, switching it back on can mean resetting Windows.</li>
+</ul>
+<p>We know this is a poor answer. A signature is the real fix.</p>"""),
+    ("linux", False, """<p>Wobbly Life runs on Linux through Steam and Proton, and CWAN works with that. The Xbox app version is Windows only.</p>
+<ol>
+<li>Install Mono, the program that runs CWAN on Linux, together with its WinForms package. Your distribution's package manager has both.</li>
+<li>Download cwan-mono.exe from the <a href="{release}">releases page</a>. It's under "Assets" at the bottom of the page. Despite the .exe name, this is the Linux file.</li>
+<li>Open a terminal in the folder where you saved it and type:
+<pre><code>mono cwan-mono.exe</code></pre>{pic:linux-terminal}</li>
+<li>There's nothing to set up in Steam. CWAN starts the modded game through Proton by itself, and starts Steam first if it isn't running. One thing has to be true: you've started Wobbly Life from Steam at least once on this computer.</li>
+</ol>
+<p>Is your Steam a Flatpak? CWAN doesn't look there. In the window with your games, press "Add game", then "Find the game folder...", and pick the file called "Wobbly Life.exe" in the game's folder.</p>"""),
+    ("first-start", False, """<p>The first time, CWAN opens a window called "Manage Game Instances". It lists the Wobbly Life games it found on your computer.{next} CWAN asks no other questions when it starts.</p>{pic:first-games}
+<p>Click your game in the list if it isn't blue already. Some words in the list are cut off with "…". That's fine. What happens next depends on where your game comes from.</p>"""),
+    ("steam", False, """<ol>
+<li>Pick "Wobbly Life (Steam)" and press "Make modded copy...".{next}</li>
+<li>CWAN shows what it's about to do. You don't need to change "Version", "Name" or "Folder". Leave the box for a shortcut ticked: it puts a "Wobbly Life (modded)" icon on your desktop and in the Start menu (on Linux, the applications menu). Then press "Make copy".{next}{pic:steam-copy}</li>
+<li>Wait while CWAN copies the game. The window says how much space the copy needs. It can take a few minutes.</li>
+<li>CWAN then adds two helpers to the copy, BepInEx and Modding Toolkit, and fetches the list of mods. You need to be online for this. There's nothing to press: the list of mods opens by itself.{next}</li>
+</ol>
+<p>What you end up with: a second Wobbly Life in its own folder, and the mods go into that one. The game Steam installed isn't touched. Steam keeps updating it, and Steam's own Play button still starts it without mods.</p>
+<p>Your worlds: the copy starts with a copy of your saved worlds. After that the two games keep their worlds apart. The copy's worlds stay on this computer; Steam Cloud doesn't sync them.</p>"""),
+    ("game-pass", False, """<ol>
+<li>Pick "Wobbly Life (Xbox app)" and press "Add mods".{next}</li>
+<li>CWAN explains what will happen. Press "Add mods" again.{pic:gp-add-mods}</li>
+<li>When it says "Mods are on!", you're ready to pick mods.{pic:gp-mods-on}</li>
+</ol>
+<p>This version of the game can't be copied, so the mods go into the game you already have. Good to know:</p>
+<ul>
+<li>Everyone who plays Wobbly Life on this computer gets the mods.</li>
+<li>With mods on, you start with an empty list of worlds. Your normal worlds are safe: they come back when you remove the mods, and the worlds you made with mods are kept too.</li>
+<li>Worlds made with mods stay on this computer. They aren't saved to your Xbox account.</li>
+<li>Not every mod has a version for the Xbox app. On the Mods page, press "PC Game Pass" to see the ones that do.</li>
+<li>It works on a Windows PC, not on an Xbox console.</li>
+</ul>"""),
+    ("not-found", False, """<p>Check that Wobbly Life is installed in Steam or the Xbox app, start the game once, close it, then press "Look again". If the game is in an unusual place, press "Find it myself..." and pick the file called "Wobbly Life.exe" in the game's folder.</p>"""),
+    ("pick-mods", False, """<p>Now you see the list of mods.{next} Not sure what to pick? Look around the <a href="../mods/">Mods page</a> first.</p>
+<ol>
+<li>Tick the box in front of every mod you'd like. A few helpers, such as Modding Toolkit, are ticked already. Leave those ticked.{next}{pic:pick-tick}</li>
+<li>Press "Apply" at the top.</li>
+<li>CWAN shows a page called "Changeset" with everything that will change. Click "Apply" again with the mouse. This one is at the bottom right of the page, next to "Back" and "Clear".{next}{pic:pick-apply}</li>
+<li>Wait. A page called "Status log" shows what CWAN is doing. There's no "finished" message: when the list of mods comes back and your mods have a number under "Installed version", it's done.{next}</li>
+</ol>
+<p>Ticking a mod isn't enough. Nothing is installed until you've pressed Apply both times.</p>
+<p>Some mods need helper mods, like the Modding Toolkit. CWAN adds those by itself, so you may see more names in the list of changes than you ticked.</p>"""),
+    ("play", False, """<p>Press "Play" in CWAN.</p>{pic:play-button}
+<p>The button changes to "Playing..." and the game starts with your mods. If Steam isn't open, CWAN starts it first, so it takes a little longer.</p>
+<ul>
+<li>On Steam, always start the modded game from CWAN's Play button or from the "Wobbly Life (modded)" shortcut. Steam's own Play button starts the game without mods.</li>
+<li>On the Xbox app version, the first start with mods takes a minute or two, and you need to be online for it. The screen may stay black for a while. That's normal, so don't close it. Later starts are faster.</li>
+</ul>
+<p>In the game, press F2 to open the mods menu.</p>{pic:play-ingame}"""),
+    ("update", False, """<ol>
+<li>Open CWAN. It fetches the newest list of mods by itself when it starts. If CWAN has been open for a long time, press "Refresh".</li>
+<li>If any of your mods has a new version, the "Update all" button lights up. Press it.{next}{pic:update-all}</li>
+<li>Press "Apply", then "Apply" again on the page that shows the changes.</li>
+</ol>
+<p>When a new version of the app is out, CWAN shows a bar at the top of its window that says "A new CWAN is out." Press "Open the download page", download the new file, close CWAN and open the new one. Your mods, your modded game and your worlds stay. Then delete the old file and keep the new one where it is.{next}</p>
+<p>When Wobbly Life gets an update: on Steam your modded copy stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
+    ("remove-a-mod", False, """<ol>
+<li>Untick the mod in the list.{next}</li>
+<li>Press "Apply", then "Apply" again.</li>
+</ol>
+<p>CWAN may ask about folders that still have files in them, such as a mod's settings. If you're not sure, keep them. They do no harm.</p>"""),
+    ("remove-everything", False, """<h4>On Steam</h4>
+<ol>
+<li>In CWAN, choose File, then "Manage game instances".{next}</li>
+<li>Right-click your modded copy and choose "Open directory". A folder opens.{next}{pic:steam-remove}</li>
+<li>Close CWAN, then delete that folder.</li>
+<li>Delete the "Wobbly Life (modded)" shortcut if you have one, and the CWAN file you downloaded.</li>
+</ol>
+<p>The game Steam installed was never changed, so there's nothing to undo there. Worlds you made in the modded copy are saved in a different place and stay on the computer.</p>
+<h4>On the Xbox app (PC Game Pass)</h4>
+<ol>
+<li>In CWAN, choose File, then "Remove all mods...".{pic:gp-remove-all}</li>
+<li>Say yes when CWAN asks.</li>
+<li>Delete the CWAN file if you don't want it any more.</li>
+</ol>
+<p>The game goes back to normal and your usual worlds show up again. The worlds you made with mods are kept, in case you add mods again later.</p>"""),
+    ("help", False, """<ul>
+<li><b>My mods aren't in the game.</b> Did you press Apply twice? And did you start the game with CWAN's Play button? On Steam, Steam's own Play button starts the game without mods.</li>
+<li><b>An install failed.</b> CWAN puts everything back the way it was, so your game and your worlds are fine. Check that you're online and try again. If it still fails, pick one mod at a time to find the one that causes it.</li>
+<li><b>My worlds are gone.</b> They aren't. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods.</li>
+<li><b>CWAN says "Steam didn't start".</b> Open Steam yourself and log in, then press Play again.</li>
+<li><b>On Linux, CWAN says the game "hasn't run under Proton on this computer yet".</b> Start Wobbly Life once from Steam, close it, then press Play in CWAN again.</li>
+<li><b>CWAN says Wobbly Life is already running.</b> Close the game first, the one from Steam too, then press Play again.</li>
+{blocked}</ul>
+<p>Still stuck? Ask in our <a href="https://github.com/orgs/Wobbly-CWAN/discussions">Discussions on GitHub</a>. Other players and the people who make the mods read them.</p>
+<p>Found a bug? If CWAN itself breaks, <a href="https://github.com/Wobbly-CWAN/CWAN/issues">report it here</a> and say which version you have (in CWAN: Help, then About). If one mod misbehaves, open that mod's page on the <a href="../mods/">Mods page</a> and press "Report a problem".</p>
+<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Younger? Ask a parent to write for you. Other ways to reach us are on the <a href="../contact/">Contact page</a>.</p>"""),
+]
+
+NOTE = """<p class="gnote"><b>Mods only work on the PC game.</b> That means Wobbly Life from Steam, on Windows or Linux, or from the Xbox app (PC Game Pass) on Windows. Consoles (Xbox, PlayStation, Nintendo Switch), phones and tablets can't be modded. Game Pass on a console or through cloud gaming can't either: CWAN needs the game's files on your own PC.</p>"""
+
+DONE = """<p class="gdone">That's it, you're playing with mods. The parts below are for later.</p>"""
+
+# The page under the intro, card by card: (kind, id, number, title, parts). Kinds: "step" is a numbered step,
+# "head" a plain heading, "later" a part without a number. A part is one of ("body", id), ("note",),
+# ("tabs", group, label, [(panel id, tab label, panel title, parts)]), ("box", id, title), ("fold", id, title),
+# ("next", target id, words) and ("done",). A body's id is its SECTIONS id; box, fold and body go when the
+# section holds only while the app is unsigned and it is signed.
+LAYOUT = [
+    ("step", "get-cwan", 1, "Get and install CWAN", [
+        ("note",),
+        ("tabs", "os", "Your computer", [
+            ("windows", "Windows", "On Windows", [
+                ("body", "windows"),
+                ("box", "windows-warning", 'The blue "Windows protected your PC" box'),
+                ("fold", "smart-app-control", 'No "Run anyway" button?')]),
+            ("linux", "Linux", "On Linux", [("body", "linux")])]),
+        ("next", "first-start", "Next: Step 2, first start")]),
+    ("step", "first-start", 2, "First start", [
+        ("body", "first-start"),
+        ("tabs", "edition", "Where your game is from", [
+            ("steam", "Steam", "Wobbly Life from Steam", [("body", "steam")]),
+            ("game-pass", "PC Game Pass", "Wobbly Life from the Xbox app (PC Game Pass)", [("body", "game-pass")])]),
+        ("fold", "not-found", "CWAN says it can't find the game"),
+        ("next", "pick-mods", "Next: Step 3, pick your mods")]),
+    ("step", "pick-mods", 3, "Pick your mods", [("body", "pick-mods"), ("next", "play", "Next: Step 4, play")]),
+    ("step", "play", 4, "Play", [("body", "play"), ("done",)]),
+    ("head", "later", None, "Later on", []),
+    ("later", "update", None, "Update your mods", [("body", "update")]),
+    ("later", "remove-a-mod", None, "Remove one mod", [("body", "remove-a-mod")]),
+    ("later", "remove-everything", None, "Remove everything", [("body", "remove-everything")]),
+    ("later", "help", None, "Something went wrong", [("body", "help")]),
+]

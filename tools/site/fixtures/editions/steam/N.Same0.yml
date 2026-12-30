@@ -1,0 +1,12 @@
+### YamlMime:ManagedReference
+items:
+- uid: N.Same0
+  parent: N
+  type: Class
+  nameWithType: Same0
+  children: []
+  syntax:
+    content: class Same0
+  inheritance:
+  - System.Object
+references: []

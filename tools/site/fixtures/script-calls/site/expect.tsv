@@ -1,0 +1,10 @@
+file	gate	site	entries
+good-core.md	accept	accept	call=use,event=event player_joined,call=player:go,field=player.name
+good-long-fence.md	accept	accept	call=test.thing.go,call=test.thing.stop
+bad-blank-before-list.md	reject	reject	
+bad-two-blank-lines.md	reject	reject	
+bad-entry-before-section.md	reject	reject	
+bad-duplicate-section.md	reject	reject	
+bad-event-returns.md	reject	reject	
+bad-key-capital.md	reject	reject	
+bad-list-twice.md	reject	reject	

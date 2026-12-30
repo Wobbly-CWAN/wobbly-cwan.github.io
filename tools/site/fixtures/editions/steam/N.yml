@@ -1,0 +1,42 @@
+### YamlMime:ManagedReference
+items:
+- uid: N
+  type: Namespace
+  children:
+  - N.Base
+  - N.Menu
+  - N.Same0
+  - N.Same1
+  - N.Same2
+  - N.Same3
+  - N.Same4
+  - N.Same5
+  - N.Same6
+  - N.Same7
+  - N.Same8
+  - N.Same9
+references:
+- uid: N.Base
+  name: Base
+- uid: N.Menu
+  name: Menu
+- uid: N.Same0
+  name: Same0
+- uid: N.Same1
+  name: Same1
+- uid: N.Same2
+  name: Same2
+- uid: N.Same3
+  name: Same3
+- uid: N.Same4
+  name: Same4
+- uid: N.Same5
+  name: Same5
+- uid: N.Same6
+  name: Same6
+- uid: N.Same7
+  name: Same7
+- uid: N.Same8
+  name: Same8
+- uid: N.Same9
+  name: Same9

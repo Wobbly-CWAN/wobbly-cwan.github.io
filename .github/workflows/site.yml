@@ -1,0 +1,190 @@
+name: Site
+
+# Builds the site and publishes it to GitHub Pages.
+# A push always publishes. The daily run and a run by hand publish only when the built site differs from the live one
+# (the catalog and the mods' releases change without a commit here). A failed run leaves the live site as it was.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * *'   # after the catalog's daily run (04:17 UTC) and the mod pictures' (04:47 UTC)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even when nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.changed.outputs.publish }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pages settings
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+          cache: pip
+          cache-dependency-path: tools/site/requirements.txt
+
+      - name: Python packages
+        run: python3 -m pip install --disable-pip-version-check -r tools/site/requirements.txt
+
+      - name: The catalog and the mod pictures
+        run: |
+          git clone --quiet --depth 1 https://github.com/Wobbly-CWAN/CWAN-meta.git "$RUNNER_TEMP/meta"
+          git clone --quiet --depth 1 https://github.com/Wobbly-CWAN/CWAN-media.git "$RUNNER_TEMP/media"
+
+      # The newest release tags name the package cache: a new release makes a new one, an old one is still a start.
+      - name: Release tags
+        id: tags
+        run: |
+          repos=$(python3 -I -c 'import json; print(" ".join(s["repo"] for s in json.load(open("sources.json"))))')
+          found=
+          for repo in $repos; do
+            found+="$repo@$(gh api "repos/Wobbly-CWAN/$repo/releases/latest" -q .tag_name) "
+          done
+          echo "$found"
+          echo "key=$(printf '%s' "$found" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('.config/dotnet-tools.json', 'global.json') }}-${{ steps.tags.outputs.key }}
+          restore-keys: |
+            nuget-${{ hashFiles('.config/dotnet-tools.json', 'global.json') }}-
+            nuget-
+
+      # The mods' manuals: the folder is the cache and the last good copy in one.
+      - name: Manuals from the last run
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _manuals
+          key: manuals-${{ github.run_id }}
+          restore-keys: manuals-
+
+      # Never fails the build: a mod whose manual can't be read keeps its last copy, or has no manual pages.
+      - name: Fetch manuals
+        id: manuals
+        run: |
+          python3 -I -B tools/site/fetch_manuals.py --meta "$RUNNER_TEMP/meta" --out _manuals | tee "$RUNNER_TEMP/manuals.log"
+          if grep -Eq '^manuals: 0 fetched, [0-9]+ kept, [0-9]+ unchanged, 0 dropped$' "$RUNNER_TEMP/manuals.log"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the manuals for the next run
+        if: steps.manuals.outputs.changed == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _manuals
+          key: manuals-${{ github.run_id }}
+
+      - name: DocFX
+        run: dotnet tool restore
+
+      - name: Mod Development pages
+        run: tools/build-site.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: The other pages
+        run: |
+          python3 -I -B tools/site/build.py --meta "$RUNNER_TEMP/meta" --media "$RUNNER_TEMP/media" \
+            --manuals _manuals --out _site --base-path "${{ steps.pages.outputs.base_path }}/" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Checks
+        run: |
+          tools/check-site.sh --publish 2>&1 | tee "$RUNNER_TEMP/check.log"
+          # The script calls must come from the release, not from the copy kept here.
+          if grep -q '^warning: WobblyScript: script calls left out' "$RUNNER_TEMP/build.log"; then
+            echo 'ERROR: the script calls come from the kept copy, not from the release'; exit 1
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Sources'
+            echo '```'
+            cat _src/versions.json 2>/dev/null || echo 'none'
+            echo '```'
+            echo '### Warnings'
+            echo '```'
+            grep -h '^warning:' "$RUNNER_TEMP/manuals.log" "$RUNNER_TEMP/build.log" 2>/dev/null || echo 'none'
+            grep -h '^manuals:' "$RUNNER_TEMP/manuals.log" 2>/dev/null || true
+            echo '```'
+            echo '### Checks'
+            echo '```'
+            grep -hE '^(ERROR|[0-9]+ errors|site checks passed)' "$RUNNER_TEMP/check.log" 2>/dev/null | head -60 || echo 'not run'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Changed since the live site?
+        id: changed
+        run: |
+          hash=$(cd _site && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          echo "$hash" > _site/site-hash.txt
+          live=$(curl -fsS --max-time 20 "${{ steps.pages.outputs.base_url }}/site-hash.txt" || true)
+          echo "built $hash, live ${live:-none}"
+          if [ "${{ github.event_name }}" != push ] && [ "${{ inputs.force }}" != true ] && [ "$hash" = "$live" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo 'Nothing changed: not published.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload
+        if: steps.changed.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

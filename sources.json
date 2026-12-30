@@ -1,0 +1,4 @@
+[
+  { "id": "toolkit", "repo": "ModdingToolkit", "ref": "latest-release", "title": "ModdingToolkit", "minPages": 141, "notice": "unfrozen", "editions": true, "decisionNumbers": 6 },
+  { "id": "wobblyscript", "repo": "WobblyScript", "ref": "latest-release", "title": "WobblyScript", "minPages": 15, "notice": "released", "editions": true, "decisionNumbers": 1 }
+]

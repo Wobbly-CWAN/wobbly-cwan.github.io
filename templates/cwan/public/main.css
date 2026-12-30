@@ -1,0 +1,196 @@
+/* DocFX pages only: Bootstrap's variables mapped to our colours (tokens: assets/site.css). */
+:root[data-bs-theme]{--bs-body-bg:var(--bg);--bs-body-bg-rgb:var(--bg-rgb);--bs-body-color:var(--ink);--bs-heading-color:var(--ink);
+--bs-link-color:var(--blue);--bs-link-color-rgb:var(--link-rgb);--bs-link-hover-color:var(--blue);--bs-link-hover-color-rgb:var(--link-rgb);
+--bs-border-color:var(--rule)}
+body>header{border:0!important}
+/* Which edition of the game an item of the reference is for (tools/site/editions.py). Always words, never colour alone. */
+.cwan-ed{display:inline-block;font:700 .78rem/1 system-ui,sans-serif;border-radius:999px;padding:6px 10px;color:#fff;vertical-align:middle;margin:0 0 .5rem}
+.cwan-ed-steam{background:var(--steam)}
+.cwan-ed-gp{background:var(--gp)}
+.cwan-ed-diff{background:transparent;color:inherit;border:2px solid var(--gp)}
+.cwan-ed-note{font-size:.9rem;margin:.25rem 0}
+#search-results{overflow-wrap:anywhere}
+/* ---- Mod Development typography (round 3). DocFX pages only. ---- */
+:root{--no:#b42318;--yes:#12803c;--bad:#ffe3de;--hl-meta:#1a6e8a;--hl-attr:#c41a16;--hl-sym:#0b6f99;--hl-dim:#6b6b6b}
+:root[data-bs-theme=dark]{--no:#ff8f85;--yes:#5fd48a;--bad:#45232b;--hl-meta:#9b9b9b;--hl-attr:#9cdcfe;--hl-sym:#569cd6;--hl-dim:#7dab69}
+@media (prefers-color-scheme:dark){:root:not([data-bs-theme]){--no:#ff8f85;--yes:#5fd48a;--bad:#45232b;--hl-meta:#9b9b9b;--hl-attr:#9cdcfe;--hl-sym:#569cd6;--hl-dim:#7dab69}}
+
+/* text */
+article{font-size:1.0625rem;line-height:1.65;max-width:760px}
+body[data-yaml-mime=ManagedReference] article{max-width:none}
+body[data-yaml-mime=ManagedReference] article{font-size:1rem;line-height:1.6}
+article p{margin:0 0 1rem}
+article :is(ul,ol){margin:0 0 1rem;padding-left:1.5rem}
+article li{margin:.3rem 0}
+article li>:is(ul,ol){margin:.3rem 0 .5rem}
+article li>p{margin-bottom:.4rem}
+article ul ul{list-style:circle}
+article li::marker{color:var(--soft);font-weight:700}
+
+/* headings */
+article :is(h1,h2,h3,h4,h5,h6){font-family:var(--round);font-weight:800;color:var(--ink);letter-spacing:-.01em;text-wrap:balance}
+article h1{font-size:clamp(1.9rem,1.3rem + 3vw,2.5rem);line-height:1.1;margin:0 0 1rem}
+article h2{position:relative;font-size:clamp(1.45rem,1.2rem + 1.2vw,1.75rem);line-height:1.2;margin:3rem 0 .75rem;padding-top:1.25rem;border-top:2px solid var(--rule)}
+article h2::before{content:"";display:block;position:absolute;left:0;top:-4px;width:56px;height:6px;border-radius:3px;background:var(--yellow)}
+article h3{font-size:clamp(1.2rem,1.08rem + .6vw,1.4rem);line-height:1.3;margin:2.25rem 0 .5rem}
+article :is(h4,h5,h6){font-size:.82rem;line-height:1.4;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:1.5rem 0 .35rem}
+article :is(h2,h3,h4)+:is(h3,h4){margin-top:.75rem}
+article .route h3{margin-top:0}
+article .anchorjs-link{text-decoration:none}
+
+/* links */
+article a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
+article a:hover{text-decoration-thickness:3px}
+
+/* code */
+article :not(pre)>code{font:.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:.08em .32em;overflow-wrap:anywhere}
+article a>code{color:inherit}
+article pre{margin:0 0 1.25rem}
+article pre>code,article pre>code.hljs{display:block;overflow-x:auto;font:.875rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:var(--ink);background:var(--panel);border:2px solid var(--rule);border-radius:12px;padding:14px 16px;tab-size:4}
+[data-bs-theme=dark] article pre>code.hljs{background:var(--panel);color:var(--ink)}
+article .hljs-meta{color:var(--hl-meta)}
+article .hljs-attr{color:var(--hl-attr)}
+article :is(.hljs-symbol,.hljs-bullet,.hljs-link){color:var(--hl-sym)}
+article .hljs-doctag{color:var(--hl-dim)}
+[data-bs-theme=dark] article .hljs-variable,[data-bs-theme=dark] article .hljs-template-variable{color:#cf8ad6}
+
+/* tables */
+article table{border-collapse:collapse;--bs-table-color:var(--ink);--bs-table-bg:transparent;--bs-table-border-color:var(--rule);font-size:.95em;line-height:1.5;margin-bottom:1.25rem}
+article table>:not(caption)>*>*{padding:.6rem .75rem;border-width:2px}
+article table th{font-family:var(--round);font-weight:800;background:var(--band);color:var(--ink);vertical-align:bottom}
+article table td:first-child{font-weight:700}
+
+article .mtable,article .table-responsive{overflow-x:auto;margin:0 0 1.25rem}
+article :is(.mtable,.table-responsive)>table{margin-bottom:0}
+article table code{overflow-wrap:break-word}
+
+/* notes */
+article blockquote{margin:0 0 1.25rem;padding:.7rem 1rem;border:0;border-left:6px solid var(--yellow);border-radius:0 12px 12px 0;background:var(--panel)}
+article blockquote>:last-child{margin-bottom:0}
+article .alert{--bs-alert-bg:var(--band2);--bs-alert-color:var(--ink);--bs-alert-border-color:transparent;--bs-alert-link-color:var(--blue);border:0;border-left:6px solid var(--blue);border-radius:0 12px 12px 0;padding:.8rem 1rem;margin:0 0 1.25rem}
+article .alert-warning{--bs-alert-bg:var(--band);border-left-color:var(--exp)}
+article .alert-danger{--bs-alert-bg:var(--bad);border-left-color:var(--no)}
+article .alert h5{font-size:.82rem;letter-spacing:.07em;color:var(--ink);margin:0 0 .35rem}
+article .alert>:last-child{margin-bottom:0}
+
+/* wrong and right */
+article .pair{margin:0 0 1.25rem}
+article .pair.no{padding:.8rem .9rem .05rem;border:2px dashed var(--no);border-radius:12px}
+article .pair.yes{padding:.1rem 0 .1rem 1rem;border-left:6px solid var(--yes)}
+article .pair>:last-child{margin-bottom:.75rem}
+article .pair>p:first-child>strong:first-child{font-family:var(--round);font-weight:800}
+article .pair>p:first-child::before{font-family:bootstrap-icons;font-size:1.15em;line-height:1;vertical-align:-.12em;margin-right:.4em}
+article .pair.no>p:first-child::before{content:"\f622";color:var(--no)}
+article .pair.yes>p:first-child::before{content:"\f26a";color:var(--yes)}
+
+/* reference pages */
+body[data-yaml-mime=ManagedReference] article h2.section{margin-top:3rem}
+body[data-yaml-mime=ManagedReference] article h3[data-uid]{font-weight:800;margin-top:2.25rem;padding:1rem 1.6rem 0 0;border-top:2px dotted var(--rule)}
+body[data-yaml-mime=ManagedReference] article h2.section+h3[data-uid],body[data-yaml-mime=ManagedReference] article h2.section+a+h3[data-uid]{margin-top:.75rem;padding-top:0;border-top:0}
+body[data-yaml-mime=ManagedReference] article h4.section{font-weight:800;margin-top:1.25rem}
+body[data-yaml-mime=ManagedReference] article .facts{color:var(--soft)!important}
+body[data-yaml-mime=ManagedReference] article dl{color:inherit}
+
+/* the Lua calls pages (tools/site/lua_pages.py). A mark is always a word; the border only repeats it. */
+.cwan-mark{display:inline-block;font:700 .78rem/1 system-ui,sans-serif;border-radius:999px;padding:5px 10px;color:var(--ink);background:var(--panel);border:2px solid var(--soft);white-space:nowrap;vertical-align:middle}
+.cwan-mark-everyone{border-color:var(--yes)}
+.cwan-mark-everyone-less{border-color:var(--yes);border-style:dashed}
+.cwan-mark-modded-only{border-color:var(--blue)}
+.cwan-lua h3{margin-top:2.25rem;padding-top:1rem;border-top:2px dotted var(--rule)}
+.cwan-lua h2+h3,.cwan-lua .mtable+h3{border-top:0;padding-top:0;margin-top:1.5rem}
+.cwan-lua h3>code{font-size:1em;background:none;border:0;padding:0}
+.cwan-lua h2+p+h3{border-top:0;padding-top:0;margin-top:1.5rem}
+.cwan-lua h4.section{font-weight:800;margin-top:1.25rem}
+.cwan-lua .facts{color:var(--soft)!important;font-size:14px;line-height:1.6;margin:2rem 0 1rem}
+.cwan-lua .facts dt{font-weight:400}
+.cwan-lua .facts>dl{margin:0}
+.cwan-lua .facts>dl>dt,.cwan-lua .facts>dl>dd{display:inline-block;margin:0 .25rem .5rem 0}
+.cwan-lua .facts>dl>dt::after{content:":"}
+.cwan-lua h2.section+h3{margin-top:.75rem}
+.cwan-lua dl.parameters>dt{font-weight:400;margin:1em 0 0}
+.cwan-call .codewrapper>pre{margin-bottom:.6rem}
+.cwan-call .codewrapper>pre>code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cwan-call dl.parameters ul{margin:.35rem 0 0}
+/* DocFX gives ids a 60px scroll margin from 768px up only. Below that a link landed under the bar. From 768px up
+   DocFX's rule is more specific and still wins. */
+article [id]{scroll-margin-top:76px}
+.cwan-jump{margin:0 0 1.25rem}
+.cwan-jump>dt{font-weight:400;margin:.7rem 0 0;padding:.1rem .4rem;margin-left:-.4rem;border-radius:8px}
+.cwan-jump>dt>.cwan-mark{margin-left:.4rem}
+.cwan-jump>dd{margin:.15rem 0 0}
+.cwan-jump>dt:target,.cwan-jump>dt:target+dd,.cwan-names a:target{background:var(--band)}
+.cwan-jump>dt:target+dd{margin-left:-.4rem;padding:.1rem .4rem;border-radius:8px}
+.cwan-names{list-style:none;padding:0}
+.cwan-names li{margin:0 0 .5rem}
+.cwan-facts{font-size:.9rem;color:var(--soft);margin-bottom:.6rem}
+.cwan-calls td:first-child{white-space:nowrap}
+
+/* in this article, and the list of pages */
+.affix h5{font-family:var(--round);font-weight:800;font-size:.78rem;letter-spacing:.07em;color:var(--soft);border-color:var(--rule)!important}
+.affix ul li a{display:block;color:var(--ink);line-height:1.35}
+.affix ul li a.link-secondary{color:var(--soft)!important;font-weight:400;padding-left:.9rem;border-left:2px solid var(--rule)}
+.affix ul li:has(>a.link-secondary){margin:0}
+.affix ul li a.link-secondary{padding-top:.25rem;padding-bottom:.25rem}
+.toc ul{font-size:.9375rem}
+.toc li>a{color:var(--ink)}
+.toc li.active:not(:has(li.active))>a{display:inline-block;margin:-.2rem 0 -.2rem -.5rem;padding:.2rem .5rem;border-radius:8px;background:var(--band);color:var(--ink);font-weight:800}
+
+/* ---- One navigation for Mod Development (round 4) ---- */
+.toc>div>ul>li{margin:.95rem 0 .35rem}
+.toc>div>ul>li:first-child{margin-top:.25rem}
+.toc>div>ul>li>a{font-family:var(--round);font-weight:800;font-size:1rem}
+.toc li.expander>ul{margin-top:.35rem}
+.toc .expand-stub:before{color:var(--soft)}
+.toc form.filter>input{border:2px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink)}
+.offcanvas-title{font-family:var(--round);font-weight:800}
+.toc-offcanvas .offcanvas-body{flex-direction:column}
+.toc-offcanvas .toc{flex:1 1 auto;min-height:0}
+/* The "In this article" column is written after the article. A frame drawn before the browser has read that far
+   had two columns, and the article jumped left when the third arrived. Its 230px is now part of the article's
+   right margin and the column sits on top of that margin, so the article is in the same place with or without it.
+   1141px is where DocFX starts to show the column; 3rem is DocFX's own margin there. */
+@media only screen and (min-width:1141px){
+body:not([data-search])[data-layout=""]>main>.content,body:not([data-search])[data-layout=conceptual]>main>.content{margin-right:calc(3rem + 230px)}
+body:not([data-search])[data-layout=""]>main>.affix,body:not([data-search])[data-layout=conceptual]>main>.affix{margin-left:-230px}
+}
+/* tools/site/static_nav.py writes a copy of the list and the trail; it shows until DocFX has built its own */
+#toc:empty{display:none}
+#toc:not(:empty)+.cwan-toc0{display:none}
+.cwan-toc0 form.filter>input{pointer-events:none}
+#breadcrumb:empty{display:none}
+#breadcrumb:not(:empty)+.cwan-crumb1{display:none}
+.cwan-versions{flex:none;margin:0 0 .75rem;font-size:.9375rem}
+.actionbar{flex-wrap:wrap;gap:.5rem 1rem}
+.cwan-crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;font-size:.875rem;min-width:0}
+.cwan-crumbs a{color:var(--soft);text-decoration:none}
+.cwan-crumbs a:hover{color:var(--blue);text-decoration:underline}
+.cwan-crumbs .breadcrumb{margin:0;font-size:inherit}
+.cwan-crumbs .breadcrumb-item:first-child::before{content:"/";float:left;padding-right:.5rem;color:var(--soft)}
+.cwan-crumbs .breadcrumb-item+.breadcrumb-item::before{color:var(--soft)}
+.cwan-crumbs a[href=""]{pointer-events:none}
+.cwan-secnav{display:none;align-items:center;gap:.5rem;min-height:44px;margin:0!important;padding:.4rem .9rem;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);font:800 1rem/1.2 var(--round)}
+.cwan-secnav .bi{font-size:1.2rem}
+@media (max-width:767.98px){.cwan-secnav{display:inline-flex}.actionbar{flex-direction:column;align-items:flex-start;margin-bottom:.75rem}}
+@media (max-width:520px){
+article{font-size:1rem;line-height:1.6}
+article h2{margin-top:2.25rem;padding-top:1rem}
+article pre>code,article pre>code.hljs{font-size:.8125rem;padding:12px}
+article .pair.no{padding:.7rem .7rem .05rem}
+.cwan-calls thead{display:none}
+.cwan-calls,.cwan-calls tbody,.cwan-calls tr,.cwan-calls td{display:block;width:auto}
+.cwan-calls tr{padding:.6rem 0;border-bottom:2px solid var(--rule)}
+.cwan-calls td{padding:.1rem 0!important;border:0!important}
+.cwan-calls td:first-child{white-space:normal}
+}
+@media (max-width:520px){
+article[data-uid="mod-development-start"] table thead{display:none}
+article[data-uid="mod-development-start"] table,article[data-uid="mod-development-start"] table tbody,article[data-uid="mod-development-start"] table tr,article[data-uid="mod-development-start"] table td{display:block;width:auto}
+article[data-uid="mod-development-start"] table td:first-child{font-weight:700;border-bottom:0}
+article[data-uid="mod-development-start"] table td:nth-child(2)::before{content:"C#: ";font-weight:700}
+article[data-uid="mod-development-start"] table td:nth-child(3)::before{content:"Lua: ";font-weight:700}
+}
+
+/* DocFX's template cross-fades every page change (@view-transition{navigation:auto} in docfx.min.css).
+   Off for everybody: a click shows the next page at once. */
+@view-transition{navigation:none}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}

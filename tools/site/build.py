@@ -1,0 +1,1000 @@
+#!/usr/bin/env python3
+"""Writes the player pages into the DocFX output, from what the CWAN client reads.
+
+    build.py --meta <CWAN-meta> --media <folder with index.json and the files> --out _site [--base-path /]
+             [--manuals <folder fetch_manuals.py wrote>]
+    build.py --sync-chrome     write the top bar and footer into templates/cwan/layout/_master.tmpl
+    build.py --check           fail if that file differs from what --sync-chrome would write
+"""
+import argparse
+import collections
+import datetime
+import hashlib
+import html
+import io
+import json
+import os
+import re
+import sys
+from urllib.parse import quote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import chrome  # noqa: E402
+import guide  # noqa: E402
+import manual  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+TWIN = "-IL2CPP"
+DISCUSSIONS = "https://github.com/orgs/Wobbly-CWAN/discussions"
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+PLACEHOLDER_HUE = {"BuildMode": 28, "VehicleHandling": 200, "LostAndFound": 165, "HostTools": 265}
+
+
+def e(text):
+    return html.escape(str(text), quote=True)
+
+
+# ------------------------------------------------------------------ catalog
+def version_key(version):
+    epoch, _, rest = version.rpartition(":")
+    parts = [(1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"(\d+)", rest) if x]
+    return (int(epoch or 0), parts)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_catalog(meta):
+    """{identifier: newest .ckan} for everything with a release."""
+    found = {}
+    for entry in sorted(os.listdir(meta)):
+        folder = os.path.join(meta, entry)
+        if entry.startswith(".") or not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            if name.endswith(".ckan"):
+                data = read_json(os.path.join(folder, name))
+                best = found.get(data["identifier"])
+                if best is None or version_key(data["version"]) > version_key(best["version"]):
+                    found[data["identifier"]] = data
+    return found
+
+
+def first_sentence(abstract):
+    first = re.split(r"(?<=[.!?])\s", abstract.strip(), maxsplit=1)[0]
+    if len(first) <= 90:
+        return first
+    return abstract[:90].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+
+
+def is_helper(ident, catalog, helpers):
+    """Added by CWAN when a mod needs it."""
+    return ident in helpers or "library" in catalog[ident].get("tags", [])
+
+
+def stated_range(data):
+    """(lowest, highest) game version a release says it supports; None where it doesn't say."""
+    exact = data.get("game_version")
+    bounds = (data.get("game_version_min") or exact, data.get("game_version_max") or exact)
+    return tuple(None if b == "any" else b for b in bounds)
+
+
+def two_parts(version):
+    return tuple(int(x) for x in version.split(".")[:2])
+
+
+def game_groups(meta):
+    """The known builds cut to two parts, newest first: what a player picks from."""
+    path = os.path.join(meta, "builds.json")
+    if not os.path.isfile(path):
+        sys.exit(f"error: no game build list at {path}")
+    groups = {two_parts(v) for v in read_json(path)}
+    return [".".join(map(str, g)) for g in sorted(groups, reverse=True)]
+
+
+def games_for(mod, groups):
+    """The groups inside the mod's range; a missing bound is open."""
+    low = two_parts(mod["game_min"]) if mod["game_min"] else None
+    high = two_parts(mod["game_max"]) if mod["game_max"] else None
+    return [g for g in groups if (low is None or low <= two_parts(g)) and (high is None or two_parts(g) <= high)]
+
+
+def range_words(low, high):
+    """("Game version(s)", "0.9 to 1.2"), or None when the release states nothing."""
+    if low and low == high:
+        return "Game version", low
+    if low and high:
+        return "Game versions", f"{low} to {high}"
+    if low:
+        return "Game version", f"{low} or newer"
+    if high:
+        return "Game versions", f"up to {high}"
+    return None
+
+
+def authors(data):
+    """The catalog's author field as a list of names. It is a string or a list there."""
+    value = data.get("author") or []
+    names = [value] if isinstance(value, str) else list(value)
+    return [n.strip() for n in names if isinstance(n, str) and n.strip()]
+
+
+def by_line(names):
+    """"by A", "by A and B", "by A, B and C": every name, none cut. Empty when the entry names nobody."""
+    if not names:
+        return ""
+    return "by " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1])
+
+
+def listed_mods(meta, config):
+    """The mods a player picks: every module that isn't a helper."""
+    return {i: m for i, m in modules(meta, config).items() if not m["library"]}
+
+
+def modules(meta, config):
+    """Every module in the catalog that isn't delisted; a -IL2CPP twin is its mod's Game Pass build."""
+    catalog = load_catalog(meta)
+    delisted = read_json(os.path.join(meta, "delisted.json")).get("mods", {})
+    helpers = set(config.get("helpers", []))
+    mods = {}
+    for ident, data in catalog.items():
+        if ident in delisted or (ident.endswith(TWIN) and ident[:-len(TWIN)] in catalog):
+            continue
+        twin = catalog.get(ident + TWIN, {})
+        tagline = data.get("x_cwan_tagline")
+        if not tagline:
+            tagline = config.get("taglines", {}).get(ident)
+            if tagline:
+                print(f"warning: {ident}: interim tagline from data/site.yml")
+            else:
+                tagline = first_sentence(data["abstract"])
+        low, high = stated_range(data)
+        gp_min, gp_max = stated_range(twin) if twin and not ident.endswith(TWIN) else (None, None)
+        names = authors(data)
+        names += [n for n in authors(twin) if n not in names]   # the Game Pass build's makers get credit too
+        if not names:
+            print(f"warning: {ident}: no author in the catalog")
+        mods[ident] = {
+            "id": ident, "name": data["name"], "version": data["version"], "tagline": tagline,
+            "date": max(data.get("release_date", ""), twin.get("release_date", "")), "gamepass": ident + TWIN in catalog,
+            "experimental": bool(data.get("x_cwan_experimental")) or ident in config.get("experimental", []),
+            "library": is_helper(ident, catalog, helpers), "steam": not ident.endswith(TWIN),
+            "author": ", ".join(names), "authors": names,
+            "abstract": data["abstract"].strip(), "resources": data.get("resources", {}),
+            "download": data.get("download"),
+            "license": data.get("license"), "game_min": low, "game_max": high, "gp_min": gp_min, "gp_max": gp_max,
+            "needs": [catalog[d["name"]]["name"] for d in data.get("depends", [])
+                      if d.get("name") in catalog and not is_helper(d["name"], catalog, helpers)],
+        }
+        if ident.endswith(TWIN):
+            mods[ident]["gamepass"] = True
+    return mods
+
+
+def latest(mods):
+    """Last updated first; ties by id, A to Z. No date goes last."""
+    return sorted(sorted(mods, key=lambda m: m["id"]), key=lambda m: m["date"], reverse=True)
+
+
+# ------------------------------------------------------------------ output
+class Site:
+    def __init__(self, out):
+        self.out = out
+        self.written = {}
+
+    def write(self, rel, data):
+        path = os.path.join(self.out, rel)
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+        if self.written.get(rel) == data:
+            return rel
+        if os.path.lexists(path):
+            sys.exit(f"error: {rel} is already in {self.out}: DocFX and the generator must not clash")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+        self.written[rel] = data
+        return rel
+
+    last_full = ""  # the largest JPEG of the last picture(), for "open the full picture" links
+
+    def picture(self, source, folder, sizes, alt, cls="", eager=False, high=None, rel="", only=None, image=None):
+        """<picture> with WebP and JPEG at 480, 960 and the source width (up to 1280), never enlarged.
+        image: the pixels already opened and made RGB, in place of the file."""
+        from PIL import Image
+        if image is None:
+            with open(source, "rb") as f:
+                digest = hashlib.sha256(f.read()).hexdigest()[:12]
+            image = Image.open(source).convert("RGB")
+        else:  # named after the pixels, so it can't clash with the same file used as a screenshot
+            digest = hashlib.sha256(repr(image.size).encode() + image.tobytes()).hexdigest()[:12]
+        top = min(image.width, 1280)
+        widths = sorted({min(w, top) for w in (only or (480, 960, top))})
+        sets = {"webp": [], "jpg": []}
+        for width in widths:
+            small = image if width == image.width else image.resize(
+                (width, round(image.height * width / image.width)), Image.LANCZOS)
+            for ext, options in (("webp", {"format": "WEBP", "quality": 80, "method": 6}),
+                                 ("jpg", {"format": "JPEG", "quality": 82, "progressive": True, "optimize": True})):
+                name = f"img/{folder}/{digest}-{width}.{ext}"
+                buffer = io.BytesIO()
+                small.save(buffer, **options)
+                self.write(name, buffer.getvalue())
+                sets[ext].append((rel + name, width, small.height))
+        self.last_full = sets["jpg"][-1][0]
+        src, width, height = [s for s in sets["jpg"] if s[1] <= 960][-1]
+        srcset = {k: ", ".join(f"{p} {w}w" for p, w, _ in v) for k, v in sets.items()}
+        load = (' fetchpriority="high"' if high is not False else "") if eager else ' loading="lazy"'
+        klass = f' class="{cls}"' if cls else ""
+        return (f'<picture><source type="image/webp" srcset="{srcset["webp"]}" sizes="{sizes}">'
+                f'<img{klass} src="{src}" srcset="{srcset["jpg"]}" sizes="{sizes}" width="{width}" height="{height}" '
+                f'alt="{e(alt)}"{load} decoding="async"></picture>')
+
+
+# ------------------------------------------------------------------ pieces
+def sky(colour):
+    return (f'<rect width="640" height="360" fill="{colour}"/><g fill="#fff" opacity=".9">'
+            '<ellipse cx="110" cy="80" rx="70" ry="26"/><ellipse cx="160" cy="62" rx="46" ry="26"/>'
+            '<ellipse cx="530" cy="110" rx="80" ry="28"/><ellipse cx="480" cy="90" rx="50" ry="28"/></g>')
+
+
+STEP1_SVG = ('<svg class="pic" viewBox="0 0 640 360" role="img" aria-label="Downloading CWAN">' + sky("#4db8ff") +
+             '<rect x="170" y="70" width="300" height="220" rx="26" fill="#fff" stroke="#14213d" stroke-width="10"/>'
+             '<rect x="170" y="70" width="300" height="54" rx="26" fill="#ffc83d" stroke="#14213d" stroke-width="10"/>'
+             '<circle cx="206" cy="97" r="8" fill="#14213d"/><circle cx="232" cy="97" r="8" fill="#14213d"/>'
+             '<path d="M320 150v78M284 196l36 36l36-36" fill="none" stroke="#1f5fbf" stroke-width="22" '
+             'stroke-linecap="round" stroke-linejoin="round"/>'
+             '<path d="M262 262h116" stroke="#14213d" stroke-width="14" stroke-linecap="round"/></svg>')
+
+TOOLS_SVG = ('<svg class="pic" viewBox="0 0 640 360" role="img" aria-label="A code window and a wrench">' + sky("#5ad08a") +
+             '<rect x="110" y="62" width="330" height="236" rx="24" fill="#14213d" stroke="#14213d" stroke-width="10"/>'
+             '<rect x="110" y="62" width="330" height="50" rx="24" fill="#ffc83d" stroke="#14213d" stroke-width="10"/>'
+             '<g stroke-linecap="round" stroke-width="14" fill="none"><path d="M150 150h70" stroke="#ff8f8f"/>'
+             '<path d="M240 150h120" stroke="#9bdcff"/><path d="M180 186h150" stroke="#fff"/>'
+             '<path d="M180 222h60" stroke="#ffc83d"/><path d="M260 222h110" stroke="#8ff0b4"/>'
+             '<path d="M150 258h90" stroke="#9bdcff"/></g><g transform="translate(470 210) rotate(38)">'
+             '<path d="M-17 -40v150a17 17 0 0 0 34 0v-150" fill="#e9eef8" stroke="#14213d" stroke-width="10" '
+             'stroke-linejoin="round"/><path d="M-46 -78a48 48 0 1 0 92 0l-22 0v34h-48v-34z" fill="#e9eef8" '
+             'stroke="#14213d" stroke-width="10" stroke-linejoin="round"/></g></svg>')
+
+
+# pages: {path in the site: html}; words: what the Mods page's search finds it by
+Manual = collections.namedtuple("Manual", "pages words")
+
+
+def cut(text, length):
+    """At most that many characters, ending on a word."""
+    return text if len(text) <= length else text[:length + 1].rsplit(" ", 1)[0][:length]
+
+
+class Pages:
+    def __init__(self, site, everything, config, media, index, client_version, games=(), manuals=None):
+        self.site, self.config, self.all = site, config, everything
+        self.games = list(games)
+        for mod in everything.values():
+            mod["games"] = games_for(mod, self.games)
+        self.mods = {i: m for i, m in everything.items() if not m["library"]}
+        self.media, self.index, self.client_version = media, index, client_version
+        self.standins = set(config.get("standins", []))
+        self.manuals = {}
+        for mod in everything.values():
+            found = manuals and self.load_manual(mod, manuals)
+            if found:
+                self.manuals[mod["id"]] = found
+
+    def load_manual(self, mod, folder):
+        """The mod's pages from the fetched folder, or None. Nothing in it may stop the build."""
+        source = manual.source_of(mod, self.config)
+        if not isinstance(source, manual.Repo):
+            return None
+        ident = mod["id"]
+        try:
+            home = os.path.join(folder, ident)
+            if not os.path.isfile(os.path.join(home, "manual.json")):
+                return None
+            info = read_json(os.path.join(home, "manual.json"))
+            # an older tag is the last good copy; another repo or folder is not this manual
+            if [str(info[k]).lower() for k in ("owner", "repo")] != [source.owner.lower(), source.repo.lower()] \
+                    or info["folder"] != source.folder:
+                return None
+            return self.manual_pages(mod, source._replace(tag=str(info["tag"])), source.tag, home, info)
+        except Exception as error:
+            print(f"warning: {ident}: manual left out: {type(error).__name__}: {error}")
+            return None
+
+    def manual_pages(self, mod, source, catalog_tag, home, info):
+        ident, name = mod["id"], mod["name"]
+        files = {f["path"] for f in info["files"]}
+        if any(p.startswith("/") or ".." in p.split("/") or "\\" in p for p in files):
+            raise ValueError("a file path that leaves its folder")
+
+        def read(path):
+            with open(os.path.join(home, "files", path), "rb") as f:
+                return f.read()
+
+        start, addresses, warnings = manual.page_names(files)
+        for warning in warnings:
+            print(f"warning: {ident}: manual: {warning}")
+        if not start:
+            raise ValueError("no start page")
+        images, done, shown = {}, {}, {}
+
+        def render(current):
+            rel = "../../../../" if addresses[current] else "../../../"
+
+            def show(path, alt):
+                key = (path, alt, rel)
+                if key not in shown:
+                    shown[key] = make(path, alt) if len(shown) < manual.MAX_PICTURE_USES else None
+                return shown[key]
+
+            def make(path, alt):
+                if path not in files:
+                    return None
+                if path not in images:
+                    try:
+                        images[path] = manual.open_picture(read(path))
+                    except OSError:
+                        images[path] = None
+                if images[path] is None:
+                    return None
+                return self.site.picture(None, ident, "(max-width:860px) 100vw, 760px", alt, cls="mpic",
+                                         rel=rel, image=images[path])
+
+            reference = (self.config.get("script_reference") or {}).get(ident)
+            context = manual.Context(source, addresses, current, show, rel + reference if reference else None)
+            done[current] = (rel, context, manual.render(read(current), context))
+
+        render(start)
+        order = list(dict.fromkeys([start, *done[start][2].linked_pages, *addresses]))
+        for page in order[1:]:
+            render(page)
+        titles = {p: done[p][2].title or (f"{name} manual" if p == start else manual.title_from_name(p)) for p in order}
+        version = mod["version"] if source.tag == catalog_tag else re.sub(r"^v", "", source.tag)
+        out, words = {}, []
+        for number, page in enumerate(order):
+            rel, context, rendered = done[page]
+            mod_href = "../../" if addresses[page] else "../"
+            address = "/".join([source.folder, page])
+            main = manual.page_main(
+                name, rel + "mods/", mod_href, [(titles[p], context.address(p)) for p in order], number, titles[page],
+                mod["author"], version,
+                f"https://github.com/{source.owner}/{source.repo}/blob/{quote(source.tag)}/{quote(address)}",
+                rendered.html)
+            description = cut(rendered.first_paragraph, 150) or f"The manual for {name}."
+            text = self.document(rel, "mods", f"{titles[page]}: {name} manual", description, main)
+            problems = manual.audit(text)
+            if problems:
+                raise ValueError(f"{page}: {'; '.join(problems[:3])}")
+            slug = addresses[page] + "/" if addresses[page] else ""
+            out[f"mods/{ident.lower()}/manual/{slug}index.html"] = text
+            words += [titles[page], *(t for level, t, _ in rendered.headings if level == 2)]
+        # only letters and digits matter to a search, and author text on the Mods page must not trip its checks
+        words = " ".join(re.sub(r"[^\w\s'-]+", " ", " ".join(words).lower()).split())
+        return Manual(out, words[:300])
+
+    def icon(self, ident):
+        rel = self.index.get(ident, {}).get("icon")
+        if not rel:
+            return None
+        with open(os.path.join(self.media, rel), "rb") as f:
+            return self.site.write(f"img/{ident}/{os.path.basename(rel)}", f.read())
+
+    def shot(self, ident):
+        shots = self.index.get(ident, {}).get("screenshots")
+        return os.path.join(self.media, shots[0]) if shots else None
+
+    def site_picture(self, source, sizes, alt, rel=""):
+        markup = self.site.picture(os.path.join(ROOT, source), "site", sizes, alt, cls="pic", rel=rel)
+        return markup.replace("<img ", "<img data-standin ", 1) if source in self.standins else markup
+
+    def tile(self, ident, hue, icon, cls=""):
+        """What stands in for a missing picture: the icon, or the first letter, on a coloured tile."""
+        inner = (f'<img src="{icon}" alt="" width="128" height="128">' if icon
+                 else f'<span class="initial">{e(self.all[ident]["name"][0])}</span>')
+        return f'<span class="nopic{cls}" style="--h:{hue}">{inner}</span>'
+
+    def hero_cards(self):
+        """The mockup's three tilted picture cards: decoration, so no links and no alt text."""
+        out = []
+        for i, item in enumerate(self.config["hero"]):
+            if item["id"] not in self.mods:
+                sys.exit(f"error: hero mod {item['id']} is not listed")
+            out.append(self.site.picture(os.path.join(ROOT, item["image"]), "hero", "(max-width:860px) 232px, 340px",
+                                         "", cls=f"s{i + 1}", eager=True, high=i == 0))
+        return "\n".join(out)
+
+    def hue(self, ident):
+        return PLACEHOLDER_HUE.get(ident, int(hashlib.sha256(ident.encode()).hexdigest()[:4], 16) % 360)
+
+    def chips(self, mod):
+        chips = '<span class="chip steam">Steam</span>' if mod["steam"] else ""
+        if mod["gamepass"]:
+            chips += '<span class="chip gp">PC Game Pass</span>'
+        if mod["experimental"]:
+            chips += '<span class="chip exp">Experimental</span>'
+        if mod["library"]:
+            chips += '<span class="chip steam">Helper library</span>'
+        return chips
+
+    def visual(self, mod, icon, rel, sizes):
+        source = self.shot(mod["id"])
+        if source:
+            return self.site.picture(source, mod["id"], sizes, f'{mod["name"]}: screenshot 1', cls="pic", rel=rel)
+        return self.tile(mod["id"], self.hue(mod["id"]), icon, " pic")
+
+    def icons(self, mod, rel):
+        icon = self.icon(mod["id"])
+        icon = rel + icon if icon else None
+        small = f'<img class="ico" src="{icon}" alt="" width="36" height="36" loading="lazy">' if icon else ""
+        return icon, small
+
+    def mod_card(self, mod, rel, level):
+        """Home's and the browser's card. data-* is what mods.js filters on."""
+        ident, name = mod["id"], mod["name"]
+        icon, head_icon = self.icons(mod, rel)
+        visual = self.visual(mod, icon, rel, "(max-width:520px) 100vw, (max-width:860px) 50vw, 290px")
+        words = " ".join((name, mod["tagline"], mod["abstract"], mod["author"], ident)).lower()
+        if rel and ident in self.manuals:  # the Mods page only: Home has a size budget
+            words += " " + self.manuals[ident].words
+        flags = [k for k in ("steam", "gamepass", "library", "experimental") if mod[k]]
+        data = (f'data-words="{e(words)}" data-name="{e(name.lower())}" data-date="{e(mod["date"])}" '
+                f'data-game="{" ".join(sorted(mod["games"], key=two_parts))}" '
+                + " ".join(f"data-{k}" for k in flags))
+        updated = ""
+        if mod["date"]:
+            day = datetime.datetime.fromisoformat(mod["date"]).astimezone(datetime.timezone.utc)
+            shown = f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+            updated = f'<p class="upd">Last updated: <time datetime="{e(mod["date"])}" title="{shown}">{shown}</time></p>'
+        # from Home the mod pages are under mods/; the button's ::after covers the card, so the whole card is one link
+        link = f"{ident.lower()}/" if rel else f"mods/{ident.lower()}/"
+        by = by_line(mod["authors"])
+        by = f'<p class="by">{e(by)}</p>' if by else ""
+        return (f'<article class="card tile" {data}>{visual}<div class="body">'
+                f'<div class="thead">{head_icon}<div class="tname"><{level}><span class="name">{e(name)}</span> '
+                f'<span class="ver">{e(mod["version"])}</span></{level}>{by}</div></div>'
+                f'<p>{e(mod["tagline"])}</p>{updated}'
+                f'<div class="foot"><span class="chips">{self.chips(mod)}</span>'
+                f'<a class="btn" href="{link}" aria-label="Details: {e(name)}">Details</a></div></div></article>')
+
+    def document(self, rel, section, title, description, main):
+        return f"""<!doctype html>
+<html lang="en">
+{chrome.head(rel, title, description)}
+<body class="cwan">
+<header>{chrome.bar(rel, section)}</header>
+<main id="main">
+{main}
+</main>
+<footer>{chrome.footer(rel)}</footer>
+</body>
+</html>
+"""
+
+    def mods_index(self):
+        # the page's default order, so it is right with scripts off; helpers are hidden until asked for
+        order = latest(self.mods.values()) + latest(m for m in self.all.values() if m["library"])
+        cards = "\n".join(self.mod_card(m, "../", "h2") for m in order)
+        pills = "".join(f'<button type="button" class="pill" data-edition="{k}" aria-pressed="{str(not k).lower()}">{v}</button>'
+                        for k, v in (("", "All"), ("steam", "Steam"), ("gamepass", "PC Game Pass")))
+        newest = self.games[0] if self.games else ""
+        games = "".join(f'<option value="{g}">{g}{" (newest)" if not n else ""}</option>' for n, g in enumerate(self.games))
+        main = f"""<section class="modlist"><div class="wrap">
+<h1>Mods</h1>
+<p class="intro">Every mod in the CWAN catalog. Browse here, then <a href="../install/">get CWAN</a> to install them.</p>
+<div class="filters" role="search" hidden>
+<div class="searchrow">
+<div class="searchbox"><input type="search" id="q" placeholder="Search mods" aria-label="Search mods" aria-keyshortcuts="/" autocomplete="off">
+<button type="button" id="q-clear" aria-label="Clear search" hidden>&#215;</button></div>
+<p id="count" role="status" aria-live="polite"></p>
+</div>
+<div class="pillrow">
+<div class="pills" role="group" aria-label="Game edition">{pills}</div>
+<label class="gamepick">Game version <select id="f-game"><option value="">Any</option>{games}</select></label>
+<details class="morefilters"><summary class="pill">More filters</summary><div class="morepanel">
+<label><input type="checkbox" id="f-lib"> Show helper libraries</label>
+<label><input type="checkbox" id="f-exp" checked> Show experimental mods</label>
+<label>Sort by <select id="f-sort"><option value="">Last updated</option><option value="name">Name</option></select></label>
+</div></details>
+</div>
+<p id="gp-note" class="sub" hidden>On PC Game Pass the game is always the newest version ({newest}).</p>
+</div>
+<div id="empty" hidden><p id="empty-text">No mods match</p><button type="button" class="btn" id="reset">Clear filters</button></div>
+<div class="grid tiles">
+{cards}
+<a class="card yours" href="../mod-development/#get-listed"><span class="plus" aria-hidden="true">+</span><h2>Yours?</h2><p>Made a mod? Get it listed here.</p></a>
+</div>
+</div></section>
+<script defer src="../assets/mods.js"></script>"""
+        return self.document("../", "mods", "Mods: CWAN for Wobbly Life",
+                             "Every Wobbly Life mod in the CWAN catalog, with search and filters.", main)
+
+    def gallery(self, mod, icon, rel):
+        ident, name = mod["id"], mod["name"]
+        shots = self.index.get(ident, {}).get("screenshots") or []
+        if not shots:
+            return self.tile(ident, self.hue(ident), icon, " notile")
+        out, thumbs = [], []
+        for n, shot in enumerate(shots, 1):
+            sizes = "(max-width:860px) 100vw, 700px" if n == 1 else "(max-width:520px) 50vw, 170px"
+            markup = self.site.picture(os.path.join(self.media, shot), ident, sizes, f"{name}: screenshot {n}",
+                                       cls="mainshot" if n == 1 else "", eager=n == 1, rel=rel)
+            if n == 1:
+                out.append(markup)
+            else:
+                thumbs.append(f'<a href="{self.site.last_full}">{markup}</a>')
+        if thumbs:
+            out.append(f'<div class="thumbs">{"".join(thumbs)}</div>')
+        return "\n".join(out)
+
+    def whats_new(self, ident):
+        changes = self.index.get(ident, {}).get("changes")
+        if not changes:
+            return ""
+        lines = [line.lstrip(" \u2022") for line in changes[0]["text"].split("\n")]
+        items = "".join(f"<li>{e(line)}</li>" for line in [x for x in lines if x and x != "\u2026"][:6])
+        return f'<h2>What\'s new in {e(changes[0]["version"])}</h2>\n<ul class="plain">{items}</ul>'
+
+    def game_line(self, mod):
+        first = range_words(mod["game_min"], mod["game_max"])
+        if mod["steam"] and mod["gamepass"]:
+            second = range_words(mod["gp_min"], mod["gp_max"])
+            if first and second:
+                return f"{first[0]} {first[1]} on Steam; {second[1]} on PC Game Pass"
+            if first or second:
+                steam = " ".join(first) if first else "Any game version"
+                gp = (second[1] if first else " ".join(second)) if second else "any"
+                return f"{steam} on Steam; {gp} on PC Game Pass"
+        return " ".join(first) if first else "Works with any game version"
+
+    def good_to_know(self, mod):
+        editions = [name for name, on in (("Steam", mod["steam"]), ("PC Game Pass", mod["gamepass"])) if on]
+        lines = [f'Works on: {" and ".join(editions)}']
+        lines.append(self.game_line(mod))
+        if mod["needs"]:
+            lines.append(f'Needs: {", ".join(mod["needs"])}. CWAN adds them by itself.')
+        if mod["experimental"]:
+            lines.append("Experimental: parts of it are unfinished and can look wrong.")
+        if mod["license"]:
+            licence = mod["license"]
+            lines.append(f'License: {licence if isinstance(licence, str) else ", ".join(licence)}')
+        return "".join(f"<li>{e(line)}</li>" for line in lines)
+
+    def mod_page(self, mod):
+        rel, name = "../../", mod["name"]
+        icon = self.icon(mod["id"])
+        icon = rel + icon if icon else None
+        head_icon = f'<img src="{icon}" alt="" width="72" height="72">' if icon else ""
+        how = ("CWAN adds this by itself when a mod needs it." if mod["library"] else
+               f"Have CWAN already? Open it, find {e(name)} in the list, tick it, press Apply, then Apply again. "
+               f'New to CWAN? <a href="{rel}install/">Follow the guide</a>.')
+        resources = mod["resources"]
+        repo = resources.get("repository", "").rstrip("/")
+        # only a GitHub repository has the changelog at this address
+        changelog = repo + "/blob/HEAD/CHANGELOG.md" if repo.startswith(chrome.ORG + "/") else None
+        bugs = resources.get("bugtracker")
+        # our players' install problems are not an outside project's
+        if mod["library"] and bugs and not bugs.startswith(chrome.ORG + "/"):
+            bugs = chrome.ORG + "/CWAN-NetKAN/issues"
+        source = manual.source_of(mod, self.config)
+        guide_url = "manual/" if mod["id"] in self.manuals else source.url if source else None
+        links = [("Manual", guide_url), ("Report a problem", bugs), ("Source code", repo), ("All changes", changelog)]
+        buttons = "".join(f'<a class="btn" href="{e(url)}">{label}</a>' for label, url in links if url)
+        title = f"{name}: " + ("a helper library in the CWAN catalog" if mod["library"] else "a CWAN mod for Wobbly Life")
+        what = ("" if mod["library"] and mod["abstract"] == mod["tagline"]
+                else f'<h2>What it does</h2>\n<p>{e(mod["abstract"])}</p>')
+        by = by_line(mod["authors"])
+        by = f'<p class="by">{e(by)}</p>' if by else ""
+        main = f"""<section class="detail"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="../">Mods</a> / {e(name)}</nav>
+<div class="dhead">{head_icon}<div><h1>{e(name)}</h1>{by}<p class="intro">{e(mod["tagline"])}</p>
+<div class="chips">{self.chips(mod)}<span class="ver">version {e(mod["version"])}</span></div></div></div>
+<div class="dgrid">
+<div class="gallery">
+{self.gallery(mod, icon, rel)}
+</div>
+<div class="dside">
+<a class="btn big primary" href="{rel}index.html#get-cwan">Get CWAN</a>
+<p class="sub">{how}</p>
+{what}
+{self.whats_new(mod["id"])}
+<h2>Good to know</h2>
+<ul class="plain">{self.good_to_know(mod)}</ul>
+<div class="btns">{buttons}</div>
+</div>
+</div>
+</div></section>"""
+        return self.document(rel, "mods", title, mod["tagline"], main)
+
+    def guide_picture(self, slot):
+        """The slot's picture, or nothing while there is none."""
+        name = (self.config.get("guide_pictures") or {}).get(slot)
+        source = f"media/guide/{name}"
+        if not name or not os.path.isfile(os.path.join(ROOT, source)):
+            print(f"note: guide picture {slot} missing")
+            return ""
+        picture = self.site_picture(source, "(max-width:760px) 100vw, 720px", guide.PICTURES[slot], rel="../")
+        return f'<figure class="gpic">{picture}</figure>'
+
+    def guide_script(self):
+        with open(os.path.join(HERE, "guide.js"), encoding="utf-8") as f:
+            return "<script>\n" + f.read() + "</script>"
+
+    def install_page(self):
+        unsigned = bool(self.config.get("unsigned"))
+        download = f'<a class="btn big primary" href="{chrome.RELEASE}">Download CWAN for Windows</a>'
+        sections = {anchor: (only_unsigned, body) for anchor, only_unsigned, body in guide.SECTIONS}
+
+        def text(anchor):
+            """The section's html with its tokens filled in, or None when it doesn't apply."""
+            only_unsigned, body = sections[anchor]
+            if only_unsigned and not unsigned:
+                return None
+            body = (body.replace("{next}", "").replace("{download}", download).replace("{release}", chrome.RELEASE)
+                    .replace("{blocked}", guide.BLOCKED if unsigned else ""))
+            return re.sub(r"\{pic:([\w-]+)\}", lambda m: self.guide_picture(m.group(1)), body)
+
+        def part(kind, *args):
+            if kind == "note":
+                return guide.NOTE
+            if kind == "done":
+                return guide.DONE
+            if kind == "next":
+                target, words = args
+                return f'<p class="gnextrow"><a class="btn primary gnext" href="#{target}">{e(words)}</a></p>'
+            if kind == "tabs":
+                group, label, panels = args
+                inner = "\n".join(
+                    f'<div class="gpanel" id="{anchor}" data-tab="{e(tab)}"><h3 class="ptitle">{e(title)}</h3>\n'
+                    f'{walk(parts)}\n</div>' for anchor, tab, title, parts in panels)
+                return f'<div class="gtabs" data-group="{group}" data-label="{e(label)}">\n{inner}\n</div>'
+            anchor = args[0]
+            body = text(anchor)
+            if body is None:
+                return ""
+            if kind == "body":
+                return body
+            title = e(args[1])
+            if kind == "box":
+                return f'<div class="gbox" id="{anchor}"><h4>{title}</h4>\n{body}\n</div>'
+            return (f'<details class="gmore" id="{anchor}" open><summary><h4>{title}</h4></summary>'
+                    f'<div class="gbody">\n{body}\n</div></details>')
+
+        def walk(parts):
+            return "\n".join(filter(None, (part(*p) for p in parts)))
+
+        def card(kind, anchor, number, title, parts):
+            if kind == "head":
+                return f'<h2 id="{anchor}">{e(title)}</h2>'
+            if kind == "step":
+                head = (f'<span class="gnum" aria-hidden="true">{number}</span><h2><span class="glabel">Step {number}'
+                        f'<span class="vh">: </span></span>{e(title)}</h2>')
+                css = "num"
+            else:
+                head, css = f"<h3>{e(title)}</h3>", "later"
+            return (f'<details class="gstep {css}" id="{anchor}" open>\n<summary>{head}</summary>\n'
+                    f'<div class="gbody">\n{walk(parts)}\n</div>\n</details>')
+
+        cards = "\n".join(card(*c) for c in guide.LAYOUT)
+        main = f"""<section class="guide"><div class="wrap">
+<h1>{guide.TITLE}</h1>
+{guide.INTRO}
+<p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
+<div class="gacc">
+{cards}
+</div>
+{self.guide_script()}
+</div></section>"""
+        return self.document("../", "home", "How to install CWAN: CWAN for Wobbly Life",
+                             "Step by step: get CWAN on Windows or Linux, add your first mods to Wobbly Life, "
+                             "update them and remove them.", main)
+
+    def parents_page(self):
+        warning = """
+<div id="windows-warning"><h2>The Windows warning</h2>
+<p>CWAN isn't signed yet, so Windows shows a blue warning the first time you start it. The <a href="../install/#windows-warning">step by step guide</a> shows what it looks like and what to press.</p>
+</div>""" if self.config.get("unsigned") else ""
+        main = f"""<section class="parents"><div class="wrap">
+<h1>For parents</h1>
+<div class="facts">
+<div id="what-it-changes"><h2>What it changes</h2>
+<p><b>Steam:</b> CWAN makes a copy of Wobbly Life and puts the mods in the copy. The game Steam installed stays as it was. The copy starts with a copy of your saved worlds, and after that the two are kept apart.</p>
+<p><b>PC Game Pass</b> (on a Windows PC): this game can't be copied, so CWAN adds the mods to the installed game itself, for everyone who plays it on that computer. The modded game's worlds are kept apart from your normal ones. With mods on, you start with an empty list of worlds.</p>
+</div>
+<div id="removing"><h2>How to remove it</h2>
+<p>To remove one mod, untick it in CWAN, press Apply, then Apply again.</p>
+<p><b>Everything, on Steam:</b> in CWAN's list of games, right-click the modded copy and open its folder. Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the copy are saved somewhere else, so they stay on the PC.</p>
+<p><b>Everything, on PC Game Pass:</b> in CWAN, choose File, then "Remove all mods". Your normal worlds come back, and the worlds made with mods are kept. Then delete the CWAN file.</p>
+<p>The <a href="../install/#remove-everything">guide</a> has the same steps with pictures.</p>
+</div>
+<div id="the-code"><h2>Where the code is</h2>
+<p>All of it is public at <a href="{chrome.ORG}">github.com/Wobbly-CWAN</a>. Free, no ads, no account, nothing to buy.</p>
+</div>{warning}
+</div>
+<h2>Who makes it</h2>
+<p>CWAN and these mods are made by fans. They are not made or supported by RubberBandGames, the makers of Wobbly Life.</p>
+<h2>Talk to us</h2>
+<p>A question, or something wrong? <a href="../contact/">Go to Contact</a>.</p>
+</div></section>"""
+        return self.document("../", "parents", "For parents: CWAN for Wobbly Life",
+                             "What CWAN changes on your computer, how to remove it, and where its code is.", main)
+
+    def contact_page(self):
+        pending = set(self.config.get("pending", []))
+        dropped = set(self.config.get("dropped", []))
+        address = self.config["contact_address"]
+        cwan, website = chrome.ORG + "/CWAN/issues", chrome.ORG + "/wobbly-cwan.github.io/issues"
+        toolkit = chrome.ORG + "/ModdingToolkit/issues"
+        shown = e(address).replace("@", "@<wbr>")  # a mail address may break there, not mid-word
+        mail = f'<a href="mailto:{e(address)}">{shown}</a>'
+        soon = '<p><em class="soon">not live yet</em></p>'
+
+        def way_out(url, label):
+            return f'<p class="gnextrow"><a class="btn primary" href="{e(url)}">{label}</a></p>'
+
+        broken = f"""<p>Where to report it depends on what broke.</p>
+<ul>
+<li><b>A mod</b> does something odd, or the game stopped working after you added it: open <a href="../mods/">the mod's page</a> and press "Report a problem". That button goes to the right place for that mod.</li>
+<li><b>CWAN, the app</b>, won't start, can't find the game, or an install fails: look at <a href="../install/#help">Something went wrong</a> in the guide first. Still broken? Tell us in <a href="{cwan}">CWAN's issues on GitHub</a>.</li>
+<li><b>This website</b> has a dead link, a wrong word or a page that looks broken: tell us in <a href="{website}">the website's issues on GitHub</a>.</li>
+</ul>
+<p>Say what you did, what you expected and what happened. Add where your game is from (Steam or PC Game Pass), Windows or Linux, and the mod's name and version. A screenshot helps.</p>
+<p>Not sure which of the three it is? Use CWAN's issues.</p>"""
+
+        ideas = """<p>Tell us what you'd like to see in the game. Post it in the Mod ideas part of our Discussions on GitHub, and say what the mod would do and what would make it fun.</p>
+<p>Have a look at the ideas already there first. If yours is among them, add to that one. The people who make mods read them, but nobody can promise that an idea gets built.</p>
+"""
+        ideas += soon if "ideas" in pending else way_out(DISCUSSIONS + "/categories/ideas", "Mod ideas on GitHub")
+
+        stuck = f"""<p>Ask the community, the people who make mods. Post in our Discussions on GitHub and say what you're trying to make, what you tried and what happened. Paste the error or the log lines if you have them.</p>
+<p>Questions and chat about making mods go there too. Found a bug in the Modding Toolkit itself? That one goes in <a href="{toolkit}">the toolkit's issues</a>.</p>
+{way_out(DISCUSSIONS, "Discussions on GitHub")}"""
+
+        listed = f"""<p>Your mod is ready and you want players to find it in CWAN and on this site? Listing it takes one small text file in our catalog, sent as a pull request. Your repo, license and downloads stay yours.</p>
+<p>The Mod Development pages say what we ask and take you through it.</p>
+{way_out("../mod-development/#get-listed", "How to get listed")}"""
+
+        help_out = f"""<p>The roadmap says what's being built and where help is wanted. Some of it needs no code: try a mod and tell us what broke, or take pictures for a mod that has none.</p>
+<p>Planning something big? Post in <a href="{DISCUSSIONS}">Discussions</a> before you start, so you don't build something that's already half done.</p>
+{way_out("../mod-development/roadmap.html", "Read the roadmap")}"""
+
+        private = f"""<p>A security problem in CWAN or in a mod, a worry about how someone behaves in our Discussions, or anything else you'd rather not say in public: please don't post it on GitHub. Write to {shown if "private" in pending else mail}.</p>
+<p>Say what happened and where. CWAN is a hobby project, so we can't say how fast we answer.</p>"""
+        if "private" in pending:
+            private += "\n" + soon
+
+        parents = "<p>The For parents page says what CWAN changes on your computer, how to remove it, and where its code is.</p>\n"
+        if "private" not in pending | dropped:
+            parents += f"<p>Is something not answered there? Write to {mail}.</p>\n"
+        parents += way_out("../parents/", "For parents")
+
+        rows = []
+        # id, settings key, heading, body
+        for ident, key, title, body in (
+                ("broken", None, "Something's broken", broken),
+                ("mod-idea", "ideas", "I have an idea for a mod", ideas),
+                ("stuck", None, "I'm making a mod and I'm stuck", stuck),
+                ("get-listed", None, "I want my mod listed", listed),
+                ("help-out", None, "I want to help", help_out),
+                ("private", "private", "Something private or a safety concern", private),
+                ("parents", None, "I'm a parent", parents)):
+            if key in dropped:
+                continue
+            css = "gstep pending" if key in pending else "gstep"
+            rows.append(f'<details class="{css}" id="{ident}" open>\n<summary><h2>{title}</h2></summary>\n'
+                        f'<div class="gbody">\n{body}\n</div>\n</details>')
+        main = f"""<section class="contact"><div class="wrap">
+<h1>Contact</h1>
+<p class="intro">Pick what fits. Each one tells you where to go and what to say.</p>
+<p>Stuck while installing? The <a href="../install/#help">step by step guide</a> covers the common problems.</p>
+<p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
+<div class="gacc" data-start="closed">
+{chr(10).join(rows)}
+</div>
+{self.guide_script()}
+<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Younger? Ask a parent to write for you.</p>
+</div></section>"""
+        return self.document("../", "contact", "Contact: CWAN for Wobbly Life",
+                             "Where to report a problem with CWAN or a mod, and how to reach us.", main)
+
+    def not_found_page(self, base):
+        """GitHub serves this at any depth, so its links start at the site root."""
+        main = f"""<section class="lost"><div class="wrap">
+<h1>This page wobbled off.</h1>
+<p>It may have moved. Try one of these:</p>
+<div class="btns"><a class="btn big primary" href="{e(base)}">Home</a><a class="btn big" href="{e(base)}mods/">Mods</a><a class="btn big" href="{e(base)}install/">Install guide</a><a class="btn big" href="{e(base)}mod-development/">Mod Development</a></div>
+</div></section>"""
+        return self.document(e(base), "", "Page not found: CWAN for Wobbly Life", "This page wobbled off.", main)
+
+    def page(self):
+        download = f'<a class="btn big primary" href="{chrome.RELEASE}">Download CWAN for Windows</a>'
+        cards = "\n".join(self.mod_card(m, "", "h3") for m in latest(self.mods.values())[:6])
+        collage = "".join(
+            self.site.picture(self.shot(i), i, "(max-width:860px) 50vw, 190px", "", only=(480,))
+            for i in ("Disasters", "CheatsMenu", "HelicopterDoors", "GraphicsOverhaul") if self.shot(i))
+        manager = self.site_picture("media/guide/update-all.png", "(max-width:860px) 100vw, 380px",
+                                    "The CWAN window with its list of mods and the Update all button")
+        pick = self.site_picture("media/guide/pick-tick.png", "(max-width:860px) 100vw, 380px",
+                                 "The mod list in the CWAN window, with mods ticked")
+        play = self.site_picture("media/site/step-play.jpg", "(max-width:860px) 100vw, 380px", "Wobbly Life with mods")
+        title = "CWAN: mods for Wobbly Life"
+        description = "CWAN is a fan project that makes Wobbly Life mods easy to get and easy to make."
+        return f"""<!doctype html>
+<html lang="en">
+{chrome.head("", title, description)}
+<body class="cwan">
+<header>{chrome.bar("", "home")}</header>
+<main id="main">
+<section class="hero"><div class="wrap heroin">
+<div class="herotext">
+{chrome.wordmark("b", 64)}
+<h1><span>More fun in Wobbly Life.</span> <span>Mods made easy.</span></h1>
+<p class="lead">CWAN is a fan project with two aims: make the game more fun to play, and make mods easy to get and easy to make.</p>
+{download}
+<p class="sub"><a href="install/">Step by step guide</a> · <a href="{chrome.RELEASE}">Linux and other downloads</a> · version {e(self.client_version)}</p>
+<ul class="ticks"><li>Steam and PC Game Pass</li><li>Free and open source</li><li>No account, no ads</li></ul>
+</div>
+<div class="stack" aria-hidden="true">
+{self.hero_cards()}
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>What you get</h2>
+<div class="three">
+<a class="wcard" href="install/">{manager}<h3>A mod manager</h3><p>An app that installs mods for you, with everything they need, and keeps them up to date.</p><em>How to get it</em></a>
+<a class="wcard" href="mods/"><div class="pic collage">{collage}</div><h3>Mod catalog</h3><p>Every mod for Wobbly Life that's listed with CWAN, whoever made it. Ours are in there too.</p><em>Browse the catalog</em></a>
+<a class="wcard" href="mod-development/">{TOOLS_SVG}<h3>Tools for mod makers</h3><p>Want to make a mod? Start with the Modding Toolkit and a template. Or write game modes as Lua scripts.</p><em>Mod Development</em></a>
+</div>
+</div></section>
+
+<section class="how" id="get-cwan"><div class="wrap">
+<h2>How it works</h2>
+<ol class="steps">
+<li>{STEP1_SVG}<h3><span class="num">1</span>Get CWAN</h3><p>Download it and start it. It finds your game and gets it ready for mods. The guide below shows each step.</p></li>
+<li>{pick}<h3><span class="num">2</span>Pick your mods</h3><p>Tick the ones you like, press Apply, then Apply again.</p></li>
+<li>{play}<h3><span class="num">3</span>Press Play</h3><p>The game starts with your mods.</p></li>
+</ol>
+<div class="getit">{download}<a class="btn big" href="install/">Step by step guide</a></div>
+</div></section>
+
+<section class="mods"><div class="wrap">
+<h2>Latest mods</h2>
+<p class="intro">New and freshly updated mods from the catalog.</p>
+<div class="grid tiles">
+{cards}
+</div>
+<p class="more"><a class="btn big" href="mods/">Browse all {len(self.mods)} mods</a></p>
+</div></section>
+
+<section class="parents"><div class="wrap">
+<h2>For parents</h2>
+<p>On Steam, CWAN puts mods in a copy of the game, so the game Steam installed stays as it was. On PC Game Pass the mods go into the installed game, and CWAN can take them all out again. Everything is free and open source, with no account and no ads. The <a href="install/">step by step guide</a> shows the whole install.</p>
+<a class="btn" href="parents/">More for parents</a>
+</div></section>
+
+<section class="make"><div class="wrap makein">
+<div><h2>Make your own mod</h2><p>Start from the template, build on the Modding Toolkit, and get your mod into the catalog.</p></div>
+<a class="btn big dark" href="mod-development/">Go to Mod Development</a>
+</div></section>
+</main>
+<footer>{chrome.footer("")}</footer>
+</body>
+</html>
+"""
+
+
+def sitemap(out, root_url):
+    """Every page in the output. Not the not-found page, DocFX's toc.html menus or its _*.html include fragments."""
+    found = []
+    for folder, _, files in os.walk(out):
+        for name in files:
+            if name.endswith(".html") and name not in ("404.html", "toc.html") and not name.startswith("_"):
+                rel = os.path.relpath(os.path.join(folder, name), out).replace(os.sep, "/")
+                found.append(rel[:-len("index.html")] if name == "index.html" else rel)
+    urls = "".join(f"<url><loc>{e(root_url + rel)}</loc></url>\n" for rel in sorted(found))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+
+
+def favicon_ico():
+    """Wordmark C on a navy square, drawn with Pillow (it can't read SVG)."""
+    from PIL import Image, ImageDraw
+    scale, size = 2, 468
+    image = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle([0, 0, size * scale - 1, size * scale - 1], radius=96 * scale, fill="#14213d")
+
+    def line(points, colour, width):
+        points = [((x + 24) * scale, (y + 184) * scale) for x, y in points]
+        draw.line(points, fill=colour, width=width * scale, joint="curve")
+        r = width * scale / 2
+        for x, y in (points[0], points[-1]):
+            draw.ellipse([x - r, y - r, x + r, y + r], fill=colour)
+
+    import math
+    # C: the arc from (78,30) to (78,70) the long way round
+    cx, cy, radius = 78 - (34.4 ** 2 - 20 ** 2) ** .5, 50, 34.4
+    start = math.asin(20 / radius)
+    line([(cx + radius * math.cos(a), cy - radius * math.sin(a))
+          for a in (start + i * (2 * math.pi - 2 * start) / 60 for i in range(61))], "#fff", 21)
+    line([(112, 18), (132, 82), (154, 42), (176, 82), (196, 18)], "#fff", 21)
+    line([(222, 84), (258, 16), (294, 84)], "#fff", 21)
+    line([(239, 58), (277, 58)], "#fff", 21)
+    line([(336, 84), (336, 16), (400, 84), (400, 16)], "#fff", 21)
+    line([(2 + i * 4, 108 - 6 * math.sin(math.pi * i / 13)) for i in range(105)], "#ffc83d", 9)
+    buffer = io.BytesIO()
+    image.resize((48, 48), Image.LANCZOS).save(buffer, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    return buffer.getvalue()
+
+
+def build(meta, media, out, base="/", manuals=None):
+    import yaml
+    with open(os.path.join(ROOT, "data", "site.yml"), encoding="utf-8") as f:
+        config = yaml.safe_load(f)
+    index_path = os.path.join(media, "index.json")
+    if not os.path.isfile(index_path):
+        sys.exit(f"error: no media index at {index_path}: a site without pictures must not replace a good one")
+    index = read_json(index_path)["mods"]
+    mods = modules(meta, config)
+    version = read_json(os.path.join(meta, "client-version.json"))["version"].lstrip("v")
+    site = Site(out)
+    for name in ("site.css", "site.js", "mods.js"):
+        with open(os.path.join(HERE, name), "rb") as f:
+            site.write(f"assets/{name}", f.read())
+    site.write("assets/wordmark.svg", chrome.wordmark_file())
+    site.write("assets/favicon.svg", chrome.favicon_svg())
+    site.write("assets/favicon.ico", favicon_ico())
+    pages = Pages(site, mods, config, media, index, version, game_groups(meta), manuals)
+    note = guide.version_warning(version)
+    if note:
+        print(note)
+    site.write("index.html", pages.page())
+    site.write("install/index.html", pages.install_page())
+    site.write("mods/index.html", pages.mods_index())
+    for mod in mods.values():
+        site.write(f"mods/{mod['id'].lower()}/index.html", pages.mod_page(mod))
+    for found in pages.manuals.values():
+        for rel, text in found.pages.items():
+            site.write(rel, text)
+    site.write("parents/index.html", pages.parents_page())
+    site.write("contact/index.html", pages.contact_page())
+    base = f"/{base.strip('/')}/".replace("//", "/")
+    site.write("404.html", pages.not_found_page(base))
+    site.write("sitemap.xml", sitemap(out, config["site_url"].rstrip("/") + base))
+    site.write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {config['site_url'].rstrip('/')}{base}sitemap.xml\n")
+    print(f"built: {len(pages.mods)} mods and {len(mods) - len(pages.mods)} helper libraries, "
+          f"{len(pages.manuals)} manuals, {len(site.written)} files written")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--meta")
+    parser.add_argument("--media")
+    parser.add_argument("--out")
+    parser.add_argument("--manuals", help="what fetch_manuals.py wrote; without it no manual pages are made")
+    parser.add_argument("--base-path", default="/", help="where the site sits on its host; for 404.html and the sitemap")
+    parser.add_argument("--sync-chrome", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    if args.sync_chrome or args.check:
+        with open(chrome.TEMPLATE, encoding="utf-8") as f:
+            old = f.read()
+        new = chrome.synced(old)
+        if args.sync_chrome:
+            with open(chrome.TEMPLATE, "w", encoding="utf-8") as f:
+                f.write(new)
+        elif new != old:
+            sys.exit("error: _master.tmpl is stale: run tools/site/build.py --sync-chrome")
+        if not args.out:
+            return
+    if not (args.meta and args.media and args.out):
+        parser.error("--meta, --media and --out are needed")
+    build(args.meta, args.media, args.out, args.base_path, args.manuals)
+
+
+if __name__ == "__main__":
+    main()
