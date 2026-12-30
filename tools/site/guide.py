@@ -91,7 +91,7 @@ SECTIONS = [
     ("windows", False, """<ol>
 <li>Press the button. Your browser downloads one file, cwan-windows.exe.
 <p>{download}</p></li>
-<li>Go on below.</li>
+<li>Follow the steps below.</li>
 </ol>"""),
     ("downloaded", False, """<ol>
 <li><b>Find the file.</b> Open your browser's downloads, the arrow at the top right. The file is called cwan-windows.exe.{draw:find-file}</li>

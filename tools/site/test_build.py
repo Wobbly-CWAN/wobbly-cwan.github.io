@@ -103,6 +103,10 @@ class CatalogTest(unittest.TestCase):
             button = f'href="{chrome.WINDOWS_FILE}" data-after="{rel}install/#downloaded">Download CWAN for Windows</a>'
             self.assertEqual(page.count(button), count)
             self.assertEqual(page.count("Download CWAN for Windows"), count)
+        note = ('<p class="dlnote" role="status" hidden>Your download is starting. '
+                '<a href="install/#downloaded">What to do next</a></p>')
+        self.assertEqual(home.count("Download CWAN for Windows</a>\n" + note), 2)
+        self.assertNotIn('class="dlnote"', install)
         self.assertTrue(chrome.WINDOWS_FILE.endswith("/releases/latest/download/cwan-windows.exe"))
         self.assertIn('<a href="install/#linux">On Linux?</a>', home)
         self.assertNotIn(f'href="{chrome.RELEASE}"', home)
@@ -492,8 +496,9 @@ class HomeWordsTest(unittest.TestCase):
         page = build.Pages(build.Site(out), {}, {"hero": [], "unsigned": True}, "", {}, "1").page()
         for wanted in ("<h3>Mod catalog</h3>", "Latest mods", 'href="install/"'):
             self.assertIn(wanted, page)
+        rest = re.sub(r'<p class="dlnote".*?</p>', "", page)  # its "What to do next" is wanted
         for gone in ("Mods of our own", "The mods<", "parents/#windows-warning", "What to do"):
-            self.assertNotIn(gone, page)
+            self.assertNotIn(gone, rest)
 
 
 class SmallPagesTest(unittest.TestCase):

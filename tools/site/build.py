@@ -398,8 +398,13 @@ class Pages:
         return f'<span class="nopic{cls}" style="--h:{hue}">{inner}</span>'
 
     def download_button(self, rel):
-        return (f'<a class="btn big primary" href="{chrome.WINDOWS_FILE}" data-after="{rel}install/#downloaded">'
-                'Download CWAN for Windows</a>')
+        button = (f'<a class="btn big primary" href="{chrome.WINDOWS_FILE}" data-after="{rel}install/#downloaded">'
+                  'Download CWAN for Windows</a>')
+        if rel:
+            return button
+        # Home only: site.js shows this line on a click, and the page stays where it is
+        return (button + '\n<p class="dlnote" role="status" hidden>Your download is starting. '
+                '<a href="install/#downloaded">What to do next</a></p>')
 
     def hero_cards(self):
         """The mockup's three tilted picture cards, each a link to its mod's page."""
@@ -865,7 +870,7 @@ class Pages:
 <li>{pick}<h3><span class="num">2</span>Pick your mods</h3><p>Press Install on the ones you like, then Apply changes.</p></li>
 <li>{play}<h3><span class="num">3</span>Press Play</h3><p>The game starts with your mods.</p></li>
 </ol>
-<div class="getit">{download}<a class="btn big" href="install/">Step by step guide</a></div>
+<div class="getit"><div class="dlbox">{download}</div><a class="btn big" href="install/">Step by step guide</a></div>
 </div></section>
 
 <section class="mods"><div class="wrap">

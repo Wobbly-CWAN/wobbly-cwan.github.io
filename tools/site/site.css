@@ -103,6 +103,8 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .lead{font-size:1.2rem;line-height:1.4;font-weight:600;text-shadow:0 1px 0 rgba(20,33,61,.3);margin-bottom:1.1em;text-shadow:var(--halo)}
 .cwan .hero .sub{margin:14px 0 0;font-size:1rem;text-shadow:var(--halo)}
 .cwan .hero .sub a{color:var(--white);font-weight:700}
+.cwan .hero .dlnote{text-shadow:var(--halo)}
+.cwan .hero .dlnote a{color:var(--white)}
 .cwan .ticks{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .cwan .ticks li{background:rgba(255,255,255,.92);color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem}
 .cwan .ticks li::before{content:"";display:inline-block;width:.5em;height:.85em;border:solid #1e9e52;border-width:0 4px 4px 0;transform:rotate(42deg);margin:0 .55em .05em .15em}
@@ -128,7 +130,9 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .wcard em::after{content:" \2192"}
 .cwan section.how{padding-top:8px}
 .cwan span.num{display:inline-flex;flex:none;width:38px;height:38px;align-items:center;justify-content:center;border:3px solid var(--line);border-radius:50%;background:var(--yellow);color:var(--navy)}
-.cwan .getit{margin-top:34px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.cwan .getit{margin-top:34px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px}
+.cwan .dlbox{display:flex;flex-direction:column;align-items:center}
+.cwan .dlnote{margin:10px 0 0;font-weight:700}
 
 /* mods */
 .cwan .mods{background:var(--band2);border-top:3px solid var(--line);border-bottom:3px solid var(--line)}

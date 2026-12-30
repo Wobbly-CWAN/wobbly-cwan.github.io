@@ -43,14 +43,16 @@
 
 })()
 
-// The download button: the browser fetches the file and the page stays still, so move on to what to do next.
-// The click itself is left alone. Only a move within this page: loading another page would cancel a download
-// that hasn't been answered yet.
+// The download button: the browser fetches the file and the page stays still, so say what to do next.
+// The click itself is left alone. A button with a line under it shows that line. Otherwise the page moves, but
+// only within itself: loading another page would cancel a download that hasn't been answered yet.
 ;(() => {
   let timer
   document.addEventListener('click', e => {
     const link = e.target.closest('a[data-after]')
     if (!link || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey) return
+    const note = link.nextElementSibling
+    if (note && note.classList.contains('dlnote')) note.hidden = false
     const to = new URL(link.dataset.after, location.href)
     if (to.pathname !== location.pathname || to.search !== location.search) return
     clearTimeout(timer)
