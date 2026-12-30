@@ -947,6 +947,43 @@ class Pages:
         return self.document("../", "console", "Console and commands: CWAN for Wobbly Life",
                              "How to open the console in Wobbly Life with mods, and the commands you can type.", main)
 
+    def steam_cloud_page(self):
+        main = r"""<section class="guide"><div class="wrap mbody">
+<h1>Steam Cloud and your worlds</h1>
+<p class="intro">Steam Cloud keeps a copy of your normal Wobbly Life worlds online, so you can play them on more than one computer. Sometimes it puts older worlds over newer ones. This page is about Wobbly Life from Steam. The Xbox app doesn't use Steam Cloud.</p>
+<h2>Which worlds are affected</h2>
+<p>Only your normal worlds, the ones you see when you start the game from Steam. Steam Cloud doesn't sync the worlds in your modded instance.</p>
+<h2>Why it happens</h2>
+<p>Steam compares the worlds on your computer with the ones online when you start or close the game, and sometimes when Steam itself opens. Closing a modded instance counts too. If the worlds online are older or belong to someone else, they can replace yours. This can happen when:</p>
+<ul>
+<li>several Windows accounts on one computer use the same Steam account. Each Windows account has its own worlds, but they share one place online. Opening Steam in another Windows account can be enough, even if nobody starts the game.</li>
+<li>you play on more than one computer, and one of them put older worlds online.</li>
+</ul>
+<h2>What CWAN does</h2>
+<p>When you press Play, CWAN backs up your normal worlds if they changed since the last backup. After the game closes, it checks them again. If any are older or missing, it shows you where the backup is. CWAN never changes your Steam settings or puts worlds back by itself.</p>
+<h2>Get your worlds back</h2>
+<ol>
+<li>Close Wobbly Life.</li>
+<li>In Steam, open your Library, right-click Wobbly Life and choose Properties. Under General, turn off Steam Cloud for this game. Then close Steam completely: choose Steam at the top left, then Exit.</li>
+<li>In CWAN's message, press "Open the backup folder". Its name starts with "steam-worlds". Keep this window open.</li>
+<li>Open a second window of the same folder and go up three folders, to the one called "Wobbly Life". It has a folder called "Save" in it. Those are your normal worlds.</li>
+<li>Rename that "Save" folder to "Save-old". Don't delete it.</li>
+<li>Make a new folder there and call it "Save". Copy everything from the backup folder into it.</li>
+<li>Open Steam and start Wobbly Life from Steam. Check your worlds.</li>
+</ol>
+<p><b>Be careful in step 4:</b> on the way up you pass another "Save" folder. It holds the worlds of your modded instance. Leave it as it is.</p>
+<p><b>Did you close the message?</b> On Windows, press the Windows key and R, paste this and press Enter:<br>
+<code>%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life\CWAN</code><br>
+Each folder in there belongs to one modded instance. The backups are inside. Most have the date and time in their name.</p>
+<h2>Should you turn Steam Cloud on again?</h2>
+<p><b>One computer and one Windows account:</b> you can turn it on again. If Steam asks which worlds to keep, choose the ones on this computer.</p>
+<p><b>More than one computer:</b> first check that the computer you're on has the right worlds. When you turn Steam Cloud on, its worlds go online and can replace the ones on your other computers.</p>
+<p><b>Several Windows accounts with the same Steam account:</b> leave it off for Wobbly Life, and check the setting in every Windows account. Everyone then keeps their own worlds, but they no longer travel to other computers.</p>
+</div></section>"""
+        return self.document("../", "steam-cloud", "Steam Cloud and your worlds: CWAN for Wobbly Life",
+                             "Why your normal worlds can change, where CWAN keeps backups, and how to get your worlds back.",
+                             main)
+
     def friends_picture(self, slot, alt):
         """A picture slot of /friends/: the Custom Game window from the catalog, the others from data/site.yml. Empty
         slots show nothing."""
@@ -1207,6 +1244,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     site.write("contact/index.html", pages.contact_page())
     site.write("console/index.html", pages.console_page())
     site.write("friends/index.html", pages.friends_page())
+    site.write("steam-cloud/index.html", pages.steam_cloud_page())
     base = f"/{base.strip('/')}/".replace("//", "/")
     site.write("404.html", pages.not_found_page(base))
     site.write("sitemap.xml", sitemap(out, config["site_url"].rstrip("/") + base))

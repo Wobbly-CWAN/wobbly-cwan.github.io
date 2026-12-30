@@ -362,6 +362,25 @@ class CatalogTest(unittest.TestCase):
             lines = f.read().splitlines()
         self.assertEqual(lines[-1], "Sitemap: https://wobbly-cwan.github.io/sitemap.xml")
 
+    def test_build_has_the_steam_cloud_page_and_its_links(self):
+        self.put("client-version.json", {"version": "v1.0.0"})
+        self.put("index.json", {"mods": {}})
+        for hero in ("Disasters", "GraphicsOverhaul", "CheatsMenu"):  # Home needs its hero mods listed
+            self.mod(hero, "1.0")
+        out = os.path.join(self.tmp, "out")
+        build.build(self.meta, self.meta, out)
+
+        def read(name):
+            with open(os.path.join(out, name), encoding="utf-8") as f:
+                return f.read()
+
+        self.assertIn("<h1>Steam Cloud and your worlds</h1>", read("steam-cloud/index.html"))
+        self.assertIn("<loc>https://wobbly-cwan.github.io/steam-cloud/</loc>", read("sitemap.xml"))
+        self.assertIn('<li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. '
+                      'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("install/index.html"))
+        self.assertIn('<a href="../friends/">Play with friends</a><a href="../steam-cloud/">Steam Cloud and your worlds</a>',
+                      read("parents/index.html"))
+
     def test_missing_media_index_fails(self):
         with self.assertRaises(SystemExit):
             build.build(self.meta, self.tmp, os.path.join(self.tmp, "out"))
@@ -576,6 +595,21 @@ class FriendsPageTest(unittest.TestCase):
         self.assertIn('<h2 id="crossplay-or-steam-workshop">', page)
         for gone in ("{check:", "{pic:", "<figure", "`"):
             self.assertNotIn(gone, page)
+
+
+class SteamCloudPageTest(unittest.TestCase):
+    def test_page(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        page = build.Pages(build.Site(tmp), {}, {}, "", {}, "1").steam_cloud_page()
+        self.assertIn("<title>Steam Cloud and your worlds: CWAN for Wobbly Life</title>", page)
+        self.assertIn('content="Why your normal worlds can change, where CWAN keeps backups, and how to get your worlds back."',
+                      page)
+        self.assertEqual(re.findall(r"<h2[^>]*>([^<]*)</h2>", page),
+                         ["Which worlds are affected", "Why it happens", "What CWAN does", "Get your worlds back",
+                          "Should you turn Steam Cloud on again?"])
+        self.assertEqual(page.split('<h2>Get your worlds back</h2>')[1].split("</ol>")[0].count("<li>"), 7)
+        self.assertIn("<code>%USERPROFILE%\\AppData\\LocalLow\\RubberBandGames\\Wobbly Life\\CWAN</code>", page)
 
 
 class HomeWordsTest(unittest.TestCase):
