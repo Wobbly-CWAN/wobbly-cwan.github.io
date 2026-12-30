@@ -120,7 +120,7 @@ Add the toolkit to your entry too:
 depends:
   - name: BepInEx
   - name: ModdingToolkit
-    min_version: 0.6.0
+    min_version: 0.7.1
 ```
 
 Two things to know. The build now puts a `ModdingToolkit.dll` next to yours: leave it out of your zip. And your mod no longer loads without the toolkit. CWAN players always have it. Anyone who installs by hand has to [download it](https://github.com/Wobbly-CWAN/ModdingToolkit/releases/latest) as well: `ModdingToolkit-<version>.zip` for Steam, not the one with `IL2CPP` in its name.
@@ -140,7 +140,7 @@ Replace the whole file with this, keeping your own values:
     <Product>My Mod</Product>
     <Version>1.3.0</Version>
     <BepInExPluginGuid>you.mymod</BepInExPluginGuid>
-    <ToolkitVersion>0.6.0</ToolkitVersion>
+    <ToolkitVersion>0.7.1</ToolkitVersion>
   </PropertyGroup>
   <ItemGroup>
     <GameReference Include="Game;HawkNetworking" />
