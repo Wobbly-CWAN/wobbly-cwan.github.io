@@ -74,7 +74,7 @@ Open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN)
 
 ### Only on Thunderstore or Nexus?
 
-A direct link to one Thunderstore version works, but then every update needs a pull request. Nexus downloads need a login, so CWAN can't fetch them. In both cases the easy way is to put the same zip on a GitHub release as well. Your existing page stays as it is.
+A direct link to one Thunderstore version works, but then every update needs a pull request. Nexus downloads need a login, so CWAN can't fetch them. In both cases, put the same zip on a GitHub release as well. Your existing page stays as it is.
 
 ### Try it in a CWAN copy
 

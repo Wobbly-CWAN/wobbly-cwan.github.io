@@ -155,7 +155,7 @@ SECTIONS = [
 <li>CWAN may show a page with extra mods that go well with yours. Leave the ticks as they are and press "Continue".{next}</li>
 <li>Wait while CWAN downloads and installs the mods. When it's finished, the tiles come back and the line at the bottom left says "Done. Your mods are in the game."{next}</li>
 </ol>
-<p>Pressing "Install" isn't enough. Nothing changes in your game until you press "Apply changes".</p>
+<p>"Install" adds a mod to the queue. Nothing changes in your game until you press "Apply changes".</p>
 <p>Some mods need helper mods, such as Map Overlay for Build Mode. CWAN adds those by itself and lists them in the queue under "These come along". A few helpers, such as BepInEx and Modding Toolkit, are installed already. Leave those in.</p>
 <p>Would you rather have a plain list? Press "Table" above the tiles. There you tick the box in front of a mod instead of pressing "Install".</p>"""),
     ("play", False, """<p>Press "Play" in CWAN.</p>{pic:play-button}
@@ -194,9 +194,9 @@ SECTIONS = [
 </ol>
 <p>The game goes back to normal and your usual worlds show up again. The worlds you made with mods are kept, in case you add mods again later.</p>"""),
     ("help", False, """<ul>
-<li><b>My mods aren't in the game.</b> Did you press "Apply changes"? And did you start the game with CWAN's Play button? On Steam, Steam's own Play button starts the game without mods.</li>
+<li><b>My mods aren't in the game.</b> If the mods are still in CWAN's queue, press "Apply changes" to install them. On Steam, start the game with CWAN's Play button, because Steam's own Play button starts it without mods.</li>
 <li><b>An install failed.</b> CWAN puts everything back the way it was, so your game and your worlds are fine. Check that you're online and try again. If it still fails, pick one mod at a time to find the one that causes it.</li>
-<li><b>My worlds are gone.</b> They aren't. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods.</li>
+<li><b>My worlds are gone.</b> They're still on your computer. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods.</li>
 <li><b>CWAN says "Steam didn't start".</b> Open Steam yourself and log in, then press Play again.</li>
 <li><b>On Linux, CWAN says the game "hasn't run under Proton on this computer yet".</b> Start Wobbly Life once from Steam, close it, then press Play in CWAN again.</li>
 <li><b>CWAN says Wobbly Life is already running.</b> Close the game first, the one from Steam too, then press Play again.</li>

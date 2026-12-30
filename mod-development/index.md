@@ -65,7 +65,7 @@ The first guide has [the full list](getting-started.md#what-you-need).
 
 Multiplayer here goes two ways.
 
-- **Play with everyone.** You want friends to join with the plain game: friends on a console, or friends who don't know how to mod. Stay on the host's side. Host Tools works that way, and so does a Lua script, [which only the host needs](lua-scripts.md#what-runs-where).
+- **Play with everyone.** You want friends to join with the plain game: friends on a console, or friends who don't use mods. Stay on the host's side. Host Tools works that way, and so does a Lua script, [which only the host needs](lua-scripts.md#what-runs-where).
 - **Build something new.** You want a custom experience where everyone who joins has the same mods and maps. That's the custom servers road. The server part isn't built yet; Map Overlay, Build Mode and WobblyScript are the pieces you can use today.
 
 [Multiplayer: two roads](roadmap.md#multiplayer-two-roads) says more about both.

@@ -27,7 +27,7 @@ This page is for you if you'd like to help, or just want to know where things ar
 
 Multiplayer mods here go two ways on purpose.
 
-**Host Tools: play with everyone.** A lot of people want to play with friends who are on a console, or who don't know how to mod the game. Host Tools is for them. Only the host installs it, and it adds as much as it can on the host's side, so every player in the game benefits, with mods or without.
+**Host Tools: play with everyone.** A lot of people want to play with friends who are on a console, or who don't use mods. Host Tools is for them. Only the host installs it, and it adds as much as it can on the host's side, so every player in the game benefits, with mods or without.
 
 **Custom servers: build something new.** This is the opposite road: new server infrastructure built around custom experiences, where everyone who joins has the same mods and maps. The server part isn't built yet. The parts it will be built from are being made now, and you can use them today:
 
@@ -58,5 +58,5 @@ Have an idea that isn't here? Mod ideas go in the [Ideas category](https://githu
 ## How contributing works here
 
 - **Talk first for anything big.** A post in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions) before you start saves you from building something that's already half done, or that we'd do differently.
-- **Bugs go to the issue tracker** of the repo they're in. Stuck while making a mod? That's a question for Discussions.
+- **Bugs go to the issue tracker** of the repo they're in. Questions about making a mod go in Discussions.
 - **Pull requests are welcome** on the public repos. Each repo's `LICENSE` file says under which license your change goes in.

@@ -213,7 +213,7 @@ If you downloaded the ZIP, make an empty repo on GitHub. Then run `git init -b m
 2. Commit, then push a tag such as `v0.1.0`. GitHub builds the mod, makes a release with a zip for each edition, and tests your entry against it.
 3. When the build has passed, open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN) that adds the file under `NetKAN/`.
 
-On your first pull request the checks wait until we start them, so don't worry when nothing happens at first. Once it's merged, players see your mod when they refresh CWAN. Later releases are picked up once a day.
+On your first pull request the checks wait until we start them, so nothing happens at first. Once it's merged, players see your mod when they refresh CWAN. Later releases are picked up once a day.
 
 That makes it available on Steam. For Game Pass, somebody has to try the Game Pass zip in the game first; [Bring your mod](bring-your-mod.md#getting-listed-for-game-pass) explains how that goes.
 

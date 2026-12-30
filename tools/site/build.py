@@ -801,7 +801,7 @@ class Pages:
         main = f"""<section class="contact"><div class="wrap">
 <h1>Contact</h1>
 <p class="intro">Pick what fits. Each one tells you where to go and what to say.</p>
-<p>Stuck while installing? The <a href="../install/#help">step by step guide</a> covers the common problems.</p>
+<p>For problems with installing, see the <a href="../install/#help">step by step guide</a>.</p>
 <p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
 <div class="gacc" data-start="closed">
 {chr(10).join(rows)}

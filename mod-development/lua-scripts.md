@@ -195,7 +195,7 @@ A mod can give scripts more calls. [Host Tools](../mods/hosttools/) does. Its mo
 
 ## Sharing a pack
 
-A pack is one folder, so sharing it is simple: zip the folder and send it. Whoever hosts unzips it into `CWAN/scripts/` in their game folder, so that the files end up in `CWAN/scripts/<id>/`. Then they switch it on like any other pack. Friends who only join don't need the pack at all.
+A pack is one folder. To share it, zip the folder and send it. Whoever hosts unzips it into `CWAN/scripts/` in their game folder, so that the files end up in `CWAN/scripts/<id>/`. Then they switch it on like any other pack. Friends who only join don't need the pack at all.
 
 A few things to get right before you send it:
 
