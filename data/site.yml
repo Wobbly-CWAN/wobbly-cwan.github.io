@@ -79,7 +79,7 @@ howto:
     - "Load a world."
     - "Press F2 and choose Build mode. You can now fly."
     - "Hold left click to place an object and fine-tune its position. With floor and roof pieces, holding places a row."
-    - "Point at an object and press the player's own interact key (by default F, or Y on an Xbox pad) to change it."
+    - "Point at an object and press your interact key (F, or Y on an Xbox controller, unless you changed it) to change it."
     - "Right click takes you back."
     - "It's for your own games on this PC. You can't build while someone from another PC is in your game."
   HostTools:
@@ -97,11 +97,11 @@ howto:
     - "Your friends don't need this mod."
   EasyButtons:
     - "Walk up to a red button. An outline shows which one you'll press."
-    - "Press the player's own interact key (by default F, or Y on an Xbox pad)."
+    - "Press your interact key (F, or Y on an Xbox controller, unless you changed it)."
     - "It's always on. To change how close you have to be, pause and choose Mods."
   HelicopterDoors:
     - "Go to a cargo or rescue helicopter."
-    - "At a red button by the door, press the player's own interact key (by default F, or Y on an Xbox pad)."
+    - "At a red button by the door, press your interact key (F, or Y on an Xbox controller, unless you changed it)."
     - "While flying, press C, or left on the D-pad."
     - "Online, everyone in the game needs this mod."
   MultipleHouses:
