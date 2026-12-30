@@ -4,7 +4,7 @@ title: Lua scripts
 
 # Lua scripts
 
-**WobblyScript 1.0 is out.** Install it with CWAN: find [WobblyScript](../mods/wobblyscript/) in the list, tick it and press Apply. Its page says which editions of the game it's listed for. It needs game version 1.2.
+**WobblyScript 1.0 is out.** Install it with CWAN: find [WobblyScript](../mods/wobblyscript/) in the list, press Install, then Apply changes. Its page says which editions of the game it's listed for. It needs game version 1.2.
 
 WobblyScript is a mod that runs small Lua programs inside Wobbly Life. A program and its files are called a **script pack**. A pack can add a game mode, such as a race or a round of tag, or something that runs all the time, such as a greeting for everyone who joins.
 

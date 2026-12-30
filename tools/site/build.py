@@ -569,7 +569,7 @@ class Pages:
         icon = rel + icon if icon else None
         head_icon = f'<img src="{icon}" alt="" width="72" height="72">' if icon else ""
         how = ("CWAN adds this by itself when a mod needs it." if mod["library"] else
-               f"Have CWAN already? Open it, find {e(name)} in the list, tick it, press Apply, then Apply again. "
+               f"Have CWAN already? Open it, find {e(name)}, press Install, then Apply changes. "
                f'New to CWAN? <a href="{rel}install/">Follow the guide</a>.')
         resources = mod["resources"]
         repo = resources.get("repository", "").rstrip("/")
@@ -705,8 +705,8 @@ class Pages:
 <p><b>PC Game Pass</b> (on a Windows PC): this game can't be copied, so CWAN adds the mods to the installed game itself, for everyone who plays it on that computer. The modded game's worlds are kept apart from your normal ones. With mods on, you start with an empty list of worlds.</p>
 </div>
 <div id="removing"><h2>How to remove it</h2>
-<p>To remove one mod, untick it in CWAN, press Apply, then Apply again.</p>
-<p><b>Everything, on Steam:</b> in CWAN's list of games, right-click the modded copy and open its folder. Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the copy are saved somewhere else, so they stay on the PC.</p>
+<p>To remove one mod, press Remove on it in CWAN, then Apply changes.</p>
+<p><b>Everything, on Steam:</b> in CWAN, press "Manage instances...", right-click the modded instance and choose "Open folder". Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the copy are saved somewhere else, so they stay on the PC.</p>
 <p><b>Everything, on PC Game Pass:</b> in CWAN, choose File, then "Remove all mods". Your normal worlds come back, and the worlds made with mods are kept. Then delete the CWAN file.</p>
 <p>The <a href="../install/#remove-everything">guide</a> has the same steps with pictures.</p>
 </div>
@@ -816,9 +816,9 @@ class Pages:
             self.site.picture(self.shot(i), i, "(max-width:860px) 50vw, 190px", "", only=(480,))
             for i in ("Disasters", "CheatsMenu", "HelicopterDoors", "GraphicsOverhaul") if self.shot(i))
         manager = self.site_picture("media/guide/update-all.png", "(max-width:860px) 100vw, 380px",
-                                    "The CWAN window with its list of mods and the Update all button")
+                                    "The CWAN window with mods as tiles and the Update all button")
         pick = self.site_picture("media/guide/pick-tick.png", "(max-width:860px) 100vw, 380px",
-                                 "The mod list in the CWAN window, with mods ticked")
+                                 "The CWAN window with two mods in the queue and the Apply changes button")
         play = self.site_picture("media/site/step-play.jpg", "(max-width:860px) 100vw, 380px", "Wobbly Life with mods")
         title = "CWAN: mods for Wobbly Life"
         description = "CWAN is a fan project that makes Wobbly Life mods easy to get and easy to make."
@@ -855,7 +855,7 @@ class Pages:
 <h2>How it works</h2>
 <ol class="steps">
 <li>{STEP1_SVG}<h3><span class="num">1</span>Get CWAN</h3><p>Download it and start it. It finds your game and gets it ready for mods. The guide below shows each step.</p></li>
-<li>{pick}<h3><span class="num">2</span>Pick your mods</h3><p>Tick the ones you like, press Apply, then Apply again.</p></li>
+<li>{pick}<h3><span class="num">2</span>Pick your mods</h3><p>Press Install on the ones you like, then Apply changes.</p></li>
 <li>{play}<h3><span class="num">3</span>Press Play</h3><p>The game starts with your mods.</p></li>
 </ol>
 <div class="getit">{download}<a class="btn big" href="install/">Step by step guide</a></div>

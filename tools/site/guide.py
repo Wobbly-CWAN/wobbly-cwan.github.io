@@ -5,7 +5,7 @@ help line that only holds while the app is unsigned. {next} marks a sentence to 
 ships; it never reaches the page.
 """
 
-WRITTEN_FOR = "1.36.5-cwan.10"
+WRITTEN_FOR = "1.36.5-cwan.11"
 
 def version_warning(client_version):
     """The guide quotes one client's buttons. A warning only: the nightly build mustn't stop on a release."""
@@ -21,16 +21,16 @@ PICTURES = {
     "win-smartscreen-2": "The same box after More info, with the Run anyway button",
     "win-sac": "The Windows message that Smart App Control blocked an app",
     "linux-terminal": "A terminal with the command mono cwan-mono.exe",
-    "first-games": "The Manage Game Instances window with one game in the list and the Make modded copy button",
-    "steam-copy": "The Make a modded copy window, with the shortcut box ticked and the Make copy button",
+    "first-games": "The Manage instances window with the games CWAN found and the Create modded instance button at the top right",
+    "steam-copy": "The Create modded instance window, with the shortcut box ticked and the Create instance button",
     "gp-add-mods": "The Add mods window for the Xbox app version, with its Add mods button",
     "gp-mods-on": "The CWAN message that says Mods are on!",
-    "pick-tick": "The mod list with Build Mode and Disasters ticked, and the Apply button at the top",
-    "pick-apply": "The Changeset page with its three buttons at the bottom right: Back, Clear and Apply",
+    "pick-tick": "The CWAN window with mods as tiles. Build Mode and Disasters are in the queue at the right, above the Apply changes button",
+    "pick-apply": "The queue with two mods to install and the Apply changes button below it",
     "play-button": "The Play button at the top of the CWAN window",
     "play-ingame": "The mods menu inside Wobbly Life",
-    "update-all": "The mod list with the Update all button lit and two mods that have a new version",
-    "steam-remove": "The list of game instances with the Open directory choice",
+    "update-all": "The CWAN window with the Update all button in yellow and two mods that have a new version",
+    "steam-remove": "The Manage instances window with the Open folder choice for a modded instance",
     "gp-remove-all": "The File menu with Remove all mods",
 }
 
@@ -75,12 +75,12 @@ SECTIONS = [
 <pre><code>mono cwan-mono.exe</code></pre>{pic:linux-terminal}</li>
 <li>There's nothing to set up in Steam. CWAN starts the modded game through Proton by itself, and starts Steam first if it isn't running. One thing has to be true: you've started Wobbly Life from Steam at least once on this computer.</li>
 </ol>
-<p>Is your Steam a Flatpak? CWAN doesn't look there. In the window with your games, press "Add game", then "Find the game folder...", and pick the file called "Wobbly Life.exe" in the game's folder.</p>"""),
-    ("first-start", False, """<p>The first time, CWAN opens a window called "Manage Game Instances". It lists the Wobbly Life games it found on your computer.{next} CWAN asks no other questions when it starts.</p>{pic:first-games}
-<p>Click your game in the list if it isn't blue already. Some words in the list are cut off with "…". That's fine. What happens next depends on where your game comes from.</p>"""),
+<p>Is your Steam a Flatpak? CWAN doesn't look there. If it says it couldn't find Wobbly Life, press "Find it myself...". If it shows a list of games, press "Add", then "Find another base game...". Then pick the file called "Wobbly Life.exe" in the game's folder.</p>"""),
+    ("first-start", False, """<p>The first time, CWAN opens a window called "Manage instances". It lists the Wobbly Life games it found on your computer. CWAN calls each of them a "base game".{next} CWAN asks no other questions when it starts.</p>{pic:first-games}
+<p>Click your game in the list if it isn't blue already. The last column may be cut off. That's fine. What happens next depends on where your game comes from.</p>"""),
     ("steam", False, """<ol>
-<li>Pick "Wobbly Life (Steam)" and press "Make modded copy...".{next}</li>
-<li>CWAN shows what it's about to do. You don't need to change "Version", "Name" or "Folder". Leave the box for a shortcut ticked: it puts a "Wobbly Life (modded)" icon on your desktop and in the Start menu (on Linux, the applications menu). Then press "Make copy".{next}{pic:steam-copy}</li>
+<li>Pick "Wobbly Life (Steam)" and press "Create modded instance..." at the top right. A modded instance is a copy of the game with its own mods.{next}</li>
+<li>CWAN shows what it's about to do. You don't need to change "Name" or "Folder", or "Version" if you see it. Leave the box for a shortcut ticked: it puts a "Wobbly Life (modded)" icon on your desktop and in the Start menu (on Linux, the applications menu). Then press "Create instance".{next}{pic:steam-copy}</li>
 <li>Wait while CWAN copies the game. The window says how much space the copy needs. It can take a few minutes.</li>
 <li>CWAN then adds two helpers to the copy, BepInEx and Modding Toolkit, and fetches the list of mods. You need to be online for this. There's nothing to press: the list of mods opens by itself.{next}</li>
 </ol>
@@ -100,15 +100,16 @@ SECTIONS = [
 <li>It works on a Windows PC, not on an Xbox console.</li>
 </ul>"""),
     ("not-found", False, """<p>Check that Wobbly Life is installed in Steam or the Xbox app, start the game once, close it, then press "Look again". If the game is in an unusual place, press "Find it myself..." and pick the file called "Wobbly Life.exe" in the game's folder.</p>"""),
-    ("pick-mods", False, """<p>Now you see the list of mods.{next} Not sure what to pick? Look around the <a href="../mods/">Mods page</a> first.</p>
+    ("pick-mods", False, """<p>Now you see the mods as tiles with pictures.{next} Not sure what to pick? Look around the <a href="../mods/">Mods page</a> first, or press "Details" on a tile to read more about that mod.</p>
 <ol>
-<li>Tick the box in front of every mod you'd like. A few helpers, such as Modding Toolkit, are ticked already. Leave those ticked.{next}{pic:pick-tick}</li>
-<li>Press "Apply" at the top.</li>
-<li>CWAN shows a page called "Changeset" with everything that will change. Click "Apply" again with the mouse. This one is at the bottom right of the page, next to "Back" and "Clear".{next}{pic:pick-apply}</li>
-<li>Wait. A page called "Status log" shows what CWAN is doing. There's no "finished" message: when the list of mods comes back and your mods have a number under "Installed version", it's done.{next}</li>
+<li>Press "Install" on every mod you'd like. Each one goes into the list called "Queue" at the right. Changed your mind? Press "Undo".{next}{pic:pick-tick}</li>
+<li>Press "Apply changes" under the queue.{next}{pic:pick-apply}</li>
+<li>CWAN may show a page with extra mods that go well with yours. Leave the ticks as they are and press "Continue".{next}</li>
+<li>Wait while CWAN downloads and installs the mods. When it's finished, the tiles come back and the line at the bottom left says "Done. Your mods are in the game."{next}</li>
 </ol>
-<p>Ticking a mod isn't enough. Nothing is installed until you've pressed Apply both times.</p>
-<p>Some mods need helper mods, like the Modding Toolkit. CWAN adds those by itself, so you may see more names in the list of changes than you ticked.</p>"""),
+<p>Pressing "Install" isn't enough. Nothing changes in your game until you press "Apply changes".</p>
+<p>Some mods need helper mods, such as Map Overlay for Build Mode. CWAN adds those by itself and lists them in the queue under "These come along". A few helpers, such as BepInEx and Modding Toolkit, are installed already. Leave those in.</p>
+<p>Would you rather have a plain list? Press "Table" above the tiles. There you tick the box in front of a mod instead of pressing "Install".</p>"""),
     ("play", False, """<p>Press "Play" in CWAN.</p>{pic:play-button}
 <p>The button changes to "Playing..." and the game starts with your mods. If Steam isn't open, CWAN starts it first, so it takes a little longer.</p>
 <ul>
@@ -118,20 +119,20 @@ SECTIONS = [
 <p>In the game, press F2 to open the mods menu.</p>{pic:play-ingame}"""),
     ("update", False, """<ol>
 <li>Open CWAN. It fetches the newest list of mods by itself when it starts. If CWAN has been open for a long time, press "Refresh".</li>
-<li>If any of your mods has a new version, the "Update all" button lights up. Press it.{next}{pic:update-all}</li>
-<li>Press "Apply", then "Apply" again on the page that shows the changes.</li>
+<li>If any of your mods has a new version, the "Update all" button turns yellow and shows how many. Press it, and the updates go into the queue.{next}{pic:update-all}</li>
+<li>Close the game if it's open, then press "Apply changes".{next}</li>
 </ol>
 <p>When a new version of the app is out, CWAN shows a bar at the top of its window that says "A new CWAN is out." Press "Open the download page", download the new file, close CWAN and open the new one. Your mods, your modded game and your worlds stay. Then delete the old file and keep the new one where it is.{next}</p>
 <p>When Wobbly Life gets an update: on Steam your modded copy stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
     ("remove-a-mod", False, """<ol>
-<li>Untick the mod in the list.{next}</li>
-<li>Press "Apply", then "Apply" again.</li>
+<li>Press "Remove" on the mod's tile. The "Installed" button above the tiles shows only the mods you have.{next}</li>
+<li>Close the game if it's open, then press "Apply changes".{next}</li>
 </ol>
-<p>CWAN may ask about folders that still have files in them, such as a mod's settings. If you're not sure, keep them. They do no harm.</p>"""),
+<p>CWAN may ask about folders that still have files in them, such as a mod's settings. If you're not sure, press "Keep All". They do no harm.</p>"""),
     ("remove-everything", False, """<h4>On Steam</h4>
 <ol>
-<li>In CWAN, choose File, then "Manage game instances".{next}</li>
-<li>Right-click your modded copy and choose "Open directory". A folder opens.{next}{pic:steam-remove}</li>
+<li>In CWAN, press "Manage instances..." at the top.{next}</li>
+<li>Right-click your modded instance and choose "Open folder". A folder opens.{next}{pic:steam-remove}</li>
 <li>Close CWAN, then delete that folder.</li>
 <li>Delete the "Wobbly Life (modded)" shortcut if you have one, and the CWAN file you downloaded.</li>
 </ol>
@@ -144,7 +145,7 @@ SECTIONS = [
 </ol>
 <p>The game goes back to normal and your usual worlds show up again. The worlds you made with mods are kept, in case you add mods again later.</p>"""),
     ("help", False, """<ul>
-<li><b>My mods aren't in the game.</b> Did you press Apply twice? And did you start the game with CWAN's Play button? On Steam, Steam's own Play button starts the game without mods.</li>
+<li><b>My mods aren't in the game.</b> Did you press "Apply changes"? And did you start the game with CWAN's Play button? On Steam, Steam's own Play button starts the game without mods.</li>
 <li><b>An install failed.</b> CWAN puts everything back the way it was, so your game and your worlds are fine. Check that you're online and try again. If it still fails, pick one mod at a time to find the one that causes it.</li>
 <li><b>My worlds are gone.</b> They aren't. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods.</li>
 <li><b>CWAN says "Steam didn't start".</b> Open Steam yourself and log in, then press Play again.</li>
