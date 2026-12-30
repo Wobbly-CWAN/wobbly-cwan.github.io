@@ -344,6 +344,8 @@ article .route h3{margin-top:0}
 .dia .a{fill:var(--ink)}
 .dia .p{fill:var(--yellow);stroke:var(--line);stroke-width:2}
 .dia .e{fill:var(--navy)}
+.dia .n{stroke:var(--navy);stroke-width:2.5;fill:none}
+.dia .g{fill:var(--band)}
 .dia figcaption{color:var(--soft);font-size:.9rem}
 :root[data-bs-theme=dark] .dia .b,:root[data-bs-theme=dark] .dia .hi{stroke:var(--rule)}
 @media (prefers-color-scheme:dark){:root:not([data-bs-theme]) .dia .b,:root:not([data-bs-theme]) .dia .hi{stroke:var(--rule)}}

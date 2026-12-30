@@ -25,7 +25,7 @@ When the list of mods opens, choose **File > Open instance folder**. You need th
 
 ## 2. Get the template and build it
 
-Open [mod-template](https://github.com/Wobbly-CWAN/mod-template) and click **Use this template** to make your own repo, then clone it. No GitHub account yet? Use **Code > Download ZIP** and unpack it. Or run `git clone https://github.com/Wobbly-CWAN/mod-template`.
+Open [mod-template](https://github.com/Wobbly-CWAN/mod-template) and click **Use this template** to make your own repo, then clone it. No GitHub account yet? Use **Code > Download ZIP** and unpack it.
 
 Open a terminal in that folder and run:
 
@@ -115,6 +115,39 @@ Want to know what else these can do? Look up [`BindConfig`](xref:ModdingToolkit.
 
 Close the game, run the command from step 4 again, and press Play. Your new switch is on the mod's page.
 
+## When it doesn't work
+
+Look in `BepInEx/LogOutput.log` in the copy's folder. It's written fresh each time the game starts.
+
+| What you see | What to try |
+|---|---|
+| There's no log file | You started the Steam game. Start the copy, with **Play** in CWAN |
+| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the copy. If not, step 4 went to another folder |
+| Your mod is there but does nothing | Look for lines with `Error` and your mod's name |
+| The log says ModdingToolkit is missing or too old | Update ModdingToolkit in CWAN |
+| Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded copy's |
+| Step 4 can't copy the file | The game is still running |
+
+In the game, F6 opens a console and F3 a debug screen with your position.
+
+Still stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).
+
+## What next?
+
+The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what) has a table of what to use for what: asking a question, an icon on the map, something to press F on, a setting for each world. It also lists the keys that are already taken. It was written for AI assistants and is just as useful for people.
+
+Three things people look for first:
+
+- **Where a player is, and which way they look.** `player.Position` is the body, in metres, [with y up](lua-scripts.md#places-in-the-world). `player.Yaw` is the way the body faces. For the camera, take the entry of `ModCameras.All` that belongs to that player and read `Camera.transform.forward`.
+- **A line of text that stays and changes.** [`ModHints.Set`](xref:ModdingToolkit.ModHints.Set*) with an empty list of hints shows only your title, at the bottom of one player's view on this PC. It's cheap to call every frame. There's one line per player, and the last mod to call it wins.
+- **Messages go to the log.** Every `ModNotify.Show` also writes a line to `BepInEx/LogOutput.log`, so don't use it for text that changes all the time.
+
+One thing to know before you build something big: ModdingToolkit hasn't reached version 1.0, and until then its calls can still change. [Will toolkit updates break my mod?](bring-your-mod.md#will-toolkit-updates-break-my-mod) explains what that means for your mod.
+
+When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Examples shows a bigger one](examples.md#changing-the-games-own-code-with-a-way-out). To see what there is to patch, open `Wobbly Life_Data/Managed/Game.dll` from the copy's folder in [ILSpy](https://github.com/icsharpcode/ILSpy). Read it as much as you like, but don't publish the game's code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
+
+**When a new toolkit comes out,** raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` and `min_version` in `HelloWobbly.netkan` to its version, and update ModdingToolkit in your copy with CWAN.
+
 ## A key for a command
 
 Your mod doesn't need a key of its own for everything. Add a console command:
@@ -133,57 +166,24 @@ bind K hello
 `bind K` shows what K does, `unbind K` takes it off, and `binds` lists them all. They stay after a restart.
 
 - **Which keys:** Unity's key names, such as `K`, `F7`, `5` or `Keypad5`, with `ctrl+`, `shift+` and `alt+` in front, in that order. Esc, F2, F3 and F6 are refused, and so is Ctrl, Shift or Alt alone.
-- **When it does nothing:** outside a world, while you type, and while the console, the mods menu, the pause menu, Options or a toolkit window is open. In the game's own shop, wardrobe and map screens it still works.
-- **Taken keys:** if the game or a mod's key setting uses the key too, `bind` says so, and both happen.
+- **When it does nothing:** outside a world, while you type, and while a menu or a toolkit window is open. In the game's own shop, wardrobe and map screens it still works.
+- **Taken keys:** `bind` tells you when the game uses the key too, and then both happen. It also finds most mods' key settings, but not one stored as a `KeyCode`, like the H in the template.
 - In split screen it acts for player 1, unless the line ends with `p2`, `p3` or `p4`.
 
 **Handle the key yourself,** as the template does, when the key is a main part of your mod and has to work for someone who never opens the console, when you need to know how long it's held, or when it should have a row on your settings page.
-
-## Which toolkit version
-
-The template asks for an older toolkit than the [reference](reference/index.md) describes. If the compiler can't find a call you saw there, raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` to the version at the top of the reference, and `min_version` in `HelloWobbly.netkan` to the same number. Then update ModdingToolkit in your copy with CWAN. The [changelog](https://github.com/Wobbly-CWAN/ModdingToolkit/blob/main/CHANGELOG.md) says which version added what.
-
-## When it doesn't work
-
-Look in `BepInEx/LogOutput.log` in the copy's folder. It's written fresh each time the game starts.
-
-| What you see | What to try |
-|---|---|
-| There's no log file | You started the Steam game. Start the copy, with **Play** in CWAN |
-| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the copy. If not, step 4 went to another folder |
-| Your mod is there but does nothing | Look for lines with `Error` and your mod's name |
-| The log says ModdingToolkit is missing or too old | Update ModdingToolkit in CWAN |
-| Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded copy's |
-| Step 4 can't copy the file | The game is still running |
-
-In the game, F6 opens a console and F3 a debug screen with your position. In the console, `bind <key> <command>` puts any command on a key.
-
-Still stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).
-
-## What next?
-
-The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what) has a table of what to use for what: asking a question, an icon on the map, something to press F on, a setting for each world. It also lists the keys that are already taken. It was written for AI assistants and is just as useful for people.
-
-Three things people look for first:
-
-- **Where a player is, and which way they look.** `player.Position` is the body, in metres, [with y up](lua-scripts.md#places-in-the-world). `player.Yaw` is the way the body faces. For the camera, take the entry of `ModCameras.All` that belongs to that player and read `Camera.transform.forward`.
-- **A line of text that stays and changes.** [`ModHints.Set`](xref:ModdingToolkit.ModHints.Set*) with an empty list of hints shows only your title, at the bottom of one player's view on this PC. It's cheap to call every frame. There's one line per player, and the last mod to call it wins.
-- **Messages go to the log.** Every `ModNotify.Show` also writes a line to `BepInEx/LogOutput.log`, so don't use it for text that changes all the time.
-
-One thing to know before you build something big: ModdingToolkit hasn't reached version 1.0, and until then its calls can still change. [Will toolkit updates break my mod?](bring-your-mod.md#will-toolkit-updates-break-my-mod) explains what that means for your mod.
-
-When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Examples shows a bigger one](examples.md#changing-the-games-own-code-with-a-way-out). To see what there is to patch, open `Wobbly Life_Data/Managed/Game.dll` from the copy's folder in [ILSpy](https://github.com/icsharpcode/ILSpy). Read it as much as you like, but don't publish the game's code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
 
 ## Where to save things
 
 | What you save | Use | A player who joined someone's game |
 |---|---|---|
 | A setting for this PC, in every world | [`BindConfig`](xref:ModdingToolkit.ToolkitMod.BindConfig*) | Has their own |
-| A setting for one world | [`WorldConfig.For(this).Bind`](xref:ModdingToolkit.WorldConfig) | Reads the host's. What they set is ignored |
+| A setting for one world | [`WorldConfig`](xref:ModdingToolkit.WorldConfig) | Reads the host's. What they set is ignored |
 | More text for one world, such as a list | [`ModWorldStore`](xref:ModdingToolkit.ModWorldStore) | Nothing is loaded, and `Save` returns `false` |
 | Something of a guest's own, for one world | There's no call for this yet | Keep it in memory, or in a setting for this PC |
 
-A world setting is also not stored while no world is loaded. It doesn't throw: the log gets one warning. Check `CanEdit` on the file from `WorldConfig.For(this)` first; for `ModWorldStore`, check `CanSave`.
+If the host doesn't have your mod, a world setting has its default value.
+
+You make a world setting with `WorldConfig.For(this).Bind(...)`. While no world is loaded, it isn't stored either. It doesn't throw: the log gets one warning per setting. Check `CanEdit` on `WorldConfig.For(this)` first. For `ModWorldStore`, check `CanSave`.
 
 A setting can be on/off, a number, text or an enum. For a place, use three number settings.
 

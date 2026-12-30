@@ -16,7 +16,7 @@ Only the host needs WobblyScript and the pack. Friends can join with the plain g
 <text x="24" y="36">The host's PC</text><text class="s" x="24" y="58">WobblyScript and your script pack</text><text class="s" x="24" y="78">The world, for everybody</text>
 <path class="l" d="M92 94V130M268 94V130"/><path class="a" d="M92 144l-7-14h14zM268 144l-7-14h14z"/>
 <rect class="b" x="10" y="146" width="165" height="82" rx="10"/>
-<text x="22" y="170">Friend, plain game</text><text class="s" x="22" y="191">Sees banners, colours</text><text class="s" x="22" y="210">and moves</text>
+<text x="22" y="170">Friend, no mods</text><text class="s" x="22" y="191">Sees banners, colours</text><text class="s" x="22" y="210">and can be moved</text>
 <rect class="b" x="185" y="146" width="165" height="82" rx="10"/>
 <text x="197" y="170">Friend with mods</text><text class="s" x="197" y="191">Sees the same, and</text><text class="s" x="197" y="210">can type commands</text>
 <rect class="b" x="10" y="252" width="340" height="72" rx="10"/>
@@ -60,18 +60,7 @@ If there's no `scripts` folder inside `CWAN` yet, make it. The names have to mat
 
 The `id` has to be the folder's name. `modes` lists the game modes the host can choose, with the same `id` as in the program below.
 
-| Field | Needed | What it is |
-|---|---|---|
-| `id` | yes | The folder's name. Small letters, digits, `_`, `.` and `-`, starting with a letter or digit, up to 64 |
-| `name` | yes | What the host sees, up to 64 characters |
-| `version` | yes | Your pack's version, 2 to 4 numbers: `0.1.0` |
-| `wobblyscript` | yes | The oldest WobblyScript version that can run it |
-| `modes` | no | The game modes, each with an `id` and a `name` |
-| `settings` | no | Up to 12 settings for the host, each a `toggle` or a `choice` |
-| `uses` | no | Modules from other mods, with the major version |
-| `grants` | no | Permissions a module asks the host for |
-
-When something is wrong here, the pack doesn't load.
+When something is wrong in this file, the pack doesn't load, and `ws errors` doesn't mention it. Type `ws list` in the console (F6). It shows the reason, for example `party Refused: version must have 2 to 4 numbers`. Fix the file, then load the world again.
 
 `server/main.lua` is the program:
 
@@ -98,18 +87,39 @@ When the host starts the mode, `on_start` runs. It counts once a second, and aft
 
 You don't have to tidy up after a mode. Its timers and events stop when it does.
 
-Timers and `wait` keep running while the pause menu is open.
-
 There are two ways to play it. On your own, switch the pack on for a world under **Mods** in the pause menu, then load that world again. With friends, open **World** on the main menu, press **Custom Game**, and tick the pack in the **Custom Multiplayer Game** window before you start hosting. In both, `mode round` in the console (F6) starts the round and `mode none` stops it. You can also pick the game mode under **Mods** in the pause menu.
 
 The [WobblyScript README](https://github.com/Wobbly-CWAN/WobblyScript#writing-a-pack) has the rest: players, events, commands, and code shared between files.
 
 What friends without mods see and can't do is on [its own page](../mods/wobblyscript/manual/players-without-mods/index.html).
 
+## When something goes wrong
+
+- `ws errors` in the console (F6) shows the last errors of each pack, typing mistakes in the Lua included. `ws list` shows every pack and whether it runs. If a pack was refused, the reason is there.
+- The log is `BepInEx/LogOutput.log` in the same game folder. `log.info` writes there.
+- Dev mode loads your packs again when you save a script. The running mode stops, so start it again with `mode round`. To switch dev mode on, close the game, set `DevMode = true` under `[Dev]` in `BepInEx/config/cwan.wobblyscript.cfg`, and start the game. The file is there after the game has started once with WobblyScript.
+- You can't run a pack without the game. A Lua 5.2 compiler finds typing mistakes, `luac -p server/main.lua`, but not a wrong call or a wrong name.
+- With dev mode on, `ws run <pack> <lua>` tries one line in a running pack. Every `"` on that line needs its partner.
+- Timers and `wait` keep running while the pause menu is open.
+
+## What goes in wobblyscript.json
+
+| Field | Needed | What it is |
+|---|---|---|
+| `id` | yes | The folder's name. Small letters, digits, `_`, `.` and `-`, starting with a letter or digit, up to 64 |
+| `name` | yes | What the host sees, up to 64 characters |
+| `version` | yes | Your pack's version, 2 to 4 numbers: `0.1.0` |
+| `wobblyscript` | yes | The oldest WobblyScript version that can run it |
+| `modes` | no | The game modes, each with an `id` and a `name` |
+| `settings` | no | Up to 12 settings for the host, each a `toggle` or a `choice` |
+| `uses` | no | Modules from other mods, with the major version |
+| `grants` | no | Permissions a module asks the host for |
+
 ## Places in the world
 
 <figure class="dia">
 <svg viewBox="0 0 360 365" role="img" aria-label="Three axes: y points up, x and z lie flat on the ground, one unit is one metre. Below, a player: position() is a point in the body, teleport() takes the point at the feet.">
+<path class="g" d="M90 165H242L320 101H168Z"/>
 <path class="l" d="M90 165V38M90 165H242M90 165L168 101"/>
 <path class="a" d="M90 26l-7 14h14zM254 165l-14-7v14zM178 93l-16 5 8 11z"/>
 <text x="102" y="36">y: up</text><text x="260" y="170">x</text><text x="184" y="92">z</text>
@@ -119,8 +129,9 @@ What friends without mods see and can't do is on [its own page](../mods/wobblysc
 <rect class="p" x="85" y="312" width="14" height="33"/><rect class="p" x="111" y="312" width="14" height="33"/>
 <rect class="p" x="75" y="235" width="60" height="90" rx="30"/>
 <circle class="e" cx="95" cy="262" r="4"/><circle class="e" cx="115" cy="262" r="4"/>
-<path class="l" d="M105 288L168 262M105 345L168 322"/>
-<circle class="a" cx="105" cy="288" r="5"/><circle class="a" cx="105" cy="345" r="5"/>
+<path class="l" d="M135 275.6L168 262M105 345L168 322"/>
+<path class="n" d="M105 288L135 275.6"/>
+<circle class="e" cx="105" cy="288" r="5"/><circle class="a" cx="105" cy="345" r="5"/>
 <text x="174" y="252">Body</text><text class="m" x="174" y="269">player:position()</text>
 <text x="174" y="312">Feet</text><text class="m" x="174" y="329">player:teleport(x, y, z)</text>
 </svg>
@@ -131,25 +142,15 @@ A place is three numbers: `x`, `y` and `z`. `y` is up. `x` and `z` are flat on t
 
 **To find a place's numbers,** stand there and type `pos` in the console (F6). Or press F3: the debug screen shows your position, and F3 held with C copies it. You get a line like `tp 120.0 14.0 -36.0`; the three numbers are `x`, `y` and `z`.
 
-**Body and feet.** `player:position()` gives the player's body. `player:teleport(x, y, z)` puts the player's feet at the place. The two aren't at the same height, so teleporting someone to their own `position()` doesn't leave them exactly where they were.
+**Body and feet.** `player:position()` gives the player's body. It can also give nil, when the player has no body right now, so check for that. `player:teleport(x, y, z)` puts the player's feet at the place. The two aren't at the same height, so teleporting someone to their own `position()` doesn't leave them exactly where they were.
 
 **To check whether someone is near a spot,** compare `x` and `z` for the distance on the ground, and `y` separately.
-
-`player:position()` can give nil, so check for that before you use it.
 
 ## Banners: what to watch for
 
 - The same text within 10 seconds is refused, unless you give it a key: `notify.banner(nil, "Ann has the hill", { replace = "hill" })`. [All the limits](reference/wobblyscript/lua/notify.md#notify.banner).
 - Banners read rich text, so a name with `<` or `>` in it can change how the banner looks. Take them out first: `local name = string.gsub(player.name, "[<>]", "")`
-- In `on_stop`, show one banner. A second one waits, and it's dropped when the mode ends.
-
-## When something goes wrong
-
-- `ws errors` in the console (F6) shows the last errors of each pack. `ws list` shows which packs run.
-- The log is `BepInEx/LogOutput.log` in the same game folder. `log.info` writes there.
-- Dev mode loads a script again when you save it. Set `DevMode = true` under `[Dev]` in `BepInEx/config/cwan.wobblyscript.cfg`. The file is there after the game has started once with WobblyScript.
-- You can't run a pack without the game. A Lua 5.2 compiler finds typing mistakes, `luac -p server/main.lua`, but not a wrong call or a wrong name.
-- With dev mode on, `ws run <pack> <lua>` tries one line in a running pack.
+- In `on_stop`, show one banner at most. If another banner went out in the last 4 seconds, it has to wait, and waiting banners are dropped when the mode ends. So don't put anything there that players must see.
 
 ## A key for your command
 
