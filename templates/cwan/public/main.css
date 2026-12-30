@@ -96,6 +96,10 @@ body[data-yaml-mime=ManagedReference] article dl{color:inherit}
 .cwan-mark-everyone{border-color:var(--yes)}
 .cwan-mark-everyone-less{border-color:var(--yes);border-style:dashed}
 .cwan-mark-modded-only{border-color:var(--blue)}
+.cwan-mark-cheats{border-color:var(--exp)}
+.cwan-mark+.cwan-mark{margin-left:.25rem}
+.cwan-class h1,.cwan-class h3>code{overflow-wrap:anywhere}
+.cwan-class dl.parameters>dt a{font-weight:700}
 .cwan-lua h3{margin-top:2.25rem;padding-top:1rem;border-top:2px dotted var(--rule)}
 .cwan-lua h2+h3,.cwan-lua .mtable+h3{border-top:0;padding-top:0;margin-top:1.5rem}
 .cwan-lua h3>code{font-size:1em;background:none;border:0;padding:0}

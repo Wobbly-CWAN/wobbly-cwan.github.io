@@ -39,15 +39,21 @@ def named(text, modules):
     return sorted({f"{module}.{name}" for module, name in found if module in modules})
 
 
+def dotted_events(keys):
+    """The events whose name has a dot: a guide can name one like a call."""
+    return [k[6:] for k in keys if k.startswith("event ") and "." in k]
+
+
 class StaleCalls(unittest.TestCase):
     def test_named_calls_exist(self):
         if not os.path.isdir(SOURCE):
             self.skipTest("no _src/WobblyScript: build the site first")
         keys = [e.key for section in shown_doc().sections for e in section.entries]
         allowed = lua_calls.allowlist(SOURCE)
-        names = allowed + keys
+        events = dotted_events(keys)
+        names = allowed + keys + events
         modules = {n.split(".")[0] for n in names if "." in n and not n.startswith("<")}
-        methods = {k.split(":")[1] for k in keys if k.startswith("player:")}
+        methods = {k.split(":")[1] for k in keys if ":" in k}
         methods |= {n.split(".", 1)[1] for n in allowed if n.startswith("string.")}
         generated = read(PAGE, "lua.md")
         for page in PAGES:
@@ -55,7 +61,7 @@ class StaleCalls(unittest.TestCase):
             for call in named(text, modules):
                 with self.subTest(page=page, call=call):
                     self.assertIn(call, names)
-                    self.assertIn(f'id="{call}"', generated)
+                    self.assertIn(f'id="event-{call}"' if call in events else f'id="{call}"', generated)
             lua = "\n".join(LUA_BLOCK.findall(text))
             for event in re.findall(r'events\.on\("([^"]+)"', lua):
                 with self.subTest(page=page, event=event):
@@ -70,6 +76,9 @@ class Page(unittest.TestCase):
     def test_named(self):
         text = "Use `string.startsWith` or `mine.thing`.\n\n```lua\nlog.info(x.time.real)\n```\n"
         self.assertEqual(named(text, {"string", "log", "time"}), ["log.info", "string.startsWith"])
+
+    def test_dotted_events(self):
+        self.assertEqual(dotted_events(["event lamps.lit", "event lamp_lit", "lamp.name"]), ["lamps.lit"])
 
     def test_anchors(self):
         page = '<p>Intro <code>log.info(...)</code></p><table><tr><td><code>a.b</code></td></tr></table>'

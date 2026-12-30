@@ -8,12 +8,16 @@ a heading per kind, then per entry its name, who it works for, the first line, t
 parameters and returns, and the rest of the text. "lua/lua-builtins.md" is Lua's own functions, "lua/toc.yml" the
 set's list for mod-development/toc.yml.
 
-Anchors: a call or field is its key (#log.info, #player:teleport), an event #event-<name>, an entry of an older
-major <key>@<major>. Each is an id on the entry's own page and on its row of the overview, so a link to either
-page with that fragment lands on it. #core-1 and #lua-builtins are on the overview.
+A file of the second format can also have classes. Each has a page of its own, lua/<class key>.md, with what
+belongs to it.
 
-Nothing here reads a type. The parameter list is the heading's text cut at its top-level commas; when a piece
-isn't "name: type" the list is left out and the heading is still shown as written.
+Anchors: a call or field is its key (#log.info, #player:teleport), an event #event-<name>, a class
+#class-<key>, an entry of an older major <key>@<major>. Each is an id on the entry's own page and on its row of the
+overview, so a link to either page with that fragment lands on it. #core-1 and #lua-builtins are on the overview.
+
+A type is never checked. The parameter list is the heading's text cut at its top-level commas; when a piece
+isn't "name: type" the list is left out and the heading is still shown as written. In a file of the second format,
+a type's word that is a class or a table with a page links to it.
 """
 import collections
 import html
@@ -44,6 +48,17 @@ KINDS = (("field", "all-fields", "Fields"), ("function", "all-functions", "Funct
          ("method", "all-methods", "Methods"), ("event", "all-events", "Events"))
 TABLE_FROM = 4  # a page with this many entries starts with a table of them
 MARK_WORDS = {"everyone": "Everyone", "everyone-less": "Everyone, less", "modded-only": "Modded only", "host": "Host"}
+CHEATS = '<span class="cwan-mark cwan-mark-cheats">Needs cheats</span>'
+# What a page says that depends on the file's format. events: the line above the events ({on} is events.on). example:
+# a line of code under each event ({name}, {args}). tables: lines of CORE_PAGES that differ. changes: (slug, title) of
+# the page of calls with other names. None: the page goes without it.
+Words = collections.namedtuple("Words", "events example tables changes")
+WORDS = {1: Words("Give an event's name to {on}. Your function gets the parameters listed here.", None, {}, None),
+         2: Words(None, None, {}, None)}
+# In a type: a quoted word and "..." are never linked; a name can be.
+TOKEN = re.compile(r'"[^"]*"|\.\.\.|(?<![A-Za-z0-9_])[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)*')
+# Words of script_calls.TYPE_WORDS that are never linked.
+UNLINKED = ("part", "names")
 # The ids of the page around the article (templates/cwan/layout/_master.tmpl and DocFX's own). A key can't be one.
 FRAME_IDS = ("main", "search", "search-query", "search-results", "toc", "breadcrumb", "affix", "lua-builtins",
              "not-described-yet", "lua-calls", "who-a-call-works-for")
@@ -52,8 +67,9 @@ ARG = re.compile(r"(\.\.\.|[A-Za-z_][A-Za-z0-9_]*)(\??): (\S.*)\Z", re.S)
 SENTENCE = re.compile(r"(.+?[.!?])(?=\s|\Z)", re.S)
 
 # slug: the file's name. name: the h1 and the list entry. n: the section's number in the file.
-# entries: [(the entry's number in its section, Entry)], in the page's order.
-Page = collections.namedtuple("Page", "slug name purpose n section old entries")
+# entries: [(the entry's number in its section, Entry)], in the page's order. cls: the class's Entry on a class's
+# page, else None.
+Page = collections.namedtuple("Page", "slug name purpose n section old entries cls", defaults=(None,))
 # What is only known where the pages are built. core_title: the heading of core's part on the overview.
 # title: the overview's h1. uid: the overview's uid and the start of every other page's. players: the address of
 # "what players without mods see", as the overview links it. why, asked: set when the kept copy is shown.
@@ -75,11 +91,12 @@ def kind_of(entry):
     return entry.kind
 
 
-def table_of(entry):
-    """The page of one of core's entries: the table its name starts with."""
-    if entry.kind == "event":
+def table_of(entry, form):
+    """The page of one of core's entries: the table or class its name starts with. form: the file's format; in the
+    first one every event is on the page "events"."""
+    if entry.kind == "event" and form == 1:
         return "events"
-    parts = re.split(r"[.:]", entry.key, maxsplit=1)
+    parts = re.split(r"[.:]", script_calls.bare_key(entry), maxsplit=1)
     return parts[0] if len(parts) > 1 else GLOBALS
 
 
@@ -96,7 +113,8 @@ def by_kind(entries):
 
 
 def pages(doc):
-    """Every page of a file: core's tables (the global calls first, then by name), then each other section."""
+    """Every page of a file: core's tables and classes (the global calls first, then by name), then each other
+    section: its module's page and its classes' pages."""
     newest = {}
     for s in doc.sections:
         newest[s.module] = max(newest.get(s.module, 0), s.major)
@@ -104,16 +122,28 @@ def pages(doc):
     for n, s in enumerate(doc.sections):
         old = s.major != newest[s.module]
         end, mark = (f"-{s.major}", f" (major {s.major})") if old else ("", "")
+        found = script_calls.classes(s)
         if s.module == script_calls.CORE:
             tables = {}
             for m, e in enumerate(s.entries):
-                tables.setdefault(table_of(e), []).append((m, e))
+                if e.kind == "class":
+                    tables.setdefault(e.key, [])
+                else:
+                    tables.setdefault(table_of(e, doc.format), []).append((m, e))
             for t in sorted(tables, key=lambda t: (t != GLOBALS, t)):
                 name, purpose = CORE_PAGES.get(t, (t, ""))
-                out.append(Page(t + end, name + mark, purpose, n, s, old, by_kind(tables[t])))
+                cls = found.get(t)
+                purpose = cls.first if cls else WORDS[doc.format].tables.get(t, purpose)
+                out.append(Page(t + end, name + mark, purpose, n, s, old, by_kind(tables[t]), cls))
         else:
-            out.append(Page(s.module + end, s.module + mark, first_sentence(s.intro), n, s, old,
-                            by_kind(list(enumerate(s.entries)))))
+            mine = {key: [] for key in found}
+            rest = []
+            for m, e in enumerate(s.entries):
+                if e.kind != "class":
+                    mine.get(script_calls.owner(script_calls.bare_key(e))[0], rest).append((m, e))
+            out.append(Page(s.module + end, s.module + mark, first_sentence(s.intro), n, s, old, by_kind(rest)))
+            out += [Page(key + end, key + mark, found[key].first, n, s, old, by_kind(entries), found[key])
+                    for key, entries in mine.items()]
     return out
 
 
@@ -134,15 +164,15 @@ def check(doc, name="docs/script-calls.md"):
 
 
 # ---------------------------------------------------------------- the heading's text, cut for showing
-def cut(text):
-    """text cut at the commas that are inside no bracket."""
+def cut(text, at=","):
+    """text cut at the commas, or at another sign, that are inside no bracket."""
     parts, depth, start = [], 0, 0
     for i, c in enumerate(text):
         if c in "({":
             depth += 1
         elif c in ")}":
             depth -= 1
-        elif c == "," and depth == 0:
+        elif c == at and depth == 0:
             parts.append(text[start:i].strip())
             start = i + 1
     return parts + [text[start:].strip()]
@@ -180,11 +210,60 @@ def signature(entry):
     return named(shown[start + 1:end]), ([] if not all(returns) else returns)
 
 
-def parameters_html(entry):
-    """The Parameters and Returns lists of a call or an event. A field's line already says its type."""
-    if entry.kind == "field":
-        return ""
+def choices(text):
+    """The types of "x | y": text cut at the "|" inside no bracket."""
+    return cut(text, "|")
+
+
+# ---------------------------------------------------------------- type words that link
+def links(doc, n, all_pages, ids):
+    """{a type's word: (its page's slug, the address)} for the section number n. None in a file of the first
+    format."""
+    if doc.format == 1:
+        return {}
+    newest = {}
+    for s in doc.sections:
+        newest[s.module] = max(newest.get(s.module, 0), s.major)
+    out = {p.slug: (p.slug, f"{p.slug}.md") for p in all_pages
+           if p.section.module == script_calls.CORE and p.slug in script_calls.TYPE_WORDS and p.slug not in UNLINKED}
+    # The classes of the newest majors, then this section's own over them.
+    of_newest = [p for p in all_pages if p.cls and p.section.major == newest[p.section.module]]
+    for p in of_newest + [p for p in all_pages if p.cls and p.n == n]:
+        ident = ids[(p.n, p.section.entries.index(p.cls))]
+        out[p.cls.key] = (p.slug, f"{p.slug}.md#{ident}")
+    return out
+
+
+def type_html(text, found, here):
+    """A type as HTML, with a link on every known word that isn't the page here or a parameter's name."""
+    if not found:
+        return esc(text)
+    out, done = [], 0
+    for token in TOKEN.finditer(text):
+        target = found.get(token[0])
+        if not target or target[0] == here or text.startswith((":", "?:"), token.end()):
+            continue
+        out.append(f'{esc(text[done:token.start()])}<a href="{esc(target[1])}">{esc(token[0])}</a>')
+        done = token.end()
+    return "".join(out) + esc(text[done:])
+
+
+def value_list(title, types, form, found, here):
+    """The list of what a call returns, or of a field's type."""
+    rows = []
+    for r in types:
+        nil = r.endswith("?") or (form == 2 and "nil" in choices(r))
+        rows.append(f"<dt>{type_html(r, found, here)}</dt>\n<dd>{'May be nil.' if nil else ''}</dd>")
+    return f'<h4 class="section">{title}</h4>\n<dl class="parameters">\n' + "\n".join(rows) + "\n</dl>\n"
+
+
+def parameters_html(entry, form, found, here):
+    """The Parameters and Returns lists of a call or an event. A field's line already says its type, so it gets a
+    list only when that type has a link."""
     args, returns = signature(entry)
+    if entry.kind == "field":
+        linked = type_html(returns[0], found, here) != esc(returns[0])
+        return value_list("Type", returns, form, found, here) if linked else ""
     out = []
     if args:
         rows = []
@@ -194,19 +273,48 @@ def parameters_html(entry):
             said = " ".join(notes)
             if keys:
                 said += (" " if said else "") + "A table with these keys:<ul>" + "".join(
-                    f"<li><code>{esc(k)}</code> {esc(t)}{' (you can leave it out)' if o else ''}</li>"
+                    f"<li><code>{esc(k)}</code> {type_html(t, found, here)}{' (you can leave it out)' if o else ''}</li>"
                     for k, o, t in keys) + "</ul>"
-            rows.append(f"<dt><code>{esc(name)}</code> {'table' if keys else esc(type_text)}</dt>\n<dd>{said}</dd>")
+            shown = "table" if keys else type_html(type_text, found, here)
+            rows.append(f"<dt><code>{esc(name)}</code> {shown}</dt>\n<dd>{said}</dd>")
         out.append('<h4 class="section">Parameters</h4>\n<dl class="parameters">\n' + "\n".join(rows) + "\n</dl>\n")
     if returns:
-        rows = [f"<dt>{esc(r)}</dt>\n<dd>{'May be nil.' if r.endswith('?') else ''}</dd>" for r in returns]
-        out.append('<h4 class="section">Returns</h4>\n<dl class="parameters">\n' + "\n".join(rows) + "\n</dl>\n")
+        out.append(value_list("Returns", returns, form, found, here))
     return "".join(out)
 
 
 # ---------------------------------------------------------------- the parts of a page
 def mark(word):
     return f'<span class="cwan-mark cwan-mark-{word}">{MARK_WORDS[word]}</span>'
+
+
+def marks_html(entry):
+    """The marks of an entry in a table or a list. A field has no cheats mark there: it is about setting it."""
+    cheats = entry.cheats and entry.kind != "field"
+    return mark(entry.works_for) + (f" {CHEATS}" if cheats else "")
+
+
+def facts_line(entry, form):
+    """The line above an entry: who it works for, since when, what it needs."""
+    since = f"Since {esc(entry.since)}"
+    needs = [f"Needs {esc(entry.needs)}"] if entry.needs else []
+    cheats = f" {CHEATS}" if entry.cheats else ""
+    if form == 2 and entry.kind == "field":
+        if not entry.set_for:
+            said = [mark(entry.works_for), "Read only", since] + needs
+        else:
+            said = [f"Read: {mark(entry.works_for)}", f"Set: {mark(entry.set_for)}{cheats}"] + needs + [since]
+    else:
+        said = [mark(entry.works_for) + cheats, since] + needs
+    return " · ".join(said)
+
+
+def short_name(entry, name):
+    """name without the class in front, on the class's own page: .name, :move, lit."""
+    cls = script_calls.owner(script_calls.bare_key(entry))[0]
+    if entry.kind == "event":
+        return script_calls.bare_key(entry)[len(cls) + 1:]
+    return name[len(cls):]
 
 
 def shown_name(entry):
@@ -238,8 +346,9 @@ def table_html(w, page, ids):
     """The table at the top of a page with many entries; each name links to its entry below."""
     rows = []
     for m, entry in page.entries:
-        rows.append(f'<tr><td><a href="#{esc(ids[(page.n, m)])}"><code>{esc(shown_name(entry))}</code></a></td>'
-                    f'<td>{mark(entry.works_for)}</td><td>{inline_html(w, entry.first)}</td></tr>')
+        name = short_name(entry, shown_name(entry)) if page.cls else shown_name(entry)
+        rows.append(f'<tr><td><a href="#{esc(ids[(page.n, m)])}"><code>{esc(name)}</code></a></td>'
+                    f'<td>{marks_html(entry)}</td><td>{inline_html(w, entry.first)}</td></tr>')
     return ('<div class="mtable"><table class="cwan-calls"><thead class="visually-hidden"><tr><th>Name</th>'
             '<th>Works for</th><th>What it does</th></tr></thead><tbody>\n' + "\n".join(rows)
             + '\n</tbody></table></div>\n')
@@ -253,7 +362,7 @@ def list_html(w, page, ids):
     for m, entry in page.entries:
         ident = esc(ids[(page.n, m)])
         rows.append(f'<dt id="{ident}"><a href="lua/{esc(page.slug)}.md#{ident}"><code>{esc(shown_name(entry))}'
-                    f'</code></a> {mark(entry.works_for)}</dt>\n<dd>{inline_html(w, entry.first)}</dd>')
+                    f'</code></a> {marks_html(entry)}</dt>\n<dd>{inline_html(w, entry.first)}</dd>')
     return '<dl class="jumplist cwan-jump">\n' + "\n".join(rows) + "\n</dl>\n"
 
 
@@ -283,13 +392,33 @@ def part_of(page, site):
     return f'<a href="../lua.md#{esc(script_calls.section_anchor(page.section))}">{title}</a>'
 
 
-def page_md(doc, page, ids, site):
-    """One table's or one module's page."""
+def class_id(page, ids):
+    return ids[(page.n, page.section.entries.index(page.cls))]
+
+
+def module_link(page):
+    """The "Part of" fact of a mod's class: its module's page."""
+    module, major = page.section.module, page.section.major
+    end, mark_text = (f"-{major}", f" (major {major})") if page.old else ("", "")
+    return f'<a href="{esc(module + end)}.md">{esc(module + mark_text)}</a>'
+
+
+def page_md(doc, page, ids, site, found):
+    """One table's, one module's or one class's page. found: links() of its section."""
     taken = {ids[(page.n, m)] for m, _ in page.entries} | {ident for _, ident, _ in KINDS}
+    if page.cls:
+        taken.add(class_id(page, ids))
     w = writer(site, "script-calls.md", taken)
     core = page.section.module == script_calls.CORE
-    out = [facts([("Part of", part_of(page, site)), ("Version", f"{esc(doc.mod)} {esc(doc.version)}")])]
-    if core:
+    words = WORDS[doc.format]
+    pairs = [("Part of", module_link(page) if page.cls and not core else part_of(page, site)),
+             ("Version", f"{esc(doc.mod)} {esc(doc.version)}")]
+    if page.cls:
+        pairs.append(("Since", f'<span id="{esc(class_id(page, ids))}">{esc(page.cls.since)}</span>'))
+    out = [facts(pairs)]
+    if page.cls:
+        out.append(f"<p>{inline_html(w, page.cls.first)}</p>\n{text_html(w, page.cls.text)}")
+    elif core:
         if page.purpose:
             out.append(f"<p>{inline_html(w, page.purpose)}</p>\n")
     else:
@@ -306,30 +435,39 @@ def page_md(doc, page, ids, site):
         if kind not in kinds:
             continue
         out.append(f'<h2 class="section" id="{ident}">{title}</h2>\n')
-        if kind == "event":
+        if kind == "event" and words.events:
             on = "<code>events.on</code>"
             if "events.on" in taken:
                 on = f'<a href="#events.on">{on}</a>'
-            out.append(f"<p>Give an event's name to {on}. Your function gets the parameters listed here.</p>\n")
+            out.append(f"<p>{words.events.replace('{on}', on)}</p>\n")
         for m, entry in page.entries:
             if kind_of(entry) != kind:
                 continue
-            said = [mark(entry.works_for), f"Since {esc(entry.since)}"]
-            if entry.needs:
-                said.append(f"Needs {esc(entry.needs)}")
-            name = entry.key[6:] if entry.kind == "event" else entry.key
+            name = script_calls.bare_key(entry)
+            if page.cls:
+                name = short_name(entry, name)
+            example = ""
+            if kind == "event" and words.example:
+                args = signature(entry)[0]
+                if args is not None:
+                    line = words.example.replace("{name}", script_calls.bare_key(entry)).replace(
+                        "{args}", ", ".join(a[0] for a in args))
+                    example = f'<div class="codewrapper"><pre><code>{esc(line)}</code></pre></div>\n'
             out.append(f'<h3 id="{esc(ids[(page.n, m)])}"><code>{esc(name)}</code></h3>\n'
-                       f'<div class="cwan-call">\n<p class="cwan-facts">{" · ".join(said)}</p>\n'
+                       f'<div class="cwan-call">\n<p class="cwan-facts">{facts_line(entry, doc.format)}</p>\n'
                        f'<p>{inline_html(w, entry.first)}</p>\n'
-                       f'<div class="codewrapper"><pre><code>{esc(entry.shown)}</code></pre></div>\n'
-                       f'{parameters_html(entry)}{text_html(w, entry.text)}</div>\n')
+                       f'<div class="codewrapper"><pre><code>{esc(entry.shown)}</code></pre></div>\n{example}'
+                       f'{parameters_html(entry, doc.format, found, page.slug)}{text_html(w, entry.text)}</div>\n')
     return (front(f"{site.uid}-{page.slug}", f"{page.name} (Lua)") + f"# {page.name}\n\n"
-            + f'<div class="cwan-lua">\n{one_block("".join(out))}\n</div>\n')
+            + f'<div class="cwan-lua{" cwan-class" if page.cls else ""}">\n{one_block("".join(out))}\n</div>\n')
 
 
 def legend(doc, site):
     mod = plain_name(doc.mod)
-    return (f"Every call, event and player field a script pack can use in {mod} {doc.version}, one page for "
+    field = "player field" if doc.format == 1 else "field"
+    cheats = ("- **Needs cheats**: works only while the host has cheats on in this world.\n"
+              if any(e.cheats for s in doc.sections for e in s.entries) else "")
+    return (f"Every call, event and {field} a script pack can use in {mod} {doc.version}, one page for "
             f"each table, then the parts of Lua itself that a pack has.\n\n"
             f"## Who a call works for\n\n"
             f"Only the host's PC runs packs. So each entry says who it works for:\n\n"
@@ -337,7 +475,7 @@ def legend(doc, site):
             f"- **Everyone, less**: it works for them, but they see less than a player with mods. The entry says "
             f"what is missing.\n"
             f"- **Modded only**: only the host and players who have ModdingToolkit get it.\n"
-            f"- **Host**: it happens on the host's PC, and there is nothing for anyone to see.\n\n"
+            f"- **Host**: it happens on the host's PC, and there is nothing for anyone to see.\n{cheats}\n"
             f"[What players without mods see and can do]({site.players}) explains this in full.\n\n"
             f"In a call's line, `name?` is an argument you can leave out and `type?` is a value that may be nil. "
             f"\"Since\" is the {mod} version that added the entry.\n")
@@ -372,13 +510,21 @@ def overview_md(doc, all_pages, ids, site, builtin_names):
         elif n == 0 or doc.sections[n - 1].module == script_calls.CORE:
             out.append('<h2 id="all-modules">Modules</h2>\n')
         for page in mine:
-            # a module's heading is its section's anchor; core's section has its own heading above
-            ident = f"page-{page.slug}" if core else script_calls.section_anchor(section)
+            # a module's heading is its section's anchor; core's section has its own heading above. A class's
+            # anchor is on its heading, or inside it when the heading is a table's.
+            inside = ""
+            if core:
+                ident = f"page-{page.slug}"
+                if page.cls:
+                    inside = f'<span id="{esc(class_id(page, ids))}"></span>'
+            else:
+                ident = class_id(page, ids) if page.cls else script_calls.section_anchor(section)
             name = esc(page.name) if page.slug.startswith(GLOBALS) else f"<code>{esc(page.name)}</code>"
-            out.append(f'<h3 id="{esc(ident)}"><a href="lua/{esc(page.slug)}.md">{name}</a></h3>\n')
+            out.append(f'<h3 id="{esc(ident)}">{inside}<a href="lua/{esc(page.slug)}.md">{name}</a></h3>\n')
             if page.purpose:
                 out.append(f"<p>{inline_html(w, page.purpose)}</p>\n")
-            out.append(list_html(w, page, ids))
+            if page.entries:
+                out.append(list_html(w, page, ids))
     if builtin_names is not None:
         out.append(f'<h2 id="lua-builtins">Lua\'s own functions</h2>\n'
                    f'<p>The parts of Lua a pack has, and what each one costs: '
@@ -491,8 +637,9 @@ def files(doc, builtins, names, site):
     ids = script_calls.anchors(doc)
     all_pages = pages(doc)
     out, notes = {}, []
+    found = [links(doc, n, all_pages, ids) for n in range(len(doc.sections))]
     for page in all_pages:
-        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site)
+        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site, found[page.n])
         if page.section.module == script_calls.CORE and not page.purpose:
             notes.append(f"no line in CORE_PAGES for the table {page.slug}")
         for m, entry in page.entries:

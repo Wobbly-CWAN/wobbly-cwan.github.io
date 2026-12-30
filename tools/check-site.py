@@ -310,6 +310,12 @@ else:
         if own not in lua_texts:
             errors.append(f"missing page: {own}")
             continue
+        if one.cls:
+            ident = anchors[(one.n, one.section.entries.index(one.cls))]
+            errors += [f"{p}: id {ident!r} is there {counts[p][ident]} times, expected 1"
+                       for p in (own, page) if counts[p][ident] != 1]
+            if f'href="lua/{one.slug}.html"' not in html.unescape(text):
+                errors.append(f"{page}: no link to lua/{one.slug}.html")
         for m, _ in one.entries:
             ident = anchors[(one.n, m)]
             errors += [f"{p}: id {ident!r} is there {counts[p][ident]} times, expected 1"
@@ -330,9 +336,11 @@ else:
     legend = text.split('class="cwan-lua')[0].split('id="who-a-call-works-for"')[-1]
     errors += [f"{page}: the legend lacks {word!r}" for word in ("Everyone", "Everyone, less", "Modded only", "Host")
                if f"<strong>{word}</strong>" not in legend]
+    if any(e.cheats for s in doc.sections for e in s.entries) and "<strong>Needs cheats</strong>" not in legend:
+        errors.append(f"{page}: the legend lacks 'Needs cheats'")
     for p, source in lua_texts.items():
         errors += [f"{p}: unknown mark {m!r}" for m in sorted(
-            set(re.findall(r'class="cwan-mark cwan-mark-([^"]*)"', source)) - set(script_calls.MARKS))]
+            set(re.findall(r'class="cwan-mark cwan-mark-([^"]*)"', source)) - set(script_calls.MARKS) - {"cheats"})]
 
     def named(items, name):
         for item in items:
@@ -353,8 +361,10 @@ else:
     index = json.load(open(os.path.join(site, "index.json"), encoding="utf-8"))
     base = "mod-development/reference/wobblyscript/"
     # The search finds each table: the last name of its first entry is in its page's words and in the overview's.
+    # A page without entries: the last name of its class, or of its module.
     for one in lua_pages.pages(doc):
-        word = re.split(r"[ .:]", one.entries[0][1].key)[-1]
+        named_by = one.entries[0][1].key if one.entries else one.cls.key if one.cls else one.section.module
+        word = re.split(r"[ .:]", named_by)[-1]
         for name in (f"lua/{one.slug}.html", "lua.html"):
             if word not in " ".join(str(v) for v in index.get(base + name, {}).values()):
                 errors.append(f"index.json: {name} lacks {word!r}")
