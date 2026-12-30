@@ -159,7 +159,10 @@ body:not([data-search])[data-layout=""]>main>.affix,body:not([data-search])[data
 .cwan-toc0 form.filter>input{pointer-events:none}
 #breadcrumb:empty{display:none}
 #breadcrumb:not(:empty)+.cwan-crumb1{display:none}
-.cwan-versions{flex:none;margin:0 0 .75rem;font-size:.9375rem}
+.cwan-versions{flex:none;margin:0 0 .75rem;font-size:.9375rem;border:2px solid var(--ink);border-radius:12px;background:var(--panel)}
+.cwan-versions summary{min-height:44px;padding:0 .9rem;line-height:44px;font-weight:700;cursor:pointer}
+.cwan-versions a{display:block;min-height:44px;padding:0 .9rem;line-height:44px}
+.cwan-versions a[aria-current]{font-weight:700}
 .actionbar{flex-wrap:wrap;gap:.5rem 1rem}
 .cwan-crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;font-size:.875rem;min-width:0}
 .cwan-crumbs a{color:var(--soft);text-decoration:none}

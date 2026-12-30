@@ -5,3 +5,4 @@ mod-development/reference/*/
 !mod-development/reference/index.md
 __pycache__/
 _manuals/
+_cache/

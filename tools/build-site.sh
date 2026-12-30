@@ -2,6 +2,7 @@
 # Builds the site into _site/.
 #   tools/build-site.sh                      clone each source in sources.json from GitHub (CI)
 #   tools/build-site.sh --local <workspace>  export each source from a checkout under <workspace>, no network lookups
+# Older lines of the reference are built once and kept in _cache/.
 # Set DOCFX to run a docfx other than the one in .config/dotnet-tools.json.
 set -euo pipefail
 
@@ -19,6 +20,7 @@ read -r -a docfx <<< "${DOCFX:-dotnet tool run docfx}"
 # All generated and ignored by git.
 rm -rf _src _site mod-development/reference/*/
 mkdir -p _src
+tools=$PWD/tools/site
 
 # id, repo, ref, title, notice, editions
 sources=$(python3 -I -c '
@@ -49,18 +51,14 @@ done <<< "$sources"
 
 "${docfx[@]}" metadata docfx.json
 
-# The Game Pass marks, then the start page of each set, plus the snippets mod-development/reference/index.md and
-# overwrite/ include.
-while IFS=$'\t' read -r id repo ref title notice editions; do
-  for ((i = 0; i < ${#versions[@]}; i += 4)); do
-    [ "${versions[i]}" = "$id" ] && version=${versions[i + 2]#v}
-  done
-  dir=mod-development/reference/$id
-  [ "$id" = toolkit ] || dir=mod-development/reference/mods/$id
-  [ "$id" != wobblyscript ] || dir=mod-development/reference/wobblyscript/csharp
-  marked=
+# set_pages <id> <repo> <version> <title> <notice> <editions> <folder of the C# set> [<why there are no marks>]
+# The Game Pass marks, then the start page of a set, plus the snippets mod-development/reference/index.md and
+# overwrite/ include. Run from the folder that holds _src/ and the set.
+set_pages() {
+  local id=$1 repo=$2 version=$3 title=$4 notice=$5 editions=$6 dir=$7 unmarked=${8:-Built from the Steam build.}
+  local marked= both text
   if [ "$editions" = yes ]; then
-    python3 -I -B tools/site/editions.py --steam "$dir" --gamepass "_src/meta/$id-gamepass" \
+    python3 -I -B "$tools/editions.py" --steam "$dir" --gamepass "_src/meta/$id-gamepass" \
       --diff-page "$dir/editions.md" --title "$title" --version "$version" --uid "$id-editions"
     [ ! -f "$dir/editions.md" ] || marked=1
     # The differences page is the first entry of the set in the section's navigation
@@ -75,7 +73,7 @@ while IFS=$'\t' read -r id repo ref title notice editions; do
   elif [ "$editions" = yes ]; then
     both="The same on Steam and Game Pass."
   else
-    both="Built from the Steam build."
+    both=$unmarked
   fi
   case $notice in
     unfrozen) text="> [!WARNING]
@@ -101,13 +99,111 @@ while IFS=$'\t' read -r id repo ref title notice editions; do
       printf '\n## WobblyScript\n\nFor mods that add script functions: [namespace WobblyScript](WobblyScript.yml).\n'
     fi
   } > "$dir/index.md"
+}
+
+# set_folder <id>: sets $base to the set's folder.
+set_folder() {
+  base=mod-development/reference/$1
+  [ "$1" = toolkit ] || [ "$1" = wobblyscript ] || base=mod-development/reference/mods/$1
+}
+
+while IFS=$'\t' read -r id repo ref title notice editions; do
+  for ((i = 0; i < ${#versions[@]}; i += 4)); do
+    [ "${versions[i]}" = "$id" ] && version=${versions[i + 2]#v}
+  done
+  set_folder "$id"
+  [ "$id" != wobblyscript ] || base=$base/csharp
+  set_pages "$id" "$repo" "$version" "$title" "$notice" "$editions" "$base"
 done <<< "$sources"
 
 # The Lua calls pages (lua.md and lua/), from docs/script-calls.md and docs/lua-builtins.md at the same tag as the C# set.
 for ((i = 0; i < ${#versions[@]}; i += 4)); do
-  [ "${versions[i]}" != wobblyscript ] || python3 -I -B tools/site/lua_calls.py --source "_src/${versions[i + 1]}" \
+  [ "${versions[i]}" != wobblyscript ] || python3 -I -B "$tools/lua_calls.py" --source "_src/${versions[i + 1]}" \
     --tag "${versions[i + 2]}" --out mod-development/reference/wobblyscript --manuals _manuals
 done
+
+# Older lines: the latest patch of each major.minor below the one above, from release tags. Each is a DocFX run
+# of its own, so its names can't clash with another line's and its pages stay out of the search. A tag never
+# changes, so the output is kept in _cache/ and reused.
+# build_line <id> <repo> <title> <notice> <editions> <line> <tag> <folder for the output>
+build_line() {
+  local id=$1 repo=$2 title=$3 notice=$4 editions=$5 line=$6 tag=$7 out=$8
+  local project=_src/lines/$1-$6 steam= unmarked=
+  set_folder "$id"
+  local mine=$base/$line
+  rm -rf "$project"
+  mkdir -p "$project/_src/$repo"
+  if [ -n "$workspace" ]; then
+    git -C "$workspace/$repo" archive "$tag" | tar -x -C "$project/_src/$repo"
+  else
+    git clone --quiet --depth 1 --branch "$tag" "https://github.com/Wobbly-CWAN/$repo.git" "$project/_src/$repo"
+  fi
+  # A tag from before the Game Pass build.
+  if [ "$editions" = yes ] && ! grep -rqs --include='*.csproj' --include='*.props' 'net6\.0' "$project/_src/$repo"; then
+    editions=no steam=--steam-only unmarked='This version was Steam only.'
+  fi
+  python3 -I -B "$tools/versions.py" project "$project" "$id" "$repo" "$line" $steam
+  (
+    cd "$project"
+    "${docfx[@]}" metadata docfx.json
+    csharp=$mine
+    [ "$id" != wobblyscript ] || csharp=$mine/csharp
+    set_pages "$id" "$repo" "${tag#v}" "$title" "$notice" "$editions" "$csharp" "$unmarked"
+    if [ "$id" = wobblyscript ]; then
+      python3 -I -B "$tools/lua_calls.py" --source "_src/$repo" --tag "$tag" --out "$mine" > lua.log
+      # A page made from the kept copy would show another version's calls.
+      ! grep -q 'script calls left out' lua.log || { sed 's/^warning: /old line: /' lua.log >&2; exit 1; }
+    fi
+  )
+  python3 -I -B "$tools/versions.py" line-toc "$project" "$id" "$line" "$title"
+  (cd "$project" && "${docfx[@]}" build docfx.json)
+  rm -rf "$out.part"
+  cp -r "$project/_site/$mine" "$out.part"
+  mv "$out.part" "$out"
+  rm -rf "$project"
+}
+
+mkdir -p _cache
+cache_key=$(python3 -I -B "$tools/versions.py" key)
+kept=()
+built=()
+: > _src/lines.tsv
+while IFS=$'\t' read -r id repo ref title notice editions min; do
+  for ((i = 0; i < ${#versions[@]}; i += 4)); do
+    [ "${versions[i]}" = "$id" ] && latest=${versions[i + 2]}
+  done
+  if [ -n "$workspace" ]; then
+    tags=$(git -C "$workspace/$repo" tag -l)
+  else
+    tags=$(git ls-remote --tags "https://github.com/Wobbly-CWAN/$repo.git" | sed 's|.*refs/tags/||')
+  fi
+  old=$(python3 -I -B "$tools/versions.py" lines --latest "$latest" ${min:+--min "$min"} <<< "$tags")
+  while IFS=$'\t' read -r line tag; do
+    [ -n "$line" ] || continue
+    entry=_cache/$id-$repo-$tag-$cache_key
+    if [ -d "$entry" ]; then
+      echo "$id $line: $tag (kept)"
+    else
+      echo "$id $line: $tag"
+      build_line "$id" "$repo" "$title" "$notice" "$editions" "$line" "$tag" "$entry"
+    fi
+    kept+=("${entry#_cache/}")
+    built+=("$id"$'\t'"$line"$'\t'"$tag")
+    printf '%s\t%s\t%s\n' "$id" "$line" "$tag" >> _src/lines.tsv
+  done <<< "$old"
+done <<< "$(python3 -I -c '
+import json
+for s in json.load(open("sources.json")):
+    print("\t".join([s["id"], s["repo"], s["ref"], s["title"], s["notice"], "yes" if s.get("editions") else "no",
+                     s.get("min_version", "")]))
+')"
+# Only what this site uses is kept; "keys" names it for the workflow's cache.
+for entry in _cache/*/; do
+  [ -d "$entry" ] || continue
+  name=$(basename "$entry")
+  [[ " ${kept[*]} " == *" $name "* ]] || rm -rf "$entry"
+done
+printf '%s\n' "${kept[@]}" > _cache/keys
 
 python3 -I -c '
 import json, sys
@@ -115,10 +211,20 @@ a = sys.argv[1:]
 out = [dict(zip(("id", "repo", "ref", "commit"), a[i:i+4])) for i in range(0, len(a), 4)]
 json.dump(out, open("_src/versions.json", "w"), indent=2)
 ' "${versions[@]}"
+python3 -I -B "$tools/versions.py" record _src/versions.json _src/lines.tsv
 
 "${docfx[@]}" build docfx.json --warningsAsErrors
+# The older lines, each at <set>/<line>/; their pages use the main build's scripts and styles.
+while IFS=$'\t' read -r id line tag; do
+  [ -n "$id" ] || continue
+  set_folder "$id"
+  repo=$(python3 -I -c 'import json, sys; print(next(s["repo"] for s in json.load(open("sources.json")) if s["id"] == sys.argv[1]))' "$id")
+  cp -r "_cache/$id-$repo-$tag-$cache_key" "_site/$base/$line"
+done < _src/lines.tsv
 # The section list and the trail, written into each page so they are there on the first frame.
 python3 -I -B tools/site/static_nav.py _site/mod-development
 cp _src/versions.json _site/versions.json
+# The version control on every reference page, and the notice on the older ones.
+python3 -I -B tools/site/versions.py stamp _site
 # Source maps nobody needs, and a file list that records the build machine's folder.
 rm -f _site/public/*.map _site/manifest.json

@@ -10,12 +10,18 @@ import chrome  # noqa: E402
 import lua_pages  # noqa: E402
 import manual  # noqa: E402
 import script_calls  # noqa: E402
+import versions  # noqa: E402
 
 local = "--local" in sys.argv[1:]
 publish = "--publish" in sys.argv[1:]
 site = "_site"
 errors = []
 sources = json.load(open("sources.json"))
+
+
+# The reference's older versions: <set>/<major.minor>/. They are checked on their own, further down.
+old_line = re.compile(re.escape(os.path.join(site, "mod-development", "reference")) +
+                      r"[/\\](?:mods[/\\])?[^/\\]+[/\\][0-9]+\.[0-9]+(?:[/\\]|$)")
 
 
 def set_dir(source):
@@ -32,7 +38,7 @@ for source in sources:
     if not os.path.isdir(d):
         errors.append(f"set folder missing: {d}")
         continue
-    pages = sum(f.endswith(".html") for _, _, files in os.walk(d) for f in files)
+    pages = sum(f.endswith(".html") for root, _, files in os.walk(d) if not old_line.match(root) for f in files)
     print(f"{source['id']}: {pages} html pages (floor {source['minPages']})")
     if pages < source["minPages"]:
         errors.append(f"{source['id']}: {pages} pages, floor is {source['minPages']}")
@@ -99,7 +105,10 @@ for root, _, files in os.walk(site):
             if f.endswith(".html"):
                 owner = next((ident for folder, ident in decision_sets if path.startswith(folder)), None)
                 for m in sorted(set(decision.findall(text))):
-                    if owner is None:
+                    if old_line.match(path):
+                        # A released tag can't change any more: printed, not counted.
+                        print(f"note: decision number in an older version's page: {path}: {m}")
+                    elif owner is None:
                         errors.append(f"{path}: contains decision number {m}")
                     else:
                         print(f"note: decision number in generated page: {path}: {m}")
@@ -182,7 +191,7 @@ for name in sorted(os.listdir(toolkit)):
 # One navigation for Mod Development: a single list, on every page of the section, each page in it exactly once.
 section = os.path.join(site, "mod-development")
 tocs = sorted(os.path.relpath(os.path.join(r, f), site).replace(os.sep, "/")
-              for r, _, fs in os.walk(section) for f in fs if f == "toc.json")
+              for r, _, fs in os.walk(section) if not old_line.match(r) for f in fs if f == "toc.json")
 if tocs != ["mod-development/toc.json"]:
     errors.append(f"Mod Development needs exactly one navigation list, found: {', '.join(tocs) or 'none'}")
 else:
@@ -213,7 +222,7 @@ else:
     nav_pages = 0
     for root, _, files in os.walk(section):
         for f in files:
-            if not f.endswith(".html") or f == "toc.html" or f.startswith("_"):
+            if not f.endswith(".html") or f == "toc.html" or f.startswith("_") or old_line.match(root):
                 continue
             nav_pages += 1
             path = os.path.join(root, f)
@@ -237,6 +246,35 @@ else:
         if not os.path.isfile(os.path.join(section, rel)):
             errors.append(f"navigation: entry without a page: {rel}")
     print(f"navigation: {nav_pages} Mod Development pages, {sum(in_nav.values())} entries, one list")
+
+# The versions of the reference. Every page of a set has the control; an older version's page also asks not to be
+# indexed, says which version it is, and is in neither the search nor the sitemap.
+recorded = {entry["id"]: entry.get("lines", []) for entry in json.load(open(os.path.join(site, "versions.json")))}
+sitemap = open(os.path.join(site, "sitemap.xml"), encoding="utf-8").read()
+old_folders = []
+for source in sources:
+    for number, line in enumerate(recorded.get(source["id"], [])):
+        folder = os.path.join(site, *line["path"].strip("/").split("/"))
+        found = versions.pages(site, line["path"])
+        if not found:
+            errors.append(f"versions: {source['id']} {line['line']}: no pages at {line['path']}")
+        for name in sorted(found):
+            path = os.path.join(folder, *name.split("/"))
+            text = open(path, encoding="utf-8").read()
+            if text.count('<details class="cwan-versions">') != 1:
+                errors.append(f"{path}: the version control is missing")
+            if (versions.NOINDEX in text) != bool(number) or ('class="alert alert-warning cwan-old"' in text) != bool(number):
+                errors.append(f"{path}: the noindex tag and the notice belong on older versions, and only there")
+        if number:
+            old_folders.append(line["path"])
+            print(f"{source['id']} {line['line']}: {len(found)} pages ({line['tag']})")
+for root, _, _ in os.walk(os.path.join(site, "mod-development", "reference")):
+    relative = os.path.relpath(root, site).replace(os.sep, "/") + "/"
+    if old_line.match(root) and not relative.startswith(tuple(old_folders) or ("-",)):
+        errors.append(f"versions: {relative} is not in versions.json")
+for path in old_folders:
+    if path in sitemap or any(path in "/" + key for key in index):
+        errors.append(f"versions: {path} is in the search index or the sitemap")
 
 # The Lua calls pages are built from WobblyScript's docs/script-calls.md: every entry of the file they show has its
 # anchor on its own page and on the overview, the list holds every page, and the overview and the manual link each

@@ -1116,13 +1116,19 @@ class Pages:
 """
 
 
+OLD_LINE = re.compile(r"mod-development/reference/(?:mods/)?[^/]+/[0-9]+\.[0-9]+/")
+
+
 def sitemap(out, root_url):
-    """Every page in the output. Not the not-found page, DocFX's toc.html menus or its _*.html include fragments."""
+    """Every page in the output. Not the not-found page, DocFX's toc.html menus or its _*.html include fragments,
+    nor the reference's older versions, which ask not to be indexed."""
     found = []
     for folder, _, files in os.walk(out):
         for name in files:
             if name.endswith(".html") and name not in ("404.html", "toc.html") and not name.startswith("_"):
                 rel = os.path.relpath(os.path.join(folder, name), out).replace(os.sep, "/")
+                if OLD_LINE.match(rel):
+                    continue
                 found.append(rel[:-len("index.html")] if name == "index.html" else rel)
     urls = "".join(f"<url><loc>{e(root_url + rel)}</loc></url>\n" for rel in sorted(found))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'

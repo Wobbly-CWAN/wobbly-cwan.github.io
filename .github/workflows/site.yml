@@ -115,11 +115,27 @@ jobs:
           path: _manuals
           key: manuals-${{ github.run_id }}
 
+      # Older versions of the reference: a tag never changes, so each is built once.
+      - name: Older versions from the last run
+        id: older
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _cache
+          key: older-none
+          restore-keys: older-
+
       - name: DocFX
         run: dotnet tool restore
 
       - name: Mod Development pages
         run: tools/build-site.sh 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Keep the older versions for the next run
+        if: steps.older.outputs.cache-matched-key != format('older-{0}', hashFiles('_cache/keys'))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _cache
+          key: older-${{ hashFiles('_cache/keys') }}
 
       - name: The other pages
         run: |
