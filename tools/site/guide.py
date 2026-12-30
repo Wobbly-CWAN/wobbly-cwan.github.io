@@ -47,7 +47,7 @@ def _button(x, words):
 
 
 DRAWINGS = {
-    "find-file": ("The download arrow at the top right of a browser",
+    "find-file": ("The downloads arrow at the top right of a browser",
                   '<rect x="2" y="2" width="356" height="216" rx="14" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>'
                   '<path d="M2 62h356" stroke="currentColor" stroke-width="3"/>'
                   '<rect x="18" y="18" width="260" height="28" rx="14" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/>'
@@ -63,11 +63,10 @@ DRAWINGS = {
                      '<path d="M136 24v30h30" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'
                      '<text x="118" y="194" fill="currentColor" font-size="20" text-anchor="middle">cwan-windows.exe</text>'
                      '<path d="M138 100v52l13-12 9 21 11-5-9-20h18z" fill="var(--panel)" stroke="currentColor" '
-                     'stroke-width="3.5" stroke-linejoin="round"/>'
-                     '<text x="214" y="112" fill="currentColor" font-size="24" font-weight="700">click click</text>'),
-    "smartscreen-1": ("The blue box. Click More info",
+                     'stroke-width="3.5" stroke-linejoin="round"/>'),
+    "smartscreen-1": ("The Windows warning, with More info marked",
                       _BLUE + f'<ellipse cx="63" cy="94" rx="56" ry="22" {_RING}/>' + _button(212, "Don't run")),
-    "smartscreen-2": ("The same box. Click Run anyway",
+    "smartscreen-2": ("The same warning, with Run anyway marked",
                       _BLUE + _button(70, "Run anyway") + _button(212, "Don't run")
                       + f'<rect x="62" y="154" width="140" height="52" rx="14" {_RING}/>'),
 }
@@ -82,7 +81,7 @@ def drawing(name):
 TITLE = "Get CWAN and your first mods"
 
 INTRO = """<p class="intro">CWAN is a small app that puts mods into Wobbly Life for you. This page shows you each step, from the download to your first modded game. You need Wobbly Life on a PC and an internet connection.</p>
-<p>Are you a kid? Do the first part together with a parent. Windows will ask a question that's theirs to answer. Parents: <a href="../parents/">here's what CWAN does on your computer</a>.</p>"""
+<p>Want to know more first? Read <a href="../parents/">what CWAN does on your computer</a>.</p>"""
 
 BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="#windows-warning">the blue box</a> and <a href="#smart-app-control">no "Run anyway" button</a> in step 1.</li>
 """
@@ -95,22 +94,22 @@ SECTIONS = [
 <li>Go on below.</li>
 </ol>"""),
     ("downloaded", False, """<ol>
-<li><b>Find the file.</b> Look at the top right of your browser for a small arrow. Click it. You'll see cwan-windows.exe.{draw:find-file}</li>
-<li><b>Does your browser ask if you want to keep it?</b> Choose "Keep". CWAN is new, so not many people have downloaded it yet.</li>
-<li><b>Give it a home.</b> Make a folder called CWAN in your Documents and move the file there. The shortcuts CWAN makes later need the file to stay in one place.</li>
-<li><b>Double-click the file.</b>{draw:double-click}</li>
-<li><b>A blue box?</b> That's expected. The next part shows what to press.</li>
+<li><b>Find the file.</b> Open your browser's downloads, the arrow at the top right. The file is called cwan-windows.exe.{draw:find-file}</li>
+<li><b>If your browser asks whether to keep the file,</b> choose "Keep". It asks because CWAN is new and not many people have downloaded it yet.</li>
+<li><b>Move it to its own folder,</b> for example Documents\\CWAN. Leave it there afterwards, because the shortcuts CWAN makes point to it.</li>
+<li><b>Double-click the file to start CWAN.</b>{draw:double-click}</li>
+<li><b>Windows may show a blue warning.</b> The next part explains it.</li>
 </ol>
-<p>Nothing downloaded? <a href="{windows_file}">Try the download again</a>, or get the file from <a href="{release}">our page on GitHub</a>.</p>"""),
-    ("windows-warning", True, """<p>The first time, Windows shows a blue box: "Windows protected your PC". Are you a kid? Get a parent now.</p>
+<p>Nothing downloaded? <a href="{windows_file}">Download it again</a>, or get the file from <a href="{release}">our GitHub page</a>.</p>"""),
+    ("windows-warning", True, """<p>The first time you start it, Windows may show a blue box: "Windows protected your PC".</p>
 <ol>
 <li>Click "More info".{draw:smartscreen-1}</li>
 <li>Click "Run anyway".{draw:smartscreen-2}</li>
 </ol>
-<p><b>Why does it show up?</b> Windows shows this box for new apps that don't carry a paid-for signature and that few people have downloaded. CWAN doesn't have a signature yet. The box doesn't mean Windows found something bad.</p>
-<p><b>For parents:</b> get CWAN only from this site or our GitHub page. All of its code is public. The <a href="{release}">release page</a> has a SHA256SUMS file if you want to check the download.</p>"""),
+<p><b>Why it appears:</b> Windows shows this for apps that have no paid signature and that few people have downloaded. CWAN has no signature yet. It doesn't mean Windows found something harmful.</p>
+<p><b>To be safe,</b> get CWAN only from this site or our GitHub page. All of its code is public, and the <a href="{release}">release page</a> has a SHA256SUMS file to check the download with.</p>"""),
     ("smart-app-control", True, """<p>Some Windows 11 PCs, mostly newer ones, have a setting called Smart App Control switched on. It can block apps that have no signature, and Microsoft says there's no way to let a single app through.</p>{pic:win-sac}
-<p>This one is for a parent to decide. There are two ways:</p>
+<p>There are two ways:</p>
 <ul>
 <li>Wait. Once CWAN has a signature, Smart App Control will let it through. We'll say so on this page.</li>
 <li>Turn Smart App Control off: open Windows Security, then "App &amp; browser control", then "Smart App Control settings". It protects the whole PC, not just against CWAN, so think about it first. With recent Windows updates it can be switched back on later. Without them, switching it back on can mean resetting Windows.</li>
@@ -204,7 +203,7 @@ SECTIONS = [
 {blocked}</ul>
 <p>Still stuck? Ask in our <a href="https://github.com/orgs/Wobbly-CWAN/discussions">Discussions on GitHub</a>. Other players and the people who make the mods read them.</p>
 <p>Found a bug? If CWAN itself breaks, <a href="https://github.com/Wobbly-CWAN/CWAN/issues">report it here</a> and say which version you have (in CWAN: Help, then About). If one mod misbehaves, open that mod's page on the <a href="../mods/">Mods page</a> and press "Report a problem".</p>
-<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Younger? Ask a parent to write for you. Other ways to reach us are on the <a href="../contact/">Contact page</a>.</p>"""),
+<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Other ways to reach us are on the <a href="../contact/">Contact page</a>.</p>"""),
 ]
 
 NOTE = """<p class="gnote"><b>Mods only work on the PC game.</b> That means Wobbly Life from Steam, on Windows or Linux, or from the Xbox app (PC Game Pass) on Windows. Consoles (Xbox, PlayStation, Nintendo Switch), phones and tablets can't be modded. Game Pass on a console or through cloud gaming can't either: CWAN needs the game's files on your own PC.</p>"""

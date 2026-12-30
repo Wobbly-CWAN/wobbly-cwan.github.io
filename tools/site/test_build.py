@@ -107,7 +107,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('<a href="install/#linux">On Linux?</a>', home)
         self.assertNotIn(f'href="{chrome.RELEASE}"', home)
         self.assertEqual(re.findall(rf'<a href="{re.escape(chrome.RELEASE)}">([^<]*)</a>', install),
-                         ["our page on GitHub", "release page"])
+                         ["our GitHub page", "release page"])
         self.assertEqual(install.count(f'href="{chrome.RELEASE}"'), 2)
         self.assertIn(f'href="{chrome.LINUX_FILE}">cwan-mono.exe</a>', install)
         self.assertEqual(install.count('id="downloaded"'), 1)
@@ -121,7 +121,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(page.count('class="gdraw"'), 4)
         signed = self.pages(config={"unsigned": False}).install_page()
         self.assertEqual(signed.count('class="gdraw"'), 2)
-        self.assertNotIn("The blue box. Click More info", signed)
+        self.assertNotIn("The Windows warning, with More info marked", signed)
         self.assertIn('id="downloaded"', signed)
 
     def test_hero_cards_are_links_to_mod_pages(self):
@@ -552,7 +552,8 @@ class SmallPagesTest(unittest.TestCase):
         self.assertLess(page.index('href="../install/#help"'), start)
         self.assertEqual(page[start:].count("<script>"), 1)
         self.assertIn("cwan-guide-", page[start:].split("<script>")[1].split("</script>")[0])
-        self.assertIn("Ask a parent to write for you.</p>", page)
+        self.assertIn("GitHub asks you to be 13 or older.</p>", page)
+        self.assertNotIn("Ask a parent", page)
         parser = Links()
         parser.feed(page)
         for link in parser.found:

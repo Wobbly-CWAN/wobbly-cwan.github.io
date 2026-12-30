@@ -802,7 +802,7 @@ class Pages:
 {chr(10).join(rows)}
 </div>
 {self.guide_script()}
-<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Younger? Ask a parent to write for you.</p>
+<p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older.</p>
 </div></section>"""
         return self.document("../", "contact", "Contact: CWAN for Wobbly Life",
                              "Where to report a problem with CWAN or a mod, and how to reach us.", main)
