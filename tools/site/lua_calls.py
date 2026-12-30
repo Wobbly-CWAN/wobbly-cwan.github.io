@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lua_pages  # noqa: E402
+import previews  # noqa: E402
 import script_calls  # noqa: E402
 
 REPO = ("Wobbly-CWAN", "WobblyScript")
@@ -136,15 +137,23 @@ def players_page(manuals, tag):
     return f"https://github.com/{owner}/{name}/blob/{tag}/{DOCS}/players-without-mods.md"
 
 
-def build(source, tag, kept, manuals):
+def build(source, tag, kept, manuals, shown_previews=False):
     """({path under reference/wobblyscript/: text}, [notes], the tag shown, None or why that isn't the tag asked for)."""
     doc, builtins, shown, why = load(source, tag, kept)
     site = lua_pages.Site(REPO, shown, DOCS, "Lua calls", "WobblyScript's own calls", "wobblyscript-lua",
                           players_page(manuals or os.devnull, shown), why, tag.removeprefix("v"))
     # The list is the release's own: with the kept copy shown there is none.
     gone, old_notes = old_names(source) if not why else ([], [])
-    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site, gone=gone)
+    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site, gone=gone,
+                                   previews=preview_figures() if shown_previews else None)
     return found, notes + old_notes, shown, why
+
+
+def preview_figures():
+    """{call: HTML} of data/previews.json, for the pages in lua/."""
+    entries = previews.load()
+    calls = {n for x in entries for n in x["on"] if not previews.is_uid(n)}
+    return {n: previews.for_name(entries, n, "../../../previews/") for n in calls}
 
 
 def write(found, out):
@@ -164,13 +173,14 @@ def main(argv=None):
     p.add_argument("--kept", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                                                   "data", "script-calls", "WobblyScript"))
     p.add_argument("--manuals", default="", help="what fetch_manuals.py wrote, for the link to the manual")
+    p.add_argument("--previews", action="store_true", help="put the pictures of data/previews.json on the calls")
     p.add_argument("--keep", action="store_true", help="copy this tag's two files into --kept and stop")
     args = p.parse_args(argv)
     if args.keep:
         return keep(args.source, args.tag, args.kept)
     if not args.out:
         p.error("--out is needed")
-    found, notes, shown, why = build(args.source, args.tag, args.kept, args.manuals)
+    found, notes, shown, why = build(args.source, args.tag, args.kept, args.manuals, args.previews)
     if why:
         print(f"warning: WobblyScript: script calls left out: {why}; the pages show {shown}")
     else:

@@ -85,6 +85,8 @@ modes.register{
 
 When the host starts the mode, `on_start` runs. It counts once a second, and after three seconds everyone sees a banner. The `nil` means "all players"; put a player there and only they see it.
 
+<figure class="cwan-preview"><img src="previews/g04-lua-banner.jpg" alt="A banner reading Three seconds in, with a large yellow exclamation mark." width="683" height="360" loading="lazy"></figure>
+
 You don't have to tidy up after a mode. Its timers and events stop when it does.
 
 There are two ways to play it. On your own, switch the pack on for a world under **Mods** in the pause menu, then load that world again. With friends, open **Play World** on the main menu, press **Custom Game**, and tick the pack in the **Custom Multiplayer Game** window before you start hosting. In both, `mode round` in the console (F6) starts the round and `mode none` stops it. You can also pick the game mode under **Mods** in the pause menu.
@@ -139,6 +141,8 @@ What friends without mods see and can't do is on [its own page](../mods/wobblysc
 </figure>
 
 A place is three numbers: `x`, `y` and `z`. `y` is up. `x` and `z` are flat on the ground. One unit is one metre.
+
+<!-- preview: g08-debug-screen.jpg -->
 
 **To find a place's numbers,** stand there and type `pos` in the console (F6). Or press F3: the debug screen shows your position, and F3 held with C copies it. You get a line like `tp 120.0 14.0 -36.0`; the three numbers are `x`, `y` and `z`.
 

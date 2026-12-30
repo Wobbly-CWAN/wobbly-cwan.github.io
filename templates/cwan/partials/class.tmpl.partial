@@ -23,6 +23,7 @@
 {{#cwanEdition}}<span class="cwan-ed{{#gamepass}} cwan-ed-gp{{/gamepass}}{{^differs}}{{#steam}} cwan-ed-steam{{/steam}}{{/differs}}{{#differs}} cwan-ed-diff{{/differs}}">{{label}}</span>{{/cwanEdition}}
 
 <div class="markdown level1 summary">{{{summary}}}</div>
+{{{cwanPreview}}}
 {{#cwanEdition.differs}}<div class="cwan-ed-both"><p><span class="cwan-ed cwan-ed-steam">Steam</span></p><pre><code class="lang-csharp hljs">{{cwanEdition.steam}}</code></pre><p><span class="cwan-ed cwan-ed-gp">Game Pass</span></p><pre><code class="lang-csharp hljs">{{cwanEdition.gamePass}}</code></pre>{{#cwanEdition.notes}}<p class="cwan-ed-note">{{.}}</p>{{/cwanEdition.notes}}</div>{{/cwanEdition.differs}}
 <div class="markdown level1 conceptual">{{{conceptual}}}</div>
 

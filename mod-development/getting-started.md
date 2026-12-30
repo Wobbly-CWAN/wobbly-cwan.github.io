@@ -73,6 +73,8 @@ Now open **Mods** from the pause menu and pick the **All worlds** tab. Your mod 
 
 That's a running mod.
 
+<!-- preview: g01-notify-places.jpg -->
+
 ## 5. Change something
 
 Open `HelloWobbly/Plugin.cs`. Find this line:
@@ -86,6 +88,8 @@ and make it yours:
 ```csharp
 Say("Wobble wobble!");
 ```
+
+<figure class="cwan-preview"><img src="previews/g03-big-text.jpg" alt="Wobble wobble! in large white letters across the middle of the screen, over the player." width="960" height="540" loading="lazy"></figure>
 
 Next, add a setting that puts the message in the middle of the screen. It takes four small edits.
 
@@ -117,6 +121,8 @@ Want to know what else these can do? Look up [`BindConfig`](xref:ModdingToolkit.
 
 Close the game, run the command from step 4 again, and press Play. Your new switch is on the mod's page.
 
+<figure class="cwan-preview"><img src="previews/g02-settings-page.jpg" alt="The Mods window on HelloWobbly&#x27;s page, with three settings: Say hello is On, Key is H and Big text is Off." width="960" height="593" loading="lazy"></figure>
+
 ## When it doesn't work
 
 Look in `BepInEx/LogOutput.log` in the instance's folder. It's written fresh each time the game starts.
@@ -136,7 +142,7 @@ Still stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/
 
 ## What next?
 
-The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what) has a table of what to use for what: asking a question, an icon on the map, something to press F on, a setting for each world. It also lists the keys that are already taken. It was written for AI assistants and is just as useful for people.
+The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what) has a table of what to use for what: asking a question, an icon on the map, something to use with the player's own interact key (by default F, or Y on an Xbox pad), a setting for each world. It also lists the keys that are already taken. It was written for AI assistants and is just as useful for people.
 
 Three things people look for first:
 
@@ -164,6 +170,8 @@ The player opens the console with F6 and types `hello`. To put it on a key:
 ```
 bind K hello
 ```
+
+<figure class="cwan-preview"><img src="previews/g07-console-bind.jpg" alt="The console listing commands and what they do, with bind K hello typed on the input line." width="960" height="178" loading="lazy"></figure>
 
 `bind K` shows what K does, `unbind K` takes it off, and `binds` lists them all. They stay after a restart.
 

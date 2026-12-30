@@ -62,7 +62,7 @@ UNLINKED = ("part", "names")
 # The ids of the page around the article (templates/cwan/layout/_master.tmpl and DocFX's own). A key can't be one.
 FRAME_IDS = ("main", "search", "search-query", "search-results", "toc", "breadcrumb", "affix", "lua-builtins",
              "not-described-yet", "lua-calls", "who-a-call-works-for")
-PAGE_TAGS = manual.BODY_TAGS | {"span", "dl", "dt", "dd"}
+PAGE_TAGS = manual.BODY_TAGS | {"span", "dl", "dt", "dd", "figure", "figcaption", "img", "video", "source"}  # the last five: previews.py
 ARG = re.compile(r"(\.\.\.|[A-Za-z_][A-Za-z0-9_]*)(\??): (\S.*)\Z", re.S)
 SENTENCE = re.compile(r"(.+?[.!?])(?=\s|\Z)", re.S)
 
@@ -455,7 +455,7 @@ def module_link(page):
     return f'<a href="{esc(module + end)}.md">{esc(module + mark_text)}</a>'
 
 
-def page_md(doc, page, ids, site, found, rows):
+def page_md(doc, page, ids, site, found, rows, previews=None):
     """One table's, one module's or one class's page. found: links() of its section. rows: gone_rows()."""
     taken = {ids[(page.n, m)] for m, _ in page.entries} | {ident for _, ident, _ in KINDS}
     if page.cls:
@@ -509,7 +509,8 @@ def page_md(doc, page, ids, site, found, rows):
                        f'<div class="cwan-call">\n<p class="cwan-facts">{facts_line(entry, doc.format)}</p>\n'
                        f'<p>{inline_html(w, entry.first)}</p>\n'
                        f'<div class="codewrapper"><pre><code>{esc(entry.shown)}</code></pre></div>\n{example}'
-                       f'{parameters_html(entry, doc.format, found, page.slug)}{text_html(w, entry.text)}</div>\n')
+                       f'{parameters_html(entry, doc.format, found, page.slug)}{text_html(w, entry.text)}'
+                       f'{(previews or {}).get(ids[(page.n, m)], "")}</div>\n')
     if core and page.slug in rows:
         out.append(from_table(page.slug, rows[page.slug]))
     return (front(f"{site.uid}-{page.slug}", f"{page.name} (Lua)") + f"# {page.name}\n\n"
@@ -688,7 +689,7 @@ def toc_yml(all_pages, with_builtins, changes=None):
     return "\n".join(rows) + "\n"
 
 
-def files(doc, builtins, names, site, gone=()):
+def files(doc, builtins, names, site, gone=(), previews=None):
     """({path: text}, [notes for the build's log]). builtins and names are None for a mod without Lua of its own:
     names are the dotted names of Lua's own functions that aren't entries of doc. gone: [(old key, new form)], the
     calls of older versions that have other names now."""
@@ -699,7 +700,8 @@ def files(doc, builtins, names, site, gone=()):
     found = [links(doc, n, all_pages, ids) for n in range(len(doc.sections))]
     rows = gone_rows(doc, names, gone)
     for page in all_pages:
-        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site, found[page.n], {} if page.old else rows)
+        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site, found[page.n], {} if page.old else rows,
+                                               previews)
         if page.section.module == script_calls.CORE and not page.purpose:
             notes.append(f"no line in CORE_PAGES for the table {page.slug}")
         for m, entry in page.entries:

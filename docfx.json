@@ -36,7 +36,7 @@
         "exclude": ["mod-development/reference/**/toc.yml"] }
     ],
     "overwrite": [{ "files": ["overwrite/*.md"] }],
-    "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg"] }],
+    "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg", "mod-development/previews/*.mp4"] }],
     "output": "_site",
     "template": ["default", "modern", "templates/cwan"],
     "fileMetadata": {

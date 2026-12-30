@@ -14,6 +14,7 @@
 </div>
 
 <div class="markdown summary">{{{summary}}}</div>
+{{{cwanPreview}}}
 {{#cwanEdition.differs}}<div class="cwan-ed-both"><p><span class="cwan-ed cwan-ed-steam">Steam</span></p><pre><code class="lang-csharp hljs">{{cwanEdition.steam}}</code></pre><p><span class="cwan-ed cwan-ed-gp">Game Pass</span></p><pre><code class="lang-csharp hljs">{{cwanEdition.gamePass}}</code></pre>{{#cwanEdition.notes}}<p class="cwan-ed-note">{{.}}</p>{{/cwanEdition.notes}}</div>{{/cwanEdition.differs}}
 <div class="markdown conceptual">{{{conceptual}}}</div>
 

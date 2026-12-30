@@ -150,8 +150,11 @@ done <<< "$sources"
 # The Lua calls pages (lua.md and lua/), from docs/script-calls.md and docs/lua-builtins.md at the same tag as the C# set.
 for ((i = 0; i < ${#versions[@]}; i += 4)); do
   [ "${versions[i]}" != wobblyscript ] || python3 -I -B "$tools/lua_calls.py" --source "_src/${versions[i + 1]}" \
-    --tag "${versions[i + 2]}" --out mod-development/reference/wobblyscript --manuals _manuals
+    --tag "${versions[i + 2]}" --out mod-development/reference/wobblyscript --manuals _manuals --previews
 done
+
+# The pictures and clips taken in the game (data/previews.json): checks them and puts the C# ones on their members.
+python3 -I -B "$tools/previews.py"
 
 # Older lines: the latest patch of each major.minor below the one above, from release tags. Each is a DocFX run
 # of its own, so its names can't clash with another line's and its pages stay out of the search. A tag never

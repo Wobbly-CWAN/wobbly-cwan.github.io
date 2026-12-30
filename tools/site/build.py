@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 import chrome  # noqa: E402
 import guide  # noqa: E402
 import manual  # noqa: E402
+import previews  # noqa: E402
 import versions  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -182,6 +183,12 @@ def check_keyword_ids(catalog, config):
     for ident in config.get("keywords", {}):
         if ident not in catalog:
             sys.exit(f"error: data/site.yml: keywords for {ident}, which isn't in the catalog")
+
+
+def console_picture():
+    """The picture of the console with a bind typed, from data/previews.json."""
+    return "".join(previews.figure(x, "../mod-development/previews/") for x in previews.load()
+                   if x["file"] == "g07-console-bind.jpg")
 
 
 def load_commands():
@@ -937,6 +944,7 @@ class Pages:
 {tables}
 <h2>Bind a command to a key</h2>
 <p><code>bind ctrl+f5 money +100</code> runs <code>money +100</code> when you press Ctrl and F5. <code>bind ctrl+f5</code> shows what that key does, <code>unbind ctrl+f5</code> clears it, and <code>binds</code> lists all your keys.</p>
+{console_picture()}
 <h2>Good to know</h2>
 <ul>
 <li>Names with spaces go in quotes: <code>config "My Mod" Rules.Name "Big Bob"</code>.</li>

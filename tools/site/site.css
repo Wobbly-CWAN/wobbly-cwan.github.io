@@ -359,3 +359,4 @@ article .route h3{margin-top:0}
 .dia figcaption{color:var(--soft);font-size:.9rem}
 :root[data-bs-theme=dark] .dia .b,:root[data-bs-theme=dark] .dia .hi{stroke:var(--rule)}
 @media (prefers-color-scheme:dark){:root:not([data-bs-theme]) .dia .b,:root:not([data-bs-theme]) .dia .hi{stroke:var(--rule)}}
+.cwan-preview{margin:14px 0}.cwan-preview img{display:block;max-width:100%;height:auto;border-radius:8px}

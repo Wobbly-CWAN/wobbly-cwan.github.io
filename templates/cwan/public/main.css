@@ -9,6 +9,10 @@ body>header{border:0!important}
 .cwan-ed-gp{background:var(--gp)}
 .cwan-ed-diff{background:transparent;color:inherit;border:2px solid var(--gp)}
 .cwan-ed-note{font-size:.9rem;margin:.25rem 0}
+/* Pictures and clips taken in the game (tools/site/previews.py). */
+.cwan-preview{margin:1rem 0}
+.cwan-preview img,.cwan-preview video{display:block;max-width:100%;max-height:30rem;width:auto;height:auto;border-radius:8px}
+.cwan-preview figcaption{font-size:.9rem;margin-top:.35rem}
 #search-results{overflow-wrap:anywhere}
 /* ---- Mod Development typography (round 3). DocFX pages only. ---- */
 :root{--no:#b42318;--yes:#12803c;--bad:#ffe3de;--hl-meta:#1a6e8a;--hl-attr:#c41a16;--hl-sym:#0b6f99;--hl-dim:#6b6b6b}

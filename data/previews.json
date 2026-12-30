@@ -1,0 +1,187 @@
+[
+ {
+  "file": "g01-notify-places.jpg",
+  "on": [
+   "ModdingToolkit.ModNotifyPlace",
+   "ModdingToolkit.ModNotify.Show"
+  ],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "pending": true
+ },
+ {
+  "file": "g02-settings-page.jpg",
+  "on": [
+   "ModdingToolkit.SettingsPage.Toggle",
+   "ModdingToolkit.SettingsPage.Choice"
+  ],
+  "alt": "The Mods window on HelloWobbly's page, with three settings: Say hello is On, Key is H and Big text is Off.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g03-big-text.jpg",
+  "on": [],
+  "alt": "Wobble wobble! in large white letters across the middle of the screen, over the player.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g04-lua-banner.jpg",
+  "on": [
+   "ModdingToolkit.ModNotify.Banner",
+   "notify.banner"
+  ],
+  "alt": "A banner reading Three seconds in, with a large yellow exclamation mark.",
+  "taken": "WobblyScript 1.0.1"
+ },
+ {
+  "file": "g05-easybuttons-settings.jpg",
+  "on": [
+   "ModdingToolkit.SettingsPage.Slider",
+   "ModdingToolkit.SettingsPage.Header",
+   "ModdingToolkit.SettingsPage.Note"
+  ],
+  "alt": "Easy Buttons' page in the Mods window: the heading Buttons over a distance slider and a note, then the heading Driving over an on/off switch and a note.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g06-disasters-menu.jpg",
+  "on": [
+   "ModdingToolkit.ModMenu.Add"
+  ],
+  "alt": "The Disasters menu: buttons with icons for Tornado, Supertornado, Flood and Tsunami, Stop all greyed out, and a help line at the bottom.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g07-console-bind.jpg",
+  "on": [
+   "ModdingToolkit.ModConsole.Add"
+  ],
+  "alt": "The console listing commands and what they do, with bind K hello typed on the input line.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g08-debug-screen.jpg",
+  "on": [
+   "ModdingToolkit.DebugScreen"
+  ],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "pending": true
+ },
+ {
+  "file": "g09-hints.jpg",
+  "on": [
+   "ModdingToolkit.ModHints"
+  ],
+  "alt": "The line Car: 120 m at the bottom of the screen.",
+  "taken": "ModdingToolkit 0.7.1",
+  "caption": "Only a title."
+ },
+ {
+  "file": "g09-hints-buttons.jpg",
+  "on": [
+   "ModdingToolkit.ModHints"
+  ],
+  "alt": "Car: 120 m at the bottom of the screen, above two hints with mouse button icons: Get in and Close.",
+  "taken": "ModdingToolkit 0.7.1",
+  "caption": "A title with two hints."
+ },
+ {
+  "file": "g10-interact-prompt.jpg",
+  "on": [
+   "ModdingToolkit.ModInteract.Add"
+  ],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "caption": "The player sees Prompt; without it, the game's word Interact.",
+  "pending": true
+ },
+ {
+  "file": "g11-map-icon.jpg",
+  "on": [
+   "ModdingToolkit.ModMap.Add",
+   "ModdingToolkit.ModMapIcon"
+  ],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "pending": true
+ },
+ {
+  "file": "g12-question.jpg",
+  "on": [
+   "ModdingToolkit.ModNotify.Prompt"
+  ],
+  "alt": "A question window titled Race, asking Start the race?, with the buttons Yes and Not yet.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g13-text-box.jpg",
+  "on": [
+   "ModdingToolkit.ModNotify.Input"
+  ],
+  "alt": "A dark text box across the screen, labelled Name.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g14-window.jpg",
+  "on": [
+   "ModdingToolkit.ModUI.OpenWindow",
+   "ModdingToolkit.MenuPage"
+  ],
+  "alt": "A window titled My window: the heading Race, a Start button, a Sound switch, a Speed slider and the note Only you can see this window.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g15-swatches-wheel.jpg",
+  "on": [
+   "ModdingToolkit.MenuPage.AddSwatches",
+   "ModdingToolkit.MenuPage.AddColorWheel"
+  ],
+  "alt": "A window titled Colours with six colour swatches, a colour wheel with a brightness slider, and the buttons Use this colour and Back.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "g16-tint.jpg",
+  "on": [
+   "player:tint"
+  ],
+  "alt": "The same player twice, yellow on the left and green on the right. The clothes keep their colours.",
+  "taken": "WobblyScript 1.0.1",
+  "caption": "Before and after player:tint(0, 1, 0)."
+ },
+ {
+  "file": "g19-highlight.jpg",
+  "on": [
+   "ModdingToolkit.ModWorldObjects.Highlight"
+  ],
+  "alt": "A grey cube with a pale yellow outline, next to the player.",
+  "taken": "ModdingToolkit 0.7.1"
+ },
+ {
+  "file": "v1-countdown.mp4",
+  "on": [],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "pending": true,
+  "poster": "v1-countdown.jpg"
+ },
+ {
+  "file": "v2-press-object.mp4",
+  "on": [
+   "ModdingToolkit.ModInteract.Add"
+  ],
+  "alt": "",
+  "taken": "ModdingToolkit 0.7.1",
+  "pending": true,
+  "poster": "v2-press-object.jpg"
+ },
+ {
+  "file": "v3-fly-camera.mp4",
+  "on": [
+   "ModdingToolkit.ModFlyCamera"
+  ],
+  "alt": "Clip: the fly camera moves around a player standing on a flat, snowy roof.",
+  "taken": "ModdingToolkit 0.7.1",
+  "poster": "v3-fly-camera.jpg"
+ }
+]

@@ -35,6 +35,8 @@ private static void BuildPage(SettingsPage page)
 
 You don't draw anything yourself. The page works with a mouse and with a controller, and when the player presses Apply, the new values are saved to your mod's config file.
 
+<figure class="cwan-preview"><img src="previews/g05-easybuttons-settings.jpg" alt="Easy Buttons&#x27; page in the Mods window: the heading Buttons over a distance slider and a note, then the heading Driving over an on/off switch and a note." width="960" height="593" loading="lazy"></figure>
+
 From [EasyButtons/Plugin.cs](https://github.com/Wobbly-CWAN/EasyButtons/blob/v1.2.0/EasyButtons/Plugin.cs), Easy Buttons 1.2.0. Look up [ModSettings](xref:ModdingToolkit.ModSettings) and [SettingsPage](xref:ModdingToolkit.SettingsPage) in the reference.
 
 ### A menu entry and console commands
@@ -53,6 +55,8 @@ internal static void Bind(ToolkitMod mod)
 ```
 
 `Build` is the method that puts the buttons on the menu page. It's right below in the same file, and it shows how a button gets an icon, a help text and a greyed-out state.
+
+<figure class="cwan-preview"><img src="previews/g06-disasters-menu.jpg" alt="The Disasters menu: buttons with icons for Tornado, Supertornado, Flood and Tsunami, Stop all greyed out, and a help line at the bottom." width="912" height="1413" loading="lazy"></figure>
 
 From [Disasters/DisasterMenu.cs](https://github.com/Wobbly-CWAN/Disasters/blob/v0.3.2/Disasters/DisasterMenu.cs), Disasters 0.3.2. Reference: [ModMenu](xref:ModdingToolkit.ModMenu), [ModConsole](xref:ModdingToolkit.ModConsole), [DebugScreen](xref:ModdingToolkit.DebugScreen).
 
@@ -161,6 +165,8 @@ end }
 ```
 
 Banners go out at most one every 4 seconds, so players see these numbers about 4 seconds apart. The log line comes after 3. For a countdown players can follow, use `wait(4)`, or one banner that says how long is left.
+
+<!-- preview: v1-countdown.mp4 -->
 
 From the [README, "Tasks"](https://github.com/Wobbly-CWAN/WobblyScript#tasks). The section after it shows [commands](https://github.com/Wobbly-CWAN/WobblyScript#commands) players can type.
 
