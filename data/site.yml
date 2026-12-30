@@ -83,14 +83,14 @@ howto:
     - "Right click takes you back."
     - "It's for your own games on this PC. You can't build while someone from another PC is in your game."
   HostTools:
-    - "In the main menu, choose World, then Custom Game. The normal Host button doesn't use this mod."
+    - "In the main menu, choose Play World, then Custom Game. The normal Host button doesn't use this mod."
     - "Choose how many players can join, up to 16, and press Start."
     - "In the game, press F8. There you can message, kick and ban players, and close the game to new ones."
     - "Kicked players can come back. Banned players can't, until you unban them."
     - "Your settings and bans are saved for next time."
     - "Your friends don't need this mod."
   WobblyScript:
-    - "In the main menu, choose World, then Custom Game."
+    - "In the main menu, choose Play World, then Custom Game."
     - "Under Script packs, tick Tag and choose it as the starting mode. Press Start."
     - "To stop Tag, press F6 and type `mode none`. `mode tag` starts it again."
     - "You need at least two players. Split-screen players count."

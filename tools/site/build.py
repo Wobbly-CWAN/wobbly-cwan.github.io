@@ -996,7 +996,7 @@ class Pages:
 <p>With Host Tools:</p>
 <ol>
 <li>Start the game from CWAN.</li>
-<li>In the main menu, choose <b>World</b>, then <b>Custom Game</b>.{custom_game}</li>
+<li>In the main menu, choose <b>Play World</b>, then <b>Custom Game</b>.{custom_game}</li>
 <li>Set <b>Max players</b>.</li>
 <li>Tick <b>Friends only</b> to hide your game from the list of games. With Crossplay, anyone who has the invite code can still join, so give it only to people you know.</li>
 <li>Press <b>Start</b>, then choose your world and your character.{window}</li>
