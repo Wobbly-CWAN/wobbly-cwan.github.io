@@ -12,12 +12,15 @@ Writes held, why and lines (the older versions left out) to $GITHUB_OUTPUT.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 LIMIT = 64 * 1024
+# Not "0 error(s)", which DocFX prints after every good step.
+WRONG = re.compile(r"^ERROR|^fatal:|^FAIL:|^\w*Error:|script calls left out|\berror(?: [A-Z]+[0-9]+)? ?:")
 
 
 def run(event, build, live, tried):
@@ -48,8 +51,7 @@ def reason(logs):
         try:
             with open(os.path.join(logs, name), encoding="utf-8", errors="replace") as f:
                 for line in f:
-                    if line.startswith("ERROR") or any(word in line for word in
-                                                       ("script calls left out", "error", "FAIL:")):
+                    if WRONG.search(line):
                         return one_line(line.strip())
         except FileNotFoundError:
             pass

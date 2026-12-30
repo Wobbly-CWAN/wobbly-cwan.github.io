@@ -147,11 +147,12 @@ jobs:
             --base-url "${{ steps.pages.outputs.base_url }}" --logs "$RUNNER_TEMP/logs"
 
       - name: Keep the older versions for the next run
-        if: steps.older.outputs.cache-matched-key != format('older-{0}', hashFiles('_cache/keys'))
+        # The run is part of the name: a restore takes the newest entry, and an old name can't be written again.
+        if: ${{ !startsWith(steps.older.outputs.cache-matched-key, format('older-{0}-', hashFiles('_cache/keys'))) }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: _cache
-          key: older-${{ hashFiles('_cache/keys') }}
+          key: older-${{ hashFiles('_cache/keys') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Summary
         if: always()

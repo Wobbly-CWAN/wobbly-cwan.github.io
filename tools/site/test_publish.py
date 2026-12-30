@@ -81,6 +81,11 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(publish.reason(self.folder), "warning: WobblyScript: script calls left out: x")
         self.assertEqual(publish.reason(os.path.join(self.folder, "none")), "")
 
+    def test_reason_skips_the_count_of_a_good_step(self):
+        self.write("build.log", "    0 error(s)\n")
+        self.write("check.log", "ERROR: broken link\n")
+        self.assertEqual(publish.reason(self.folder), "ERROR: broken link")
+
     def test_live_site_unreachable_or_not_a_list(self):
         out = os.path.join(self.folder, "live.json")
         with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down")):

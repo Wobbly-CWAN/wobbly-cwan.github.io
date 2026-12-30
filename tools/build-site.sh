@@ -194,6 +194,16 @@ build_line() {
   rm -rf "$project"
 }
 
+# The tags of a repo, asked for up to three times: a short outage must not cost the site its older versions.
+list_tags() {
+  local try
+  for try in 1 2 3; do
+    git ls-remote --tags "https://github.com/Wobbly-CWAN/$1.git" | sed 's|.*refs/tags/||' && return
+    [ "$try" = 3 ] || sleep $((try * 10))
+  done
+  return 1
+}
+
 mkdir -p _cache
 cache_key=$(python3 -I -B "$tools/versions.py" key)
 kept=()
@@ -207,9 +217,19 @@ while IFS=$'\t' read -r id repo ref title notice editions min; do
   if [ -n "$workspace" ]; then
     tags=$(git -C "$workspace/$repo" tag -l) || tags=unknown
   else
-    tags=$(git ls-remote --tags "https://github.com/Wobbly-CWAN/$repo.git" | sed 's|.*refs/tags/||') || tags=unknown
+    tags=$(list_tags "$repo") || tags=unknown
   fi
   if [ "$tags" = unknown ]; then
+    # The older versions kept from the last build stand in for the list.
+    tags=
+    for entry in "_cache/$id-$repo"-v*-"$cache_key"/; do
+      [ -d "$entry" ] || continue
+      entry=${entry%-"$cache_key"/}
+      tags+=${entry##*-}$'\n'
+    done
+    [ -z "$tags" ] || echo "warning: $id: the release tags can't be listed: the older versions kept from the last build are used" >&2
+  fi
+  if [ -z "$tags" ]; then
     echo "$id: ERROR: the release tags can't be listed: no older versions" >&2
     echo "$id (no tag list)" >> _src/lines-failed
     continue

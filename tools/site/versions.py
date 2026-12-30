@@ -35,7 +35,7 @@ NOINDEX = '<meta name="robots" content="noindex">'
 INPUTS = ("templates", "overwrite", "docfx.json", "filterConfig.yml", "global.json", ".config", "toc.yml",
           "sources.json", "mod-development/toc.yml", "tools/build-site.sh", "tools/site/versions.py",
           "tools/site/editions.py", "tools/site/lua_calls.py", "tools/site/lua_pages.py",
-          "tools/site/script_calls.py", "tools/site/manual.py")
+          "tools/site/script_calls.py", "tools/site/manual.py", "tools/site/chrome.py", "tools/site/requirements.txt")
 
 
 def number(text):
