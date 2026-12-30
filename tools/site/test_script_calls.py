@@ -11,8 +11,10 @@ import script_calls
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures", "script-calls")
 KEPT = os.path.join(HERE, "..", "..", "data", "script-calls", "WobblyScript")
-# gate: WobblyScript's own fixtures. site: ours.
-FOLDERS = ("gate", "site")
+# gate: WobblyScript's own fixtures. site and site2: ours, site2 for the files with a Format line.
+FOLDERS = ("gate", "site", "site2")
+# A folder outside the repo with more files, checked when the variable names one.
+HANDED = os.environ.get("SCRIPT_CALLS_FIXTURES")
 RULES = {
     "gate": {"bad-title": "title", "bad-second-title": "second-title", "bad-section-heading": "section-heading",
              "bad-heading": "heading", "bad-brackets": "brackets", "bad-prefix": "prefix",
@@ -22,6 +24,12 @@ RULES = {
     "site": {"bad-blank-before-list": "since", "bad-two-blank-lines": "description",
              "bad-entry-before-section": "section-heading", "bad-duplicate-section": "duplicate",
              "bad-event-returns": "heading", "bad-key-capital": "heading", "bad-list-twice": "list-order"},
+    "site2": {"bad-class-parent": "heading", "bad-class-nested": "class", "bad-class-mark": "list-line",
+              "bad-class-word": "class", "bad-dot-call": "member", "bad-no-class": "member",
+              "bad-name-twice": "member", "bad-class-and-call": "member", "bad-core-event": "member",
+              "bad-set-on-call": "set", "bad-cheats-value": "cheats", "bad-cheats-read-only": "cheats",
+              "bad-set-order": "list-order", "bad-format-number": "format", "bad-format-late": "format",
+              "bad-format-no-colon": "format", "bad-class-old-format": "heading"},
 }
 
 
@@ -42,6 +50,11 @@ def expected(folder):
 
 def entries(doc):
     return [e for s in doc.sections for e in s.entries]
+
+
+def parts_of(section):
+    """parts() as "<class key>.<part's name>" words, in file order."""
+    return [f"{key}.{name}" for key, found in script_calls.parts(section).items() for name in found]
 
 
 class Fixtures(unittest.TestCase):
@@ -101,6 +114,60 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(len([p for p in intro.split("\n\n") if p.strip()]), 2, intro)
 
 
+    def test_parts(self):
+        lamp = {"lamp": "test.thing.lamp"}
+        section = fixture("site2", "good-parts.md").sections[0]
+        self.assertEqual(script_calls.parts(section), {"test.thing.item": lamp, "test.thing.door": lamp})
+        one, two = fixture("site2", "good-two-majors.md").sections
+        self.assertEqual(script_calls.parts(one), {"test.thing.item": lamp})
+        self.assertEqual(script_calls.parts(two), {"test.thing.item": {"door": "test.thing.door"}})
+        self.assertEqual(script_calls.parts(fixture("site2", "good-core.md").sections[0]), {})
+
+    def test_old_files(self):
+        docs = [script_calls.parse(data(KEPT, "script-calls.md"))]
+        docs += [fixture(folder, name) for folder in ("gate", "site") for name, verdict, _ in expected(folder)
+                 if verdict == "accept"]
+        for doc in docs:
+            self.assertEqual(doc.format, 1)
+            self.assertEqual([(e.set_for, e.cheats) for e in entries(doc) if e.set_for or e.cheats], [])
+
+
+@unittest.skipUnless(HANDED, "SCRIPT_CALLS_FIXTURES names no folder")
+class Handed(unittest.TestCase):
+    """The files of the folder SCRIPT_CALLS_FIXTURES names, with its expect.tsv, parts.tsv and SHA256SUMS."""
+
+    def rows(self, name):
+        return [line.split("\t") for line in data(HANDED, name).decode().splitlines()[1:]]
+
+    def test_bytes(self):
+        sums = data(HANDED, "SHA256SUMS").decode().split("\n")
+        listed = dict(reversed(line.split()) for line in sums if line)
+        self.assertEqual(sorted(listed), sorted(set(os.listdir(HANDED)) - {"SHA256SUMS"}))
+        for name, digest in listed.items():
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256(data(HANDED, name)).hexdigest(), digest)
+
+    def test_verdicts(self):
+        rows = self.rows("expect.tsv")
+        self.assertEqual(sorted(r[0] for r in rows), sorted(n for n in os.listdir(HANDED) if n.endswith(".md")))
+        for name, _, verdict, *wanted in rows:
+            with self.subTest(name=name):
+                if verdict == "reject":
+                    with self.assertRaises(script_calls.Refused):
+                        script_calls.parse(data(HANDED, name), name)
+                    continue
+                self.assertEqual(verdict, "accept")
+                found = entries(script_calls.parse(data(HANDED, name), name))
+                if wanted and wanted[0]:
+                    self.assertEqual(",".join(f"{e.kind}={e.key}" for e in found), wanted[0])
+
+    def test_parts(self):
+        for name, wanted in self.rows("parts.tsv"):
+            with self.subTest(name=name):
+                doc = script_calls.parse(data(HANDED, name), name)
+                self.assertEqual(",".join(x for s in doc.sections for x in parts_of(s)), wanted)
+
+
 class Anchors(unittest.TestCase):
     def test_two_majors(self):
         doc = fixture("gate", "good-two-majors.md")
@@ -146,6 +213,13 @@ class Limits(unittest.TestCase):
                 except script_calls.Refused:
                     pass
                 self.assertLess(time.monotonic() - start, 2)
+
+    def test_classes_time(self):
+        text = HEAD.replace("\n\n", "\n\nFormat: 2\n\n") + "## t 1\n\n" + "".join(
+            f"### class t.a{i}\n- since: 1.0.0\n\nText.\n\n" for i in range(1999))
+        start = time.monotonic()
+        script_calls.parts(script_calls.parse(text).sections[0])
+        self.assertLess(time.monotonic() - start, 2)
 
     def test_down_a_level(self):
         start = time.monotonic()

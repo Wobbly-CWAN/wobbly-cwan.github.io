@@ -1,0 +1,24 @@
+file	gate	site	entries
+good-class.md	accept	accept	class=test.thing.lamp,field=test.thing.lamp.name,field=test.thing.lamp.color,field=test.thing.lamp.watts,call=test.thing.lamp:switch,event=event test.thing.lamp.lit
+good-core.md	accept	accept	class=lamp,field=lamp.name,call=lamp:switch,event=event lamp.lit,class=door,event=event lamps.lit,call=clock.now,field=lamp.door
+good-parts.md	accept	accept	field=test.thing.item.lamp,field=test.thing.door.lamp,field=test.thing.door.holder,class=test.thing.item,class=test.thing.door,class=test.thing.lamp,field=test.thing.lamp.color
+good-two-majors.md	accept	accept	class=test.thing.item,field=test.thing.item.lamp,class=test.thing.lamp,class=test.thing.item,field=test.thing.item.door,class=test.thing.door
+good-module-event.md	accept	accept	event=event test.thing.opened
+good-cheats.md	accept	accept	call=test.thing.open
+bad-cheats-read-only.md	reject	reject	
+bad-cheats-value.md	reject	reject	
+bad-class-and-call.md	reject	reject	
+bad-class-mark.md	reject	reject	
+bad-class-nested.md	reject	reject	
+bad-class-old-format.md	reject	reject	
+bad-class-parent.md	reject	reject	
+bad-class-word.md	reject	reject	
+bad-core-event.md	reject	reject	
+bad-dot-call.md	reject	reject	
+bad-format-late.md	reject	reject	
+bad-format-no-colon.md	reject	reject	
+bad-format-number.md	reject	reject	
+bad-name-twice.md	reject	reject	
+bad-no-class.md	reject	reject	
+bad-set-on-call.md	reject	reject	
+bad-set-order.md	reject	reject	
