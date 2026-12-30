@@ -264,6 +264,8 @@ done < _src/lines.tsv
 # The section list and the trail, written into each page so they are there on the first frame.
 python3 -I -B tools/site/static_nav.py _site/mod-development
 cp _src/versions.json _site/versions.json
+# The addresses of Lua pages that only older versions have. After the older versions are in place.
+python3 -I -B tools/site/moved.py _site
 # The version control on every reference page, and the notice on the older ones.
 python3 -I -B tools/site/versions.py stamp _site
 # Source maps nobody needs, and a file list that records the build machine's folder.

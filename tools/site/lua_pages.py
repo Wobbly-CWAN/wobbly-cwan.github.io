@@ -1,6 +1,6 @@
 """The Lua calls pages of the reference, from a parsed script-calls.md and a lua-builtins.md.
 
-    files(doc, builtins, names, site) -> {path under the set's folder: text}
+    files(doc, builtins, names, site, gone) -> {path under the set's folder: text}
 
 "lua.md" is the overview: every page with its one line, every entry with its first line. "lua/<page>.md" is one
 page per table of WobblyScript's own calls (log, player, ...) or per module of a mod, built like a C# class page:
@@ -100,6 +100,24 @@ def table_of(entry, form):
     return parts[0] if len(parts) > 1 else GLOBALS
 
 
+# An entry that is only in the list of old names: what table_of() reads of one.
+Old = collections.namedtuple("Old", "kind key")
+
+
+def gone_rows(doc, names, gone):
+    """{table of an older version: [(old key, new form)]}, by table. A row whose key is an entry of the file or one
+    of Lua's own functions is left out, and all of them when this format has no page for them."""
+    if not WORDS[doc.format].changes:
+        return {}
+    taken = {e.key for s in doc.sections for e in s.entries} | set(names or ()) | set(FRAME_IDS)
+    out = {}
+    for key, new in gone:
+        if key not in taken:
+            kind = "event" if key.startswith("event ") else "call"
+            out.setdefault(table_of(Old(kind, key), 1), []).append((key, new))
+    return {table: out[table] for table in sorted(out)}
+
+
 def first_sentence(text):
     lines = text.strip().split("\n\n")[0].split("\n") if text.strip() else [""]
     line = " ".join(x.strip() for x in lines)
@@ -158,6 +176,8 @@ def check(doc, name="docs/script-calls.md"):
         raise script_calls.Refused(name, 1, "page", f"an anchor the pages already use: {', '.join(twice)}")
     slugs = collections.Counter(p.slug for p in pages(doc))
     slugs[BUILTINS] += 1
+    if WORDS[doc.format].changes:
+        slugs[WORDS[doc.format].changes[0]] += 1
     twice = sorted(s for s, count in slugs.items() if count > 1)
     if twice:
         raise script_calls.Refused(name, 1, "page", f"two pages would be called {', '.join(twice)}")
@@ -392,6 +412,38 @@ def part_of(page, site):
     return f'<a href="../lua.md#{esc(script_calls.section_anchor(page.section))}">{title}</a>'
 
 
+def from_table(table, rows):
+    """A table of older calls and what each is now, under an anchor of the table's name."""
+    name = CORE_PAGES.get(table, (table, ""))[0]
+    body = "\n".join(f"<tr><td><code>{esc(key)}</code></td><td>{esc(new)}</td></tr>" for key, new in rows)
+    return (f'<h2 class="section" id="from-{esc(table)}">{esc(name)}</h2>\n<div class="mtable"><table class="cwan-calls">'
+            f'<thead><tr><th>Before</th><th>Now</th></tr></thead><tbody>\n{body}\n</tbody></table></div>\n')
+
+
+def changes_md(doc, rows, site):
+    """The page of calls with other names."""
+    slug, title = WORDS[doc.format].changes
+    out = [facts([("Part of", f'<a href="../lua.md#other-names">{esc(site.title)}</a>'),
+                  ("Version", f"{esc(doc.mod)} {esc(doc.version)}")]),
+           "<p>These calls of older versions have other names now.</p>\n"]
+    out += [from_table(table, mine) for table, mine in rows.items()]
+    return (front(f"{site.uid}-{slug}", title) + f"# {title}\n\n"
+            + f'<div class="cwan-lua">\n{one_block("".join(out))}\n</div>\n')
+
+
+def other_names_html(doc, rows):
+    """The list on the overview: each old anchor, so that a link to it lands on its answer."""
+    slug = WORDS[doc.format].changes[0]
+    out = []
+    for table, mine in rows.items():
+        for key, new in mine:
+            ident = "event-" + key[6:] if key.startswith("event ") else key
+            out.append(f'<dt id="{esc(ident)}"><a href="lua/{esc(slug)}.md#from-{esc(table)}"><code>{esc(key)}</code></a>'
+                       f"</dt>\n<dd>{esc(new)}</dd>")
+    return ('<h2 id="other-names">Calls that have another name now</h2>\n<dl class="jumplist cwan-jump">\n'
+            + "\n".join(out) + "\n</dl>\n")
+
+
 def class_id(page, ids):
     return ids[(page.n, page.section.entries.index(page.cls))]
 
@@ -403,8 +455,8 @@ def module_link(page):
     return f'<a href="{esc(module + end)}.md">{esc(module + mark_text)}</a>'
 
 
-def page_md(doc, page, ids, site, found):
-    """One table's, one module's or one class's page. found: links() of its section."""
+def page_md(doc, page, ids, site, found, rows):
+    """One table's, one module's or one class's page. found: links() of its section. rows: gone_rows()."""
     taken = {ids[(page.n, m)] for m, _ in page.entries} | {ident for _, ident, _ in KINDS}
     if page.cls:
         taken.add(class_id(page, ids))
@@ -458,6 +510,8 @@ def page_md(doc, page, ids, site, found):
                        f'<p>{inline_html(w, entry.first)}</p>\n'
                        f'<div class="codewrapper"><pre><code>{esc(entry.shown)}</code></pre></div>\n{example}'
                        f'{parameters_html(entry, doc.format, found, page.slug)}{text_html(w, entry.text)}</div>\n')
+    if core and page.slug in rows:
+        out.append(from_table(page.slug, rows[page.slug]))
     return (front(f"{site.uid}-{page.slug}", f"{page.name} (Lua)") + f"# {page.name}\n\n"
             + f'<div class="cwan-lua{" cwan-class" if page.cls else ""}">\n{one_block("".join(out))}\n</div>\n')
 
@@ -495,7 +549,7 @@ def names_html(found):
     return '<ul class="cwan-names">\n' + "\n".join(rows) + "\n</ul>\n" if rows else ""
 
 
-def overview_md(doc, all_pages, ids, site, builtin_names):
+def overview_md(doc, all_pages, ids, site, builtin_names, rows):
     taken = set(ids.values()) | {script_calls.section_anchor(s) for s in doc.sections}
     taken |= {f"page-{p.slug}" for p in all_pages} | set(builtin_names or ()) | {"all-modules"}
     w = writer(site, "script-calls.md", taken)
@@ -529,6 +583,8 @@ def overview_md(doc, all_pages, ids, site, builtin_names):
         out.append(f'<h2 id="lua-builtins">Lua\'s own functions</h2>\n'
                    f'<p>The parts of Lua a pack has, and what each one costs: '
                    f'<a href="lua/{BUILTINS}.md">Lua\'s own functions</a>.</p>\n' + names_html(builtin_names))
+    if rows:
+        out.append(other_names_html(doc, rows))
     late = (f"> [!NOTE]\n> This page shows {plain_name(doc.mod)} {doc.version}. The calls of {site.asked} aren't here "
             f"yet.\n\n"
             if site.why else "")
@@ -621,25 +677,29 @@ def builtins_md(doc, text, names, site):
             + f'<div class="cwan-lua">\n{one_block(head + body)}\n</div>\n'), names, missing
 
 
-def toc_yml(all_pages, with_builtins):
+def toc_yml(all_pages, with_builtins, changes=None):
     rows = ["### YamlMime:TableOfContent", "items:"]
     for page in sorted(all_pages, key=lambda p: p.old):  # the pages of an older major come last
         rows += [f'- name: "{page.name}"', f"  href: {page.slug}.md"]
+    if changes:
+        rows += [f'- name: "{changes[1]}"', f"  href: {changes[0]}.md"]
     if with_builtins:
         rows += ["- name: \"Lua's own functions\"", f"  href: {BUILTINS}.md"]
     return "\n".join(rows) + "\n"
 
 
-def files(doc, builtins, names, site):
+def files(doc, builtins, names, site, gone=()):
     """({path: text}, [notes for the build's log]). builtins and names are None for a mod without Lua of its own:
-    names are the dotted names of Lua's own functions that aren't entries of doc."""
+    names are the dotted names of Lua's own functions that aren't entries of doc. gone: [(old key, new form)], the
+    calls of older versions that have other names now."""
     check(doc)
     ids = script_calls.anchors(doc)
     all_pages = pages(doc)
     out, notes = {}, []
     found = [links(doc, n, all_pages, ids) for n in range(len(doc.sections))]
+    rows = gone_rows(doc, names, gone)
     for page in all_pages:
-        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site, found[page.n])
+        out[f"lua/{page.slug}.md"] = page_md(doc, page, ids, site, found[page.n], {} if page.old else rows)
         if page.section.module == script_calls.CORE and not page.purpose:
             notes.append(f"no line in CORE_PAGES for the table {page.slug}")
         for m, entry in page.entries:
@@ -650,6 +710,9 @@ def files(doc, builtins, names, site):
         out[f"lua/{BUILTINS}.md"], listed, missing = builtins_md(doc, builtins, names, site)
         if missing:
             notes.append(f"{len(missing)} not described: {', '.join(missing)}")
-    out["lua.md"] = overview_md(doc, all_pages, ids, site, listed)
-    out["lua/toc.yml"] = toc_yml(all_pages, builtins is not None)
+    out["lua.md"] = overview_md(doc, all_pages, ids, site, listed, rows)
+    changes = WORDS[doc.format].changes if rows else None
+    if changes:
+        out[f"lua/{changes[0]}.md"] = changes_md(doc, rows, site)
+    out["lua/toc.yml"] = toc_yml(all_pages, builtins is not None, changes)
     return out, notes

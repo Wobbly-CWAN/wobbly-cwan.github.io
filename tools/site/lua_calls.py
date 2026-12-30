@@ -24,6 +24,9 @@ DOCS = "docs"
 CALLS, BUILTINS = "script-calls.md", "lua-builtins.md"
 # Calls with no module in their name.
 BARE = ("require", "wait", "use")
+# Calls of older versions that have another name: a heading line, then "old key<tab>new form". Over a limit: not used.
+OLD_NAMES = "old-names.tsv"
+MAX_OLD_BYTES, MAX_OLD_ROWS = 64 * 1024, 500
 
 
 def read(source, path):
@@ -48,6 +51,39 @@ def own_names(names, doc):
     """The names of Lua's own functions: what a pack can call that isn't an entry of the file."""
     keys = {e.key for s in doc.sections for e in s.entries}
     return [n for n in calls(names) if n not in keys]
+
+
+def old_names(source):
+    """([(old key, new form)], [notes]) of docs/old-names.tsv. No file: no list. It never stops the build."""
+    name = f"{DOCS}/{OLD_NAMES}"
+    try:
+        with open(os.path.join(source, DOCS, OLD_NAMES), "rb") as f:
+            data = f.read(MAX_OLD_BYTES + 1)
+    except FileNotFoundError:
+        return [], []
+    except OSError:
+        return [], [f"{name}: can't be read, not used"]
+    if len(data) > MAX_OLD_BYTES:
+        return [], [f"{name}: over {MAX_OLD_BYTES // 1024} KB, not used"]
+    try:
+        lines = data.decode("utf-8-sig").replace("\r", "").rstrip("\n").split("\n")[1:]
+    except UnicodeDecodeError:
+        return [], [f"{name}: not UTF-8, not used"]
+    if len(lines) > MAX_OLD_ROWS:
+        return [], [f"{name}: over {MAX_OLD_ROWS} rows, not used"]
+    rows, notes, seen = [], [], set()
+    for number, line in enumerate(lines, 2):
+        cells = line.split("\t")
+        if len(cells) != 2 or not all(c.strip() for c in cells):
+            notes.append(f"{name}:{number}: not two texts with one tab between them, skipped")
+        elif not script_calls.KEY.match(cells[0].removeprefix("event ")):
+            notes.append(f"{name}:{number}: the old key isn't a name, skipped")
+        elif cells[0] in seen:
+            notes.append(f"{name}:{number}: the old key was there before, skipped")
+        else:
+            seen.add(cells[0])
+            rows.append((cells[0], cells[1].strip()))
+    return rows, notes
 
 
 # ---------------------------------------------------------------- the files
@@ -105,8 +141,10 @@ def build(source, tag, kept, manuals):
     doc, builtins, shown, why = load(source, tag, kept)
     site = lua_pages.Site(REPO, shown, DOCS, "Lua calls", "WobblyScript's own calls", "wobblyscript-lua",
                           players_page(manuals or os.devnull, shown), why, tag.removeprefix("v"))
-    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site)
-    return found, notes, shown, why
+    # The list is the release's own: with the kept copy shown there is none.
+    gone, old_notes = old_names(source) if not why else ([], [])
+    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site, gone=gone)
+    return found, notes + old_notes, shown, why
 
 
 def write(found, out):

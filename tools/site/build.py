@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 import chrome  # noqa: E402
 import guide  # noqa: E402
 import manual  # noqa: E402
+import versions  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 TWIN = "-IL2CPP"
@@ -1121,13 +1122,15 @@ OLD_LINE = re.compile(r"mod-development/reference/(?:mods/)?[^/]+/[0-9]+\.[0-9]+
 
 def sitemap(out, root_url):
     """Every page in the output. Not the not-found page, DocFX's toc.html menus or its _*.html include fragments,
-    nor the reference's older versions, which ask not to be indexed."""
+    nor the reference's older versions and the pages that only send the reader on, which ask not to be indexed."""
+    calls = versions.set_path("wobblyscript") + "/"
+    moved = {calls + name for name in versions.moved(out, calls)}
     found = []
     for folder, _, files in os.walk(out):
         for name in files:
             if name.endswith(".html") and name not in ("404.html", "toc.html") and not name.startswith("_"):
                 rel = os.path.relpath(os.path.join(folder, name), out).replace(os.sep, "/")
-                if OLD_LINE.match(rel):
+                if OLD_LINE.match(rel) or rel in moved:
                     continue
                 found.append(rel[:-len("index.html")] if name == "index.html" else rel)
     urls = "".join(f"<url><loc>{e(root_url + rel)}</loc></url>\n" for rel in sorted(found))

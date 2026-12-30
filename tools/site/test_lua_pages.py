@@ -272,6 +272,33 @@ class Second(unittest.TestCase):
         self.assertNotIn("May be nil.", made(second(member("clock.now() -> {a: x | nil}")))["lua/clock.md"])
 
 
+class Gone(unittest.TestCase):
+    """Calls of older versions that have other names, with invented ones."""
+    rows = [("horn.blow", "lamp:flash()"), ("clock.stop", "gone"), ("clock.now", "clock.time()"),
+            ("event horn_blown", "event lamp.lit")]
+
+    def doc(self):
+        return second(member("clock.now() -> number"))
+
+    def test_gone(self):
+        with words(changes=("other", "Other names")):
+            found = lua_pages.files(self.doc(), None, None, site, gone=self.rows)[0]
+        page, overview = found["lua/other.md"], found["lua.md"]
+        self.assertEqual(ids(page), ["from-clock", "from-events", "from-horn"])
+        self.assertIn("<tr><td><code>horn.blow</code></td><td>lamp:flash()</td></tr>", page)
+        for ident, table in (("horn.blow", "horn"), ("event-horn_blown", "events"), ("clock.stop", "clock")):
+            self.assertIn(f'<dt id="{ident}"><a href="lua/other.md#from-{table}">', overview)
+        self.assertIn('id="from-clock"', found["lua/clock.md"])  # a page that stays
+        self.assertNotIn("clock.time()", page + overview + found["lua/clock.md"])  # its call is still there
+        self.assertIn("  href: other.md", found["lua/toc.yml"])
+
+    def test_as_before(self):
+        before = made(self.doc())
+        with words(changes=("other", "Other names")):
+            self.assertEqual(made(self.doc()), before)
+        self.assertEqual(lua_pages.files(self.doc(), None, None, site, gone=self.rows)[0], before)
+
+
 class Signature(unittest.TestCase):
     def test_signature(self):
         doc = kept()[0]

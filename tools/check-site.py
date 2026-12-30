@@ -188,6 +188,23 @@ for name in sorted(os.listdir(toolkit)):
     if name.startswith("ModdingToolkit.") and name.endswith(".html") and listed[name] != 1:
         errors.append(f"search index: {listed[name]} entries for {name}")
 
+# The pages that only send the reader on (moved.py): {file: where it leads in the latest version, or ""}. They have no
+# navigation and no frame of their own. Each link leads to a file, with its heading.
+calls_path = versions.set_path("wobblyscript") + "/"
+moved = {os.path.join(site, *calls_path.strip("/").split("/"), *name.split("/")): where
+         for name, where in versions.moved(site, calls_path).items()}
+for path in moved:
+    with open(path, encoding="utf-8") as f:
+        found = re.search(r'<meta http-equiv="refresh" content="0; url=([^"]*)">', f.read())
+    where, _, heading = html.unescape(found[1]).partition("#") if found else ("", "", "")
+    target = os.path.normpath(os.path.join(os.path.dirname(path), unquote(where)))
+    if not where or not os.path.isfile(target):
+        errors.append(f"{path}: leads to no page")
+    elif heading:
+        with open(target, encoding="utf-8") as f:
+            if f'id="{heading}"' not in f.read():
+                errors.append(f"{path}: {where} has no {heading!r}")
+
 # One navigation for Mod Development: a single list, on every page of the section, each page in it exactly once.
 section = os.path.join(site, "mod-development")
 tocs = sorted(os.path.relpath(os.path.join(r, f), site).replace(os.sep, "/")
@@ -224,8 +241,10 @@ else:
         for f in files:
             if not f.endswith(".html") or f == "toc.html" or f.startswith("_") or old_line.match(root):
                 continue
-            nav_pages += 1
             path = os.path.join(root, f)
+            if path in moved:
+                continue
+            nav_pages += 1
             rel = os.path.relpath(path, section).replace(os.sep, "/")
             text = open(path, encoding="utf-8").read()
             if in_nav[rel] != 1:
@@ -266,6 +285,9 @@ for source in sources:
             if (versions.NOINDEX in text) != bool(number) or ('class="alert alert-warning cwan-old"' in text) != bool(number):
                 errors.append(f"{path}: the noindex tag and the notice belong on older versions, and only there")
         if number:
+            latest = os.path.join(site, *recorded[source["id"]][0]["path"].strip("/").split("/"))
+            errors += [f"versions: {line['path']}{name}: the latest has no page of that name" for name in sorted(found)
+                       if name.startswith("lua/") and not os.path.isfile(os.path.join(latest, *name.split("/")))]
             old_folders.append(line["path"])
             print(f"{source['id']} {line['line']}: {len(found)} pages ({line['tag']})")
 for root, _, _ in os.walk(os.path.join(site, "mod-development", "reference")):
@@ -293,7 +315,8 @@ else:
     except (OSError, script_calls.Refused):
         doc = script_calls.parse(open("data/script-calls/WobblyScript/script-calls.md", "rb").read())
     on_disk = {f"{folder}{os.sep}{f}": open(os.path.join(folder, f), encoding="utf-8").read()
-               for f in sorted(os.listdir(folder)) if f.endswith(".html") and f != "toc.html"}
+               for f in sorted(os.listdir(folder)) if f.endswith(".html") and f != "toc.html"
+               and f"lua/{f}" not in versions.moved(site, versions.set_path("wobblyscript") + "/")}
     lua_texts = {page: text, **on_disk}
 
     def article_ids(source):

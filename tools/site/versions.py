@@ -29,6 +29,7 @@ LINE = re.compile(r"[0-9]+\.[0-9]+")
 MARKER = "<!-- cwan:toc-top -->"
 CHARSET = '<meta charset="utf-8">'
 ARTICLE = re.compile(r"<article[^>]*>")
+MOVED = re.compile(r'<meta name="cwan-moved" content="([^"]*)">')
 NOINDEX = '<meta name="robots" content="noindex">'
 # What the output of an older line is made from, besides its tag.
 INPUTS = ("templates", "overwrite", "docfx.json", "filterConfig.yml", "global.json", ".config", "toc.yml",
@@ -169,8 +170,22 @@ def record(sets, built):
 
 
 # ---------------------------------------------------------------- the control and the notice
+def moved(site, path):
+    """{page: where it leads inside this line, or ""} of the pages that only send the reader on (moved.py)."""
+    folder = os.path.join(site, *path.strip("/").split("/"), "lua")
+    found = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".html"):
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                stub = MOVED.search(f.read(1000))
+            if stub:
+                found[f"lua/{name}"] = html.unescape(stub[1])
+    return found
+
+
 def pages(site, path):
-    """The pages of one line, as paths inside it. The latest line's folder holds the older ones: left out."""
+    """The pages of one line, as paths inside it. The latest line's folder holds the older ones: left out, like the
+    pages that only send the reader on."""
     found = set()
     top = os.path.join(site, *path.strip("/").split("/"))
     for folder, folders, files in os.walk(top):
@@ -179,7 +194,7 @@ def pages(site, path):
         for name in files:
             if name.endswith(".html") and name != "toc.html" and not name.startswith("_"):
                 found.add(os.path.relpath(os.path.join(folder, name), top).replace(os.sep, "/"))
-    return found
+    return found - set(moved(site, path))
 
 
 def fallback(page, there):
@@ -202,18 +217,20 @@ def link(here, path, page):
 
 def control(here, page, current, found):
     links = []
-    for other, there in found:
-        target = page if page in there else fallback(page, there)
+    for other, there, away in found:
+        target = page if page in there else away.get(page) or fallback(page, there)
         mark = ' aria-current="true"' if other is current else ""
         links.append(f'<a href="{link(here, other["path"], target)}"{mark}>{html.escape(version(other["tag"]))}</a>')
     return (f'<details class="cwan-versions"><summary>Version {html.escape(version(current["tag"]))}</summary>'
             f'{"".join(links)}</details>')
 
 
-def notice(here, page, title, current, latest, there):
+def notice(here, page, title, current, latest, there, away):
     newest = html.escape(version(latest["tag"]))
     if page in there:
         target, words = page, f"this page in {newest}"
+    elif away.get(page):
+        target, words = away[page], "what these calls are called now"
     else:
         target, words = fallback(page, there), f"go to {newest}"
     return (f'<div class="alert alert-warning cwan-old" role="note">This is {html.escape(title)} '
@@ -224,7 +241,7 @@ def notice(here, page, title, current, latest, there):
 def stamp_page(text, here, page, title, current, found):
     """The page with the control, and when it is an older line's, the notice and noindex. None when it has no
     place for them."""
-    latest, there = found[0]
+    latest, there, away = found[0]
     old = current is not latest
     if MARKER not in text or (old and (CHARSET not in text or not ARTICLE.search(text))):
         return None
@@ -234,7 +251,7 @@ def stamp_page(text, here, page, title, current, found):
     if old:
         text = text.replace(CHARSET, CHARSET + NOINDEX, 1)
         # Inside the article: DocFX's styles hide an alert that sits beside it.
-        banner = notice(here, page, title, current, latest, there)
+        banner = notice(here, page, title, current, latest, there, away)
         text = ARTICLE.sub(lambda found: found[0] + banner, text, count=1)
     return text
 
@@ -246,8 +263,8 @@ def stamp(site, root=ROOT):
         titles = {s["id"]: s["title"] for s in json.load(f)}
     count = 0
     for entry in sets:
-        found = [(one, pages(site, one["path"])) for one in entry["lines"]]
-        for current, mine in found:
+        found = [(one, pages(site, one["path"]), moved(site, one["path"])) for one in entry["lines"]]
+        for current, mine, _ in found:
             for page in sorted(mine):
                 here = current["path"] + page
                 path = os.path.join(site, *here.split("/"))
