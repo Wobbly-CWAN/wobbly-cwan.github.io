@@ -566,6 +566,18 @@ class ConsoleAndSearchTest(unittest.TestCase):
         self.assertEqual(len(build.command_warnings(groups, {"A": {"version": "1.0.1"}})), 1)
 
 
+class FriendsPageTest(unittest.TestCase):
+    def test_page_and_empty_slots(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        pages = build.Pages(build.Site(tmp), {}, {}, "", {}, "1")
+        page = pages.friends_page()
+        self.assertIn('<a href="#crossplay-or-steam-workshop">', page)
+        self.assertIn('<h2 id="crossplay-or-steam-workshop">', page)
+        for gone in ("{check:", "{pic:", "<figure", "`"):
+            self.assertNotIn(gone, page)
+
+
 class HomeWordsTest(unittest.TestCase):
     def test_home_words(self):
         out = tempfile.mkdtemp()

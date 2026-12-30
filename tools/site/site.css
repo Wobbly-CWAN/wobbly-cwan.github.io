@@ -120,6 +120,7 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan main .wcard{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
 .cwan .pic{width:100%;height:auto;object-fit:cover;border-bottom:3px solid var(--line)}
 .cwan .pic:where(:not(.gpic .pic)){aspect-ratio:16/9}   /* guide pictures keep their own shape, reserved before they load */
+.cwan main .wcard.friends{margin-top:22px}
 .cwan .steps .pic,.cwan .wcard .pic{object-position:left top}
 .cwan .collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--line)}
 .cwan .collage img{width:100%;height:100%;min-height:0;object-fit:cover}

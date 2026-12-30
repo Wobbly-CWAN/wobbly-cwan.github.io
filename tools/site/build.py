@@ -136,6 +136,7 @@ def listed_mods(meta, config):
 
 HOWTO_LINES, HOWTO_LENGTH = 8, 160
 TOOLKIT = ("ModdingToolkit", "ModdingToolkit" + TWIN)
+PLAY_TOGETHER = ("HostTools", "WobblyScript")  # their pages link to /friends/
 ONLINE = {"host": "Online: only the host needs it.", "everyone": "Online: everyone in the game needs it.",
           "local": "Online: it only changes your own game."}
 
@@ -585,7 +586,8 @@ class Pages:
 <p id="gp-note" class="sub" hidden>On PC Game Pass the game is always the newest version ({newest}).</p>
 </div>
 <p id="help-console" hidden>For commands, see <a href="../console/">Console and commands</a>.</p>
-<div id="empty" hidden><p id="empty-text">No mods match</p><p>For commands, see <a href="../console/">Console and commands</a>.</p><button type="button" class="btn" id="reset">Clear filters</button></div>
+<p id="help-friends" hidden>To play online with others, see <a href="../friends/">Play with friends</a>.</p>
+<div id="empty" hidden><p id="empty-text">No mods match</p><p>For commands, see <a href="../console/">Console and commands</a>. To play online with others, see <a href="../friends/">Play with friends</a>.</p><button type="button" class="btn" id="reset">Clear filters</button></div>
 <div class="grid tiles">
 {cards}
 <a class="card yours" href="../mod-development/#get-listed"><span class="plus" aria-hidden="true">+</span><h2>Yours?</h2><p>Made a mod? Get it listed here.</p></a>
@@ -680,6 +682,8 @@ class Pages:
             if mod["toolkit"]:
                 use += (f'\n<p>F2 opens the mods menu. F6 opens the <a href="{rel}console/">console</a>, '
                         'where you type commands.</p>')
+        if mod["id"] in PLAY_TOGETHER:
+            use += f'\n<p>To play online with others, see <a href="{rel}friends/">Play with friends</a>.</p>'
         by = by_line(mod["authors"])
         by = f'<p class="by">{e(by)}</p>' if by else ""
         main = f"""<section class="detail"><div class="wrap">
@@ -942,6 +946,88 @@ class Pages:
         return self.document("../", "console", "Console and commands: CWAN for Wobbly Life",
                              "How to open the console in Wobbly Life with mods, and the commands you can type.", main)
 
+    def friends_picture(self, slot, alt):
+        """A picture slot of /friends/: the Custom Game window from the catalog, the others from data/site.yml. Empty
+        slots show nothing."""
+        if slot == "custom-game-window":
+            shots = self.index.get("WobblyScript", {}).get("screenshots") or []
+            source = os.path.join(self.media, shots[3]) if len(shots) > 3 else None  # the fourth one shows the window
+        else:
+            name = (self.config.get("friends_pictures") or {}).get(slot)
+            source = os.path.join(ROOT, "media", "friends", name) if name else None
+        if not source or not os.path.isfile(source):
+            print(f"note: friends picture {slot} missing")
+            return ""
+        picture = self.site.picture(source, "friends", "(max-width:760px) 100vw, 720px", alt, cls="pic", rel="../")
+        return f'<figure class="gpic">{picture}</figure>'
+
+    def friends_page(self):
+        custom_game = self.friends_picture("world-custom-game", "The World page with the Custom Game button")
+        window = self.friends_picture("custom-game-window",
+                                      "The Custom Multiplayer Game window, with the settings of the installed mods")
+        code_host = self.friends_picture("invite-code-host", "The screen with the invite code")
+        code_friend = self.friends_picture("invite-code-friend", "The screen where a friend types the invite code")
+        main = f"""<section class="guide"><div class="wrap mbody">
+<h1>Play with friends</h1>
+<p class="intro">You host the game on your PC and your friends join you. With most mods, only you need to install anything.</p>
+<h2>Who can join?</h2>
+<div class="mtable"><table>
+<tr><th>Your friend plays on</th><th>Can they join your modded game?</th></tr>
+<tr><td>PC, Steam</td><td>Yes, if you both <a href="#crossplay-or-steam-workshop">start the game the same way</a>. We tested this with two PCs connected directly. Steam invites and the list of games aren't tested yet.</td></tr>
+<tr><td>PC Game Pass</td><td>Yes, with an invite code, if you host with Crossplay. Tested with two PCs in one home.</td></tr>
+<tr><td>Xbox, PlayStation, Switch</td><td>We think they can join if you host with Crossplay, but we haven't been able to test it yet. Console players have joined a game hosted on PC Game Pass. If you try it, <a href="{DISCUSSIONS}">tell us how it went</a>.</td></tr>
+</table></div>
+<p>Everyone needs the same version of the game.</p>
+<h2>What to install</h2>
+<ul>
+<li><b>You, the host:</b> <a href="../install/">CWAN</a> and the mods you want. <a href="../mods/hosttools/">Host Tools</a> adds games with up to 16 players (split-screen players count) and a Server window to kick and ban players.</li>
+<li><b>Your friends:</b> nothing, for most mods. That includes Host Tools and Tag.</li>
+<li><b>Everyone:</b> <a href="../mods/helicopterdoors/">Helicopter Doors</a> and <a href="../mods/playableareaexpansion/">Playable Area Expansion</a>, if you use them. Consoles can't have mods, so leave these two out when a console friend joins.</li>
+</ul>
+<h2 id="crossplay-or-steam-workshop">Crossplay or Steam Workshop?</h2>
+<p>On Steam, the game can start in two ways. Players who started it in different ways most likely can't join each other.</p>
+<ul>
+<li><b>Crossplay</b> has invite codes and lets in friends who aren't on Steam. Choose this one if you don't know what your friends play on.</li>
+<li><b>Steam Workshop</b> is for Steam players only. It has no invite codes.</li>
+</ul>
+<p>You choose with the small arrow next to Play in CWAN. Your friends on Steam choose when Steam asks: "Play Crossplay" or "Play Steam Workshop". On PC Game Pass there's nothing to choose.</p>
+<h2>Start a game</h2>
+<p>With Host Tools:</p>
+<ol>
+<li>Start the game from CWAN.</li>
+<li>In the main menu, choose <b>World</b>, then <b>Custom Game</b>.{custom_game}</li>
+<li>Set <b>Max players</b>.</li>
+<li>Tick <b>Friends only</b> to hide your game from the list of games. With Crossplay, anyone who has the invite code can still join, so give it only to people you know.</li>
+<li>Press <b>Start</b>, then choose your world and your character.{window}</li>
+<li>Invite your friends:
+<ul>
+<li><b>Crossplay:</b> once you're in your world, the game shows you an invite code.{code_host} Send it to your friends. They type it in on the screen where they join a game.{code_friend}</li>
+<li><b>Steam Workshop:</b> invite them through Steam, as in the normal game.</li>
+</ul></li>
+</ol>
+<p>Without Host Tools, use the game's own <b>Host</b> button, for up to 4 players. The Custom Game button only shows when you have a mod that uses it, such as Host Tools or WobblyScript.</p>
+<p><b>On PC Game Pass,</b> CWAN doesn't have Host Tools yet. You can install it by hand from <a href="{chrome.ORG}/HostTools#pc-game-pass">its GitHub page</a>.</p>
+<h2>Play Tag</h2>
+<p>Install <a href="../mods/wobblyscript/">WobblyScript</a>. In the Custom Game window, choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
+<h2>Kick or ban a player</h2>
+<p>With Host Tools, press <b>F8</b> to open the Server window.</p>
+<ul>
+<li><b>Kick</b> (under Players) removes a player from the game. They can come back.</li>
+<li><b>Ban</b> (under Players) removes everyone on that PC and keeps that player's account out until you unban it.</li>
+<li><b>Close joins</b> stops new players from joining. It switches off when your game ends, so turn it on again next time.</li>
+</ul>
+<p>Bans count in every world you host on this PC. A ban made with Crossplay doesn't count with Steam Workshop, and the other way round. Banning a console player should work the same, but it isn't tested yet.</p>
+<h2>Is there a dedicated server?</h2>
+<p>No, Wobbly Life doesn't have one. Your game is the server, so your PC has to stay on with the game open.</p>
+<p>When you quit, the game ends for everyone, and another player can't take over. Your friends should go back to their main menu with their own progress saved. We haven't tested that part yet.</p>
+<p>Host Tools keeps your settings and bans for next time.</p>
+<h2>What we've tested</h2>
+<p>Kicking, banning and Tag are tested, with two PCs in one home.</p>
+<p>When you host from Steam, these aren't tested yet: playing over the internet, Steam invites, more than one other PC, a full game of 16, and console players. We expect most of this to work, but try it with one friend first.</p>
+</div></section>"""
+        return self.document("../", "friends", "Play with friends: CWAN for Wobbly Life",
+                             "How to host a modded Wobbly Life game, who can join, and what to install.", main)
+
     def not_found_page(self, base):
         """GitHub serves this at any depth, so its links start at the site root."""
         main = f"""<section class="lost"><div class="wrap">
@@ -1000,6 +1086,7 @@ class Pages:
 <li>{pick}<h3><span class="num">2</span>Pick your mods</h3><p>Press Install on the ones you like, then Apply changes.</p></li>
 <li>{play}<h3><span class="num">3</span>Press Play</h3><p>The game starts with your mods.</p></li>
 </ol>
+<a class="wcard friends" href="friends/"><h3>Play with friends</h3><p>You host on your PC. With most mods, your friends don't need to install anything.</p></a>
 <div class="getit"><div class="dlbox">{download}</div><a class="btn big" href="install/">Step by step guide</a></div>
 </div></section>
 
@@ -1110,6 +1197,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     site.write("parents/index.html", pages.parents_page())
     site.write("contact/index.html", pages.contact_page())
     site.write("console/index.html", pages.console_page())
+    site.write("friends/index.html", pages.friends_page())
     base = f"/{base.strip('/')}/".replace("//", "/")
     site.write("404.html", pages.not_found_page(base))
     site.write("sitemap.xml", sitemap(out, config["site_url"].rstrip("/") + base))

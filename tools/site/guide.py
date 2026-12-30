@@ -169,6 +169,7 @@ SECTIONS = [
 <ul>
 <li>F2 opens the mods menu, which lists every mod with settings.</li>
 <li>F6 opens the <a href="../console/">console</a>, where you can type commands.</li>
+<li>To play online with others, see <a href="../friends/">Play with friends</a>.</li>
 <li>Each mod's page on the <a href="../mods/">Mods page</a> says how to use it.</li>
 </ul>"""),
     ("update", False, """<ol>
