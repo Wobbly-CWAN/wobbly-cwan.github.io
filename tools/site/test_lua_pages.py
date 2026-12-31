@@ -160,7 +160,7 @@ class Set(unittest.TestCase):
 
     def test_module_page(self):
         found = made(fixture("gate", "good-basic.md"))
-        for wanted in ("use(&quot;test.thing&quot;, 1)", "Needs test.thing", "cwan-mark-everyone"):
+        for wanted in ("use(&quot;test.thing&quot;, 1)", "Needs test.thing"):
             self.assertIn(wanted, found["lua/test.thing.md"])
         self.assertIn('<h3 id="test.thing-1"', found["lua.md"])
 
@@ -223,9 +223,9 @@ class Second(unittest.TestCase):
                      member("lamp.watts -> number", "needs: test.paint"))
         page = made(doc)["lua/lamp.md"]
         line = re.sub(r"<[^>]+>", "", facts_of(page, "lamp.color"))
-        self.assertEqual(line, "Read: Everyone · Set: Host Needs cheats · Needs test.paint · Since 1.0.0")
+        self.assertEqual(line, "Read · Set: Needs cheats · Needs test.paint · Since 1.0.0")
         line = re.sub(r"<[^>]+>", "", facts_of(page, "lamp.watts"))
-        self.assertEqual(line, "Everyone · Read only · Since 1.0.0 · Needs test.paint")
+        self.assertEqual(line, "Read only · Since 1.0.0 · Needs test.paint")
 
     def test_cheats(self):
         entries = [cls("lamp"), member("lamp.color -> color", "set: host", "cheats: on")]
@@ -353,6 +353,34 @@ class Writing(unittest.TestCase):
         for path in ("lua.md", "lua/a.md"):
             for tag in ("<blockquote", "<ol", "<hr", "<ul"):
                 self.assertNotIn(tag, found[path])
+
+    def test_marks(self):
+        """Only an entry that isn't the same for players without mods has a mark, and a banner on its page."""
+        found = made(second(member("a.one()", mark="host"), member("a.two()"), member("a.three()", mark="modded-only")))
+        page = found["lua/a.md"]
+        self.assertEqual(page.count('class="cwan-nomods"'), 1)
+        self.assertLess(page.index('<h3 id="a.three"'), page.index('class="cwan-nomods"'))
+        self.assertEqual(found["lua.md"].count(">modkit-only</span>"), 1)
+        for path in ("lua.md", "lua/a.md"):
+            self.assertNotRegex(found[path], "cwan-mark-(everyone|host)")
+        self.assertNotIn("less without mods", found["lua.md"])
+        self.assertNotIn("What the marks", made(second(member("a.one()")))["lua/a.md"])
+
+    def test_kept_intro(self):
+        """The intro doesn't explain a mark that isn't shown."""
+        overview = made(*kept())["lua.md"]
+        self.assertNotIn("A call marked", overview)
+        self.assertIn("Only the host's PC runs packs. A player handle", overview.replace("&#x27;", "'"))
+
+    def test_marks_of_a_field(self):
+        """When only setting a field differs, the mark and the banner say so."""
+        page = made(second(cls("lamp"), member("lamp.color -> color", "set: modded-only"),
+                           *(member(f"lamp:go{n}()") for n in range(3))))["lua/lamp.md"]
+        self.assertIn("Setting this doesn&#x27;t work for players who join without mods", page)
+        table = page.split("<table", 1)[1].split("</table>", 1)[0]
+        self.assertIn('Set: <span class="cwan-mark cwan-mark-modded-only">', table)
+        self.assertEqual(table.count("cwan-mark"), 2)
+        self.assertNotIn("<td></td>", table)
 
     def test_one_block(self):
         for path, text in markdown_of(made(*kept())).items():

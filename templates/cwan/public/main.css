@@ -97,9 +97,9 @@ body[data-yaml-mime=ManagedReference] article dl{color:inherit}
 
 /* the Lua calls pages (tools/site/lua_pages.py). A mark is always a word; the border only repeats it. */
 .cwan-mark{display:inline-block;font:700 .78rem/1 system-ui,sans-serif;border-radius:999px;padding:5px 10px;color:var(--ink);background:var(--panel);border:2px solid var(--soft);white-space:nowrap;vertical-align:middle}
-.cwan-mark-everyone{border-color:var(--yes)}
-.cwan-mark-everyone-less{border-color:var(--yes);border-style:dashed}
-.cwan-mark-modded-only{border-color:var(--blue)}
+.cwan-mark-everyone-less{border-color:var(--exp);border-style:dashed}
+.cwan-mark-modded-only{border-color:var(--exp)}
+.cwan-nomods{border:2px solid var(--exp);border-radius:12px;background:var(--band);padding:.6rem .8rem}
 .cwan-mark-cheats{border-color:var(--exp)}
 .cwan-mark+.cwan-mark{margin-left:.25rem}
 .cwan-class h1,.cwan-class h3>code{overflow-wrap:anywhere}
@@ -124,7 +124,7 @@ body[data-yaml-mime=ManagedReference] article dl{color:inherit}
 article [id]{scroll-margin-top:76px}
 .cwan-jump{margin:0 0 1.25rem}
 .cwan-jump>dt{font-weight:400;margin:.7rem 0 0;padding:.1rem .4rem;margin-left:-.4rem;border-radius:8px}
-.cwan-jump>dt>.cwan-mark{margin-left:.4rem}
+.cwan-jump>dt>.cwan-mark,.cwan-calls .cwan-mark{margin-left:.4rem}
 .cwan-jump>dd{margin:.15rem 0 0}
 .cwan-jump>dt:target,.cwan-jump>dt:target+dd,.cwan-names a:target{background:var(--band)}
 .cwan-jump>dt:target+dd{margin-left:-.4rem;padding:.1rem .4rem;border-radius:8px}

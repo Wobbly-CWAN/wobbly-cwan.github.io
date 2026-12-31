@@ -364,13 +364,13 @@ else:
     if 'id="who-a-call-works-for"' not in text:
         errors.append(f"{page}: id=\"who-a-call-works-for\" is missing")
     legend = text.split('class="cwan-lua')[0].split('id="who-a-call-works-for"')[-1]
-    errors += [f"{page}: the legend lacks {word!r}" for word in ("Everyone", "Everyone, less", "Modded only", "Host")
-               if f"<strong>{word}</strong>" not in legend]
+    if "<strong>modkit-only</strong>" not in legend:
+        errors.append(f"{page}: the legend lacks 'modkit-only'")
     if any(e.cheats for s in doc.sections for e in s.entries) and "<strong>Needs cheats</strong>" not in legend:
         errors.append(f"{page}: the legend lacks 'Needs cheats'")
     for p, source in lua_texts.items():
         errors += [f"{p}: unknown mark {m!r}" for m in sorted(
-            set(re.findall(r'class="cwan-mark cwan-mark-([^"]*)"', source)) - set(script_calls.MARKS) - {"cheats"})]
+            set(re.findall(r'class="cwan-mark cwan-mark-([^"]*)"', source)) - set(lua_pages.MARK_WORDS) - {"cheats"})]
 
     def named(items, name):
         for item in items:

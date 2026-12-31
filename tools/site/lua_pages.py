@@ -4,9 +4,9 @@
 
 "lua.md" is the overview: every page with its one line, every entry with its first line. "lua/<page>.md" is one
 page per table of WobblyScript's own calls (log, player, ...) or per module of a mod, built like a C# class page:
-a heading per kind, then per entry its name, who it works for, the first line, the call as written, its
-parameters and returns, and the rest of the text. "lua/lua-builtins.md" is Lua's own functions, "lua/toc.yml" the
-set's list for mod-development/toc.yml.
+a heading per kind, then per entry its name, what doesn't work without mods, the first line, the call as
+written, its parameters and returns, and the rest of the text. "lua/lua-builtins.md" is Lua's own functions,
+"lua/toc.yml" the set's list for mod-development/toc.yml.
 
 A file of the second format can also have classes. Each has a page of its own, lua/<class key>.md, with what
 belongs to it.
@@ -47,7 +47,11 @@ CORE_PAGES = {
 KINDS = (("field", "all-fields", "Fields"), ("function", "all-functions", "Functions"),
          ("method", "all-methods", "Methods"), ("event", "all-events", "Events"))
 TABLE_FROM = 4  # a page with this many entries starts with a table of them
-MARK_WORDS = {"everyone": "Everyone", "everyone-less": "Everyone, less", "modded-only": "Modded only", "host": "Host"}
+# Only what differs for players without mods gets a mark: "everyone" and "host" both mean there is no difference.
+MARK_WORDS = {"everyone-less": "less without mods", "modded-only": "modkit-only"}
+# The banner's text. "This" is "Setting this" when only setting a field differs.
+BANNERS = {"modded-only": "{This} doesn't work for players who join without mods. They need ModdingToolkit on their own PC.",
+           "everyone-less": "{This} shows less to players who join without mods. The text below says what is missing."}
 CHEATS = '<span class="cwan-mark cwan-mark-cheats">Needs cheats</span>'
 # What a page says that depends on the file's format. events: the line above the events ({on} is events.on). example:
 # a line of code under each event ({name}, {args}). tables: lines of CORE_PAGES that differ. changes: (slug, title) of
@@ -64,6 +68,8 @@ FRAME_IDS = ("main", "search", "search-query", "search-results", "toc", "breadcr
              "not-described-yet", "lua-calls", "who-a-call-works-for")
 PAGE_TAGS = manual.BODY_TAGS | {"span", "dl", "dt", "dd", "figure", "figcaption", "img", "video", "source"}  # the last five: previews.py
 ARG = re.compile(r"(\.\.\.|[A-Za-z_][A-Za-z0-9_]*)(\??): (\S.*)\Z", re.S)
+# A sentence of a section's intro about a mark the pages don't show: "A call marked `host` changes nothing ...".
+UNSHOWN = re.compile(r"A call marked `(?:host|everyone)` [^.`]*\.[ ]?")
 SENTENCE = re.compile(r"(.+?[.!?])(?=\s|\Z)", re.S)
 
 # slug: the file's name. name: the h1 and the list entry. n: the section's number in the file.
@@ -305,27 +311,42 @@ def parameters_html(entry, form, found, here):
 
 # ---------------------------------------------------------------- the parts of a page
 def mark(word):
-    return f'<span class="cwan-mark cwan-mark-{word}">{MARK_WORDS[word]}</span>'
+    return f'<span class="cwan-mark cwan-mark-{word}">{MARK_WORDS[word]}</span>' if word in MARK_WORDS else ""
+
+
+def set_mark(entry):
+    """The mark for setting a field, when it isn't the one for reading it."""
+    return mark(entry.set_for) if entry.set_for != entry.works_for else ""
+
+
+def banner(entry):
+    """The box under an entry's facts line, when the entry isn't the same for players without mods."""
+    said = [(entry.works_for, "This")] if mark(entry.works_for) else []
+    if set_mark(entry):
+        said.append((entry.set_for, "Setting this"))
+    return "".join(f'<p class="cwan-nomods">{mark(word)} {esc(BANNERS[word].replace("{This}", this))}</p>\n'
+                   for word, this in said)
 
 
 def marks_html(entry):
     """The marks of an entry in a table or a list. A field has no cheats mark there: it is about setting it."""
     cheats = entry.cheats and entry.kind != "field"
-    return mark(entry.works_for) + (f" {CHEATS}" if cheats else "")
+    setting = f"Set: {set_mark(entry)}" if set_mark(entry) else ""
+    return "".join(f" {m}" for m in (mark(entry.works_for), setting, CHEATS if cheats else "") if m)
 
 
 def facts_line(entry, form):
-    """The line above an entry: who it works for, since when, what it needs."""
+    """The line above an entry: since when, what it needs. Who can't use it is in the banner."""
     since = f"Since {esc(entry.since)}"
     needs = [f"Needs {esc(entry.needs)}"] if entry.needs else []
-    cheats = f" {CHEATS}" if entry.cheats else ""
+    cheats = [CHEATS] if entry.cheats else []
     if form == 2 and entry.kind == "field":
         if not entry.set_for:
-            said = [mark(entry.works_for), "Read only", since] + needs
+            said = ["Read only", since] + needs
         else:
-            said = [f"Read: {mark(entry.works_for)}", f"Set: {mark(entry.set_for)}{cheats}"] + needs + [since]
+            said = (["Read", f"Set: {CHEATS}"] if cheats else ["Read and set"]) + needs + [since]
     else:
-        said = [mark(entry.works_for) + cheats, since] + needs
+        said = cheats + [since] + needs
     return " · ".join(said)
 
 
@@ -367,10 +388,10 @@ def table_html(w, page, ids):
     rows = []
     for m, entry in page.entries:
         name = short_name(entry, shown_name(entry)) if page.cls else shown_name(entry)
-        rows.append(f'<tr><td><a href="#{esc(ids[(page.n, m)])}"><code>{esc(name)}</code></a></td>'
-                    f'<td>{marks_html(entry)}</td><td>{inline_html(w, entry.first)}</td></tr>')
+        rows.append(f'<tr><td><a href="#{esc(ids[(page.n, m)])}"><code>{esc(name)}</code></a>'
+                    f'{marks_html(entry)}</td><td>{inline_html(w, entry.first)}</td></tr>')
     return ('<div class="mtable"><table class="cwan-calls"><thead class="visually-hidden"><tr><th>Name</th>'
-            '<th>Works for</th><th>What it does</th></tr></thead><tbody>\n' + "\n".join(rows)
+            '<th>What it does</th></tr></thead><tbody>\n' + "\n".join(rows)
             + '\n</tbody></table></div>\n')
 
 
@@ -382,7 +403,7 @@ def list_html(w, page, ids):
     for m, entry in page.entries:
         ident = esc(ids[(page.n, m)])
         rows.append(f'<dt id="{ident}"><a href="lua/{esc(page.slug)}.md#{ident}"><code>{esc(shown_name(entry))}'
-                    f'</code></a> {marks_html(entry)}</dt>\n<dd>{inline_html(w, entry.first)}</dd>')
+                    f'</code></a>{marks_html(entry)}</dt>\n<dd>{inline_html(w, entry.first)}</dd>')
     return '<dl class="jumplist cwan-jump">\n' + "\n".join(rows) + "\n</dl>\n"
 
 
@@ -477,9 +498,10 @@ def page_md(doc, page, ids, site, found, rows, previews=None):
         local = page.section.module.rsplit(".", 1)[-1]
         out.append(f'<p>Get it in your script with:</p>\n<div class="codewrapper"><pre><code>local {esc(local)} = '
                    f'use(&quot;{esc(page.section.module)}&quot;, {page.section.major})</code></pre></div>\n')
-        out.append(text_html(w, page.section.intro))
-    out.append('<p class="cwan-facts">The mark on each entry says who it works for. '
-               '<a href="../lua.md#who-a-call-works-for">What the marks mean</a>.</p>\n')
+        out.append(text_html(w, UNSHOWN.sub("", page.section.intro)))
+    if any(banner(e) or e.cheats for _, e in page.entries):
+        out.append('<p class="cwan-facts"><a href="../lua.md#who-a-call-works-for">'
+                   'What the marks on this page mean</a></p>\n')
     if len(page.entries) >= TABLE_FROM:
         out.append(table_html(w, page, ids))
     kinds = [kind_of(e) for _, e in page.entries]
@@ -506,7 +528,7 @@ def page_md(doc, page, ids, site, found, rows, previews=None):
                         "{args}", ", ".join(a[0] for a in args))
                     example = f'<div class="codewrapper"><pre><code>{esc(line)}</code></pre></div>\n'
             out.append(f'<h3 id="{esc(ids[(page.n, m)])}"><code>{esc(name)}</code></h3>\n'
-                       f'<div class="cwan-call">\n<p class="cwan-facts">{facts_line(entry, doc.format)}</p>\n'
+                       f'<div class="cwan-call">\n<p class="cwan-facts">{facts_line(entry, doc.format)}</p>\n{banner(entry)}'
                        f'<p>{inline_html(w, entry.first)}</p>\n'
                        f'<div class="codewrapper"><pre><code>{esc(entry.shown)}</code></pre></div>\n{example}'
                        f'{parameters_html(entry, doc.format, found, page.slug)}{text_html(w, entry.text)}'
@@ -520,17 +542,18 @@ def page_md(doc, page, ids, site, found, rows, previews=None):
 def legend(doc, site):
     mod = plain_name(doc.mod)
     field = "player field" if doc.format == 1 else "field"
-    cheats = ("- **Needs cheats**: works only while the host has cheats on in this world.\n"
+    cheats = ("**Needs cheats** is about the world, not about mods: it works only while the host has cheats on.\n\n"
               if any(e.cheats for s in doc.sections for e in s.entries) else "")
+    less = ("- **less without mods**: players who join without mods see less of it. The entry says what is missing.\n"
+            if any("everyone-less" in (e.works_for, e.set_for) for s in doc.sections for e in s.entries) else "")
     return (f"Every call, event and {field} a script pack can use in {mod} {doc.version}, one page for "
             f"each table, then the parts of Lua itself that a pack has.\n\n"
             f"## Who a call works for\n\n"
-            f"Only the host's PC runs packs. So each entry says who it works for:\n\n"
-            f"- **Everyone**: it works for players without mods the same as for the host.\n"
-            f"- **Everyone, less**: it works for them, but they see less than a player with mods. The entry says "
-            f"what is missing.\n"
-            f"- **Modded only**: only the host and players who have ModdingToolkit get it.\n"
-            f"- **Host**: it happens on the host's PC, and there is nothing for anyone to see.\n{cheats}\n"
+            f"Scripts run only on the host's PC, even when the other players have mods. The players who join don't "
+            f"need any mods. A mark shows what is different for a player without them:\n\n"
+            f"- **modkit-only**: it doesn't work for players who join without mods. They need ModdingToolkit on "
+            f"their own PC.\n"
+            f"{less}\n{cheats}"
             f"[What players without mods see and can do]({site.players}) explains this in full.\n\n"
             f"In a call's line, `name?` is an argument you can leave out and `type?` is a value that may be nil. "
             f"\"Since\" is the {mod} version that added the entry.\n")
@@ -561,7 +584,7 @@ def overview_md(doc, all_pages, ids, site, builtin_names, rows):
         if core:
             old = f" (major {section.major})" if mine and mine[0].old else ""
             out.append(f'<h2 id="{esc(script_calls.section_anchor(section))}">{esc(site.core_title)}{old}</h2>\n')
-            out.append(text_html(w, down_a_level(down_a_level(section.intro))))
+            out.append(text_html(w, down_a_level(down_a_level(UNSHOWN.sub("", section.intro)))))
         elif n == 0 or doc.sections[n - 1].module == script_calls.CORE:
             out.append('<h2 id="all-modules">Modules</h2>\n')
         for page in mine:
