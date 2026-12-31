@@ -974,15 +974,15 @@ class Pages:
 <li>Close Wobbly Life.</li>
 <li>In Steam, open your Library, right-click Wobbly Life and choose Properties. Under General, turn off Steam Cloud for this game. Then close Steam completely: choose Steam at the top left, then Exit.</li>
 <li>In CWAN's message, press "Open the backup folder". Its name starts with "steam-worlds". Keep this window open.</li>
-<li>Open a second window of the same folder and go up three folders, to the one called "Wobbly Life". It has a folder called "Save" in it. Those are your normal worlds.</li>
-<li>Rename that "Save" folder to "Save-old". Don't delete it.</li>
-<li>Make a new folder there and call it "Save". Copy everything from the backup folder into it.</li>
+<li>With that window in front, press Ctrl+N to open a second one. In the new window, press Alt and the up arrow key three times, until you are in the folder called "Wobbly Life". It has a folder called "Save" in it. Those are your normal worlds.</li>
+<li>Rename that "Save" folder to "Save-old". Don't delete it. If there is already a "Save-old", call it "Save-old-2". If Windows asks to merge the folders, choose No.</li>
+<li>In the second window, press Ctrl+Shift+N, type Save and press Enter. In the first window, press Ctrl+A, then Ctrl+C. In the second window, open the new "Save" folder and press Ctrl+V.</li>
 <li>Open Steam and start Wobbly Life from Steam. Check your worlds.</li>
 </ol>
 <p><b>Be careful in step 4:</b> on the way up you pass another "Save" folder. It holds the worlds of your modded instance. Leave it as it is.</p>
 <p><b>Did you close the message?</b> On Windows, press the Windows key and R, paste this and press Enter:<br>
 <code>%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life\CWAN</code><br>
-Each folder in there belongs to one modded instance. The backups are inside. Most have the date and time in their name.</p>
+Each folder in there belongs to one modded instance. The backups are inside. The first backup of each game version has no date in its name. Later ones have the date and time in UTC, which can differ from your clock by a few hours.</p>
 <h2>Should you turn Steam Cloud on again?</h2>
 <p><b>One computer and one Windows account:</b> you can turn it on again. If Steam asks which worlds to keep, choose the ones on this computer.</p>
 <p><b>More than one computer:</b> first check that the computer you're on has the right worlds. When you turn Steam Cloud on, its worlds go online and can replace the ones on your other computers.</p>
