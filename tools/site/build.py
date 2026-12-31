@@ -851,6 +851,7 @@ class Pages:
 <li><b>This website</b> has a dead link, a wrong word or a page that looks broken: tell us in <a href="{website}">the website's issues on GitHub</a>.</li>
 </ul>
 <p>Say what you did, what you expected and what happened. Add where your game is from (Steam or PC Game Pass), Windows or Linux, and the mod's name and version. A screenshot helps.</p>
+<p>If the problem is in the game, add the log too. It's the file <code>LogOutput.log</code> in the <code>BepInEx</code> folder of the modded game: in CWAN, choose File &gt; Open instance folder, then open <code>BepInEx</code>. The log can contain names, such as player names and your PC user name, so look through it before you post it.</p>
 <p>Not sure which of the three it is? Use CWAN's issues.</p>"""
 
         ideas = """<p>Tell us what you'd like to see in the game. Post it in the Mod ideas part of our Discussions on GitHub, and say what the mod would do and what would make it fun.</p>
