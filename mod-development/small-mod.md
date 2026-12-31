@@ -29,7 +29,7 @@ You need the tools and the instance (your game with mods) from [Make your first 
 |---|---|
 | What does the player see? | A short message when they press the key, and a line of text that stays and changes as they walk |
 | What has to be saved? | One place, for each world. The island and Space have separate maps, so each needs its own |
-| Who has to install it in an online game? | Whoever wants it. You can use it in online games too, and your friends don't need it. They don't notice it, because it only changes your own game |
+| Who has to install it in an online game? | Whoever wants it. You can use it in online games, and your friends don't have to install it, because it changes nothing in their game |
 
 Because nobody else has to install it, the mod never has to send anything to another PC. That keeps it small.
 
@@ -94,9 +94,9 @@ The four lines in square brackets come from the template. Each one says somethin
 | `BepInPlugin` | The mod's id, name and version. BepInEx, the mod loader, reads them. The build fills them in from your project file |
 | `BepInDependency` | This mod needs ModdingToolkit, at least the version in your project file. Without it, BepInEx doesn't load the mod |
 | `TestedGameVersions` | The game version you tried the mod on. On any other version the mod still runs, and the log gets a warning |
-| `ModNetwork` | Who has to install the mod for an online game. It can be used online with any of the three values. `Local`: you can use it in online games too, and your friends don't need it. They don't notice it, because it only changes your own game. `Host`: the host needs it, the friends who join don't. `Everyone`: every player needs it |
+| `ModNetwork` | Who has to install the mod for an online game. It's about the whole mod, not single functions. `Local` means that you can use the mod in online games and your friends don't have to install it, because it changes nothing in their game. The reference lists [the other values](xref:ModdingToolkit.NetworkSide) |
 
-`ModNetwork` is only a label. ModdingToolkit writes it to the log when players connect, and it switches nothing on or off. The catalog shows the same information from the `x_cwan_network` line in `WhereDidIPark.netkan`, so keep the two the same.
+`ModNetwork` is only a label. ModdingToolkit writes it to the log when players connect, and it switches nothing on or off. The catalog shows what the `x_cwan_network` line in `WhereDidIPark.netkan` says, so keep the two the same.
 
 The game calls `Update` once per frame. It looks for the player who has the keyboard and reads where they are. Then it checks four things before it acts:
 
