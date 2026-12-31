@@ -377,7 +377,8 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("<h1>Steam Cloud and your worlds</h1>", read("steam-cloud/index.html"))
         self.assertIn("<loc>https://wobbly-cwan.github.io/steam-cloud/</loc>", read("sitemap.xml"))
         self.assertIn('<li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. '
-                      'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("install/index.html"))
+                      'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("help/index.html"))
+        self.assertIn("<loc>https://wobbly-cwan.github.io/help/</loc>", read("sitemap.xml"))
         self.assertIn('<a href="../friends/">Play with friends</a><a href="../steam-cloud/">Steam Cloud and your worlds</a>',
                       read("parents/index.html"))
 
@@ -677,7 +678,9 @@ class SmallPagesTest(unittest.TestCase):
         for heading in ("Something's broken", "I have an idea for a mod", "I'm making a mod and I'm stuck",
                         "I want my mod listed", "I want to help", "Something private or a safety concern", "I'm a parent"):
             self.assertIn(f"<summary><h2>{heading}</h2></summary>", page)
-        self.assertLess(page.index('href="../install/#help"'), start)
+        self.assertLess(page.index('href="../help/#help"'), start)
+        for words in ("LogOutput.log", "Player.log", 'href="../help/#send-a-log"'):
+            self.assertIn(words, page)
         self.assertEqual(page[start:].count("<script>"), 1)
         self.assertIn("cwan-guide-", page[start:].split("<script>")[1].split("</script>")[0])
         self.assertIn("GitHub asks you to be 13 or older.</p>", page)
@@ -723,14 +726,39 @@ class SmallPagesTest(unittest.TestCase):
             self.assertNotIn(gone, signed)
         self.assertEqual(signed.count("[CWAN SESSION"), 0)
 
+    def test_moved_parts_keep_their_addresses(self):
+        install, help_page = self.pages().install_page(), self.pages().help_page()
+        for anchor in ("update", "remove-a-mod", "remove-everything", "help"):
+            self.assertIn(f'<div class="gmoved" id="{anchor}" data-moved="../help/#{anchor}">', install)
+            self.assertIn(f'<a href="../help/#{anchor}">', install)
+            self.assertIn(f'<details class="gstep later" id="{anchor}" open>', help_page)
+
+    def test_help_page(self):
+        page = self.pages().help_page()
+        order = ("help", "send-a-log", "update", "remove-a-mod", "remove-everything")
+        positions = [page.index(f'id="{anchor}"') for anchor in order]
+        self.assertEqual(positions, sorted(positions))
+        for words in ("Open instance folder", "LogOutput.log", r"%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life",
+                      "steamapps/compatdata/1211020/pfx/", "before you start the game again",
+                      'href="../install/#windows-warning"'):
+            self.assertIn(words, page)
+        for left in ("{next}", "{pic:", "{blocked}"):
+            self.assertNotIn(left, page)
+        parser = Links()
+        parser.feed(page)
+        for link in parser.found:
+            if link.startswith("#") and link != "#main":
+                self.assertIn(link[1:], order)
+        self.assertNotIn("windows-warning", self.pages(unsigned=False).help_page())
+
     def test_install_page_is_folded_steps(self):
         page = self.pages().install_page()
         self.assertNotIn('class="pill"', page)
         self.assertNotIn('class="jump"', page)
         self.assertEqual(page.count('class="gstep num"'), 4)
-        self.assertEqual(page.count('class="gstep later"'), 5)
+        self.assertEqual(page.count('class="gstep later"'), 1)
         folds = re.findall(r"<details\b[^>]*>", page[page.index('class="gacc"'):])  # the header menu is one too
-        self.assertEqual(len(folds), 11)
+        self.assertEqual(len(folds), 7)
         for fold in folds:
             self.assertRegex(fold, r"\sopen>")
             self.assertNotIn("name=", fold)
@@ -738,7 +766,7 @@ class SmallPagesTest(unittest.TestCase):
                       "Play", "Later on"):
             self.assertIn(words, page)
         order = ("get-cwan", "windows", "windows-warning", "smart-app-control", "linux", "first-start", "steam",
-                 "game-pass", "not-found", "pick-mods", "play", "later", "update", "normal-game", "remove-a-mod",
+                 "game-pass", "not-found", "pick-mods", "play", "later", "normal-game", "update", "remove-a-mod",
                  "remove-everything", "help")
         positions = [page.index(f'id="{anchor}"') for anchor in order]
         self.assertEqual(positions, sorted(positions))

@@ -5,6 +5,7 @@ from urllib.parse import unquote, urlsplit
 import yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "site"))
+import guide  # noqa: E402
 import holds  # noqa: E402
 import chrome  # noqa: E402
 import lua_pages  # noqa: E402
@@ -43,7 +44,7 @@ for source in sources:
     if pages < source["minPages"]:
         errors.append(f"{source['id']}: {pages} pages, floor is {source['minPages']}")
 
-for p in ("index.html", "install/index.html", "mod-development/index.html", "mod-development/reference/index.html",
+for p in ("index.html", "install/index.html", "help/index.html", "mod-development/index.html", "mod-development/reference/index.html",
           "mod-development/examples.html", "mod-development/reference/wobblyscript/lua.html",
           "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html"):
     if not os.path.isfile(os.path.join(site, p)):
@@ -452,17 +453,21 @@ for root, _, files in os.walk(site):
     top = os.path.relpath(root, site).split(os.sep)[0]
     for f in files:
         path = os.path.join(root, f)
-        if (top in ("mods", "install", "contact", "parents") or path == os.path.join(site, "index.html")) and f.endswith(".html"):
+        if (top in ("mods", "install", "help", "contact", "parents") or path == os.path.join(site, "index.html")) and f.endswith(".html"):
             if "public/main.css" in open(path, encoding="utf-8").read():
                 errors.append(f"{path}: loads the Mod Development stylesheet")
 
-# The update picture sits at the step it shows: before the "Apply" step, not under it.
-page = os.path.join(site, "install", "index.html")
+# The update picture sits at the step it shows: before the "Apply changes" step, not under it.
+page = os.path.join(site, "help", "index.html")
 if os.path.isfile(page):
     text = open(page, encoding="utf-8").read()
-    picture = text.find('alt="The mod list with the Update all button lit')
-    if picture >= 0 and picture > text.find('then "Apply" again on the page that shows the changes'):
-        errors.append(f"{page}: the update-all picture comes after the \"Apply\" step")
+    update = text.partition('id="update"')[2].partition('id="remove-a-mod"')[0]
+    picture = update.find(f'alt="{guide.PICTURES["update-all"]}"')
+    step = update.find('then press "Apply changes"')
+    if step < 0:
+        errors.append(f"{page}: the update steps have no \"Apply changes\" step")
+    elif picture > step:
+        errors.append(f"{page}: the update-all picture comes after the \"Apply changes\" step")
 
 # The in-site links of every Mod Development page, anchors included. Not the generated toolkit reference.
 for root, _, files in os.walk(os.path.join(site, "mod-development")):

@@ -1,4 +1,5 @@
-"""The install guide's words. LAYOUT says where each one goes; build.py's install_page() lays them out.
+"""The words of the install guide and the Help page. LAYOUT and HELP_LAYOUT say where each one goes; build.py's
+install_page() and help_page() lay them out.
 
 Tokens: {pic:slot} is a picture slot, {draw:name} one of DRAWINGS, {download} the download button, {release} the
 releases page, {windows_file} and {linux_file} the files themselves, {blocked} the help line that only holds while
@@ -83,7 +84,7 @@ TITLE = "Get CWAN and your first mods"
 INTRO = """<p class="intro">CWAN is a small app that puts mods into Wobbly Life for you. This page shows you each step, from the download to your first modded game. You need Wobbly Life on a PC and an internet connection.</p>
 <p>Want to know more first? Read <a href="../parents/">what CWAN does on your computer</a>.</p>"""
 
-BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="#windows-warning">the blue box</a> and <a href="#smart-app-control">no "Run anyway" button</a> in step 1.</li>
+BLOCKED = """<li><b>Windows won't let me start CWAN.</b> See <a href="../install/#windows-warning">the blue box</a> and <a href="../install/#smart-app-control">no "Run anyway" button</a> in step 1 of the install guide.</li>
 """
 
 # (id, only while unsigned, html)
@@ -182,7 +183,7 @@ SECTIONS = [
 <p>When Wobbly Life gets an update: on Steam your modded instance stays on the old game version, so your mods keep working, and CWAN offers an upgrade when you're ready. On the Xbox app the game updates by itself, and some mods may stop working until their makers update them.</p>"""),
     ("normal-game", False, """<p><b>On Steam:</b> open Steam and press Play there, or press the small arrow next to Play in CWAN and choose "Play without mods". Both start your normal game.{next} To play with mods again, press Play in CWAN.</p>
 <p>The normal game and the modded instance each keep their own worlds. A house you buy in the modded instance isn't in the normal game, but it's still there the next time you play with mods.</p>
-<p><b>On the Xbox app:</b> the mods are in the game itself, so you need to remove them first. See <a href="#remove-everything">Remove CWAN and all mods</a>. Your normal worlds then come back.</p>"""),
+<p><b>On the Xbox app:</b> the mods are in the game itself, so you need to remove them first. See <a href="../help/#remove-everything">Remove CWAN and all mods</a>. Your normal worlds then come back.</p>"""),
     ("remove-a-mod", False, """<ol>
 <li>Press "Remove" on the mod's tile. The "Installed" button above the tiles shows only the mods you have.{next}</li>
 <li>Close the game if it's open, then press "Apply changes". The line at the bottom left says which mod was removed and how many are still installed.{next}</li>
@@ -203,6 +204,7 @@ SECTIONS = [
 <li>Delete the CWAN file if you don't want it any more.</li>
 </ol>
 <p>The game goes back to normal and your usual worlds show up again. The worlds you made with mods are kept, in case you add mods again later.</p>"""),
+    # "Back up and move your worlds": when that page exists, link it from "My worlds are gone" below.
     ("help", False, """<ul>
 <li><b>My mods aren't in the game.</b> If the mods are still in CWAN's queue, press "Apply changes" to install them. On Steam, start the game with CWAN's Play button, because Steam's own Play button starts it without mods.</li>
 <li><b>An install failed.</b> CWAN puts everything back the way it was, so your game and your worlds are fine. Check that you're online and try again. If it still fails, pick one mod at a time to find the one that causes it.</li>
@@ -212,17 +214,27 @@ SECTIONS = [
 <li><b>On Linux, CWAN says the game "hasn't run under Proton on this computer yet".</b> Start Wobbly Life once from Steam, close it, then press Play in CWAN again.</li>
 <li><b>CWAN says Wobbly Life is already running.</b> Close the game first, the one from Steam too, then press Play again.</li>
 {blocked}</ul>
-<p>Still stuck? Ask in our <a href="https://github.com/orgs/Wobbly-CWAN/discussions">Discussions on GitHub</a>. Other players and the people who make the mods read them.</p>
+<p>Still stuck? <a href="#send-a-log">Copy the two logs</a>, then ask in our <a href="https://github.com/orgs/Wobbly-CWAN/discussions">Discussions on GitHub</a>. Other players and the people who make the mods read them.</p>
 <p>Found a bug? If CWAN itself breaks, <a href="https://github.com/Wobbly-CWAN/CWAN/issues">report it here</a> and say which version you have (in CWAN: Help, then About). If one mod misbehaves, open that mod's page on the <a href="../mods/">Mods page</a> and press "Report a problem".</p>
 <p>Writing on GitHub needs a free account, and GitHub asks you to be 13 or older. Other ways to reach us are on the <a href="../contact/">Contact page</a>.</p>"""),
+    ("send-a-log", False, r"""<p>The game writes down what happens in two files, called logs. Copy both <b>before you start the game again</b>, because the next start replaces them.</p>
+<ol>
+<li><b>LogOutput.log.</b> In CWAN, choose File, then "Open instance folder". Open the folder called "BepInEx" and copy LogOutput.log to your desktop.</li>
+<li><b>Player.log on Windows</b> (Steam and PC Game Pass). Press the Windows key and R, paste this, press Enter and copy Player.log:
+<pre><code>%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life</code></pre></li>
+<li><b>Player.log on Linux.</b> It's in your Steam library, here:
+<pre><code>steamapps/compatdata/1211020/pfx/drive_c/users/steamuser/AppData/LocalLow/RubberBandGames/Wobbly Life/Player.log</code></pre></li>
+<li>Add both files to your report, and say what you did and what happened. The <a href="../contact/#broken">Contact page</a> says where to send it.</li>
+</ol>
+<p><b>Look through the files before you post them.</b> They can contain your Windows name and players' names.</p>"""),
 ]
 
 NOTE = """<p class="gnote"><b>Mods only work on the PC game.</b> That means Wobbly Life from Steam, on Windows or Linux, or from the Xbox app (PC Game Pass) on Windows. Consoles (Xbox, PlayStation, Nintendo Switch), phones and tablets can't be modded. Game Pass on a console or through cloud gaming can't either: CWAN needs the game's files on your own PC.</p>"""
 
-DONE = """<p class="gdone">That's it, you're playing with mods. The parts below are for later.</p>"""
+DONE = """<p class="gdone">That's it, you're playing with mods. To update or remove them, or if something goes wrong, see the <a href="../help/">Help page</a>.</p>"""
 
 # The page under the intro, card by card: (kind, id, number, title, parts). Kinds: "step" is a numbered step,
-# "head" a plain heading, "later" a part without a number. A part is one of ("body", id), ("note",),
+# "head" a plain heading, "later" a part without a number, "moved" a part that is on the Help page now. A part is one of ("body", id), ("note",),
 # ("tabs", group, label, [(panel id, tab label, panel title, parts)]), ("box", id, title), ("fold", id, title),
 # ("next", target id, words) and ("done",). A body's id is its SECTIONS id; box, fold and body go when the
 # section holds only while the app is unsigned and it is signed.
@@ -247,9 +259,23 @@ LAYOUT = [
     ("step", "pick-mods", 3, "Pick your mods", [("body", "pick-mods"), ("next", "play", "Next: Step 4, play")]),
     ("step", "play", 4, "Play", [("body", "play"), ("done",)]),
     ("head", "later", None, "Later on", []),
-    ("later", "update", None, "Update your mods", [("body", "update")]),
     ("later", "normal-game", None, "Play the normal game", [("body", "normal-game")]),
+    # Parts that are on the Help page now. Their old addresses keep working: the heading and a link stay here.
+    ("moved", "update", None, "Update your mods", []),
+    ("moved", "remove-a-mod", None, "Remove one mod", []),
+    ("moved", "remove-everything", None, "Remove CWAN and all mods", []),
+    ("moved", "help", None, "Something went wrong", []),
+]
+
+HELP_TITLE = "Help"
+
+HELP_INTRO = """<p class="intro">Find what you see below, then follow the steps. To set up CWAN for the first time, use the <a href="../install/">install guide</a>.</p>"""
+
+# The same kinds of card as LAYOUT. The ids of the parts that came from the install guide are unchanged.
+HELP_LAYOUT = [
+    ("later", "help", None, "Something went wrong", [("body", "help")]),
+    ("later", "send-a-log", None, "Send us a log", [("body", "send-a-log")]),
+    ("later", "update", None, "Update your mods", [("body", "update")]),
     ("later", "remove-a-mod", None, "Remove one mod", [("body", "remove-a-mod")]),
     ("later", "remove-everything", None, "Remove CWAN and all mods", [("body", "remove-everything")]),
-    ("later", "help", None, "Something went wrong", [("body", "help")]),
 ]

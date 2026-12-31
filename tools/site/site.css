@@ -274,6 +274,9 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .gmore>.gbody{padding:4px 16px 14px}
 .cwan .gnextrow{display:flex;margin:20px 0 0}
 .cwan .gdone{margin-top:16px;font-weight:700}
+.cwan .gmoved{margin:0 0 14px;padding:0 4px}
+.cwan .gmoved h3{margin:14px 0 4px}
+.cwan .gmoved p{margin:0}
 @media print{.cwan .gtablist,.cwan .gtools,.cwan .gnextrow{display:none}.cwan .gpanel[hidden]{display:block!important}.cwan .tabbed>.gpanel>.ptitle{display:block}.cwan .gstep{box-shadow:none}}
 
 /* contact, for parents, not found */

@@ -73,6 +73,8 @@
   const show = (id, scroll, focus) => {
     const target = id && document.getElementById(id)
     if (!target || !acc.contains(target)) return false
+    // a part that is on another page now goes on to it; with scripts off its link does that
+    if (target.dataset.moved) { location.replace(target.dataset.moved); return true }
     const panel = target.closest('.gpanel')
     if (panel) groups[panel.parentElement.dataset.group](panel.id, false)
     for (let d = target.closest('details'); d; d = d.parentElement.closest('details')) d.open = true

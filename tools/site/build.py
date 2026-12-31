@@ -730,7 +730,8 @@ class Pages:
         with open(os.path.join(HERE, "guide.js"), encoding="utf-8") as f:
             return "<script>\n" + f.read() + "</script>"
 
-    def install_page(self):
+    def guide_cards(self, layout):
+        """The folding cards of a guide.py layout."""
         unsigned = bool(self.config.get("unsigned"))
         download = self.download_button("../")
         sections = {anchor: (only_unsigned, body) for anchor, only_unsigned, body in guide.SECTIONS}
@@ -778,6 +779,10 @@ class Pages:
         def card(kind, anchor, number, title, parts):
             if kind == "head":
                 return f'<h2 id="{anchor}">{e(title)}</h2>'
+            if kind == "moved":
+                there = f"../help/#{anchor}"
+                return (f'<div class="gmoved" id="{anchor}" data-moved="{there}"><h3>{e(title)}</h3>\n'
+                        f'<p>This part is on the Help page now: <a href="{there}">{e(title)}</a>.</p></div>')
             if kind == "step":
                 head = (f'<span class="gnum" aria-hidden="true">{number}</span><h2><span class="glabel">Step {number}'
                         f'<span class="vh">: </span></span>{e(title)}</h2>')
@@ -787,19 +792,29 @@ class Pages:
             return (f'<details class="gstep {css}" id="{anchor}" open>\n<summary>{head}</summary>\n'
                     f'<div class="gbody">\n{walk(parts)}\n</div>\n</details>')
 
-        cards = "\n".join(card(*c) for c in guide.LAYOUT)
-        main = f"""<section class="guide"><div class="wrap">
-<h1>{guide.TITLE}</h1>
-{guide.INTRO}
+        return "\n".join(card(*c) for c in layout)
+
+    def guide_body(self, title, intro, layout):
+        return f"""<section class="guide"><div class="wrap">
+<h1>{title}</h1>
+{intro}
 <p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
 <div class="gacc">
-{cards}
+{self.guide_cards(layout)}
 </div>
 {self.guide_script()}
 </div></section>"""
+
+    def install_page(self):
+        main = self.guide_body(guide.TITLE, guide.INTRO, guide.LAYOUT)
         return self.document("../", "home", "How to install CWAN: CWAN for Wobbly Life",
-                             "Step by step: get CWAN on Windows or Linux, add your first mods to Wobbly Life, "
-                             "update them and remove them.", main)
+                             "Step by step: get CWAN on Windows or Linux and add your first mods to Wobbly Life.", main)
+
+    def help_page(self):
+        main = self.guide_body(guide.HELP_TITLE, guide.HELP_INTRO, guide.HELP_LAYOUT)
+        return self.document("../", "home", "Help: CWAN for Wobbly Life",
+                             "What to do when mods or CWAN go wrong, how to send a log, and how to update or remove mods.",
+                             main)
 
     def parents_page(self):
         warning = """
@@ -817,7 +832,7 @@ class Pages:
 <p>To remove one mod, press Remove on it in CWAN, then Apply changes.</p>
 <p><b>Everything, on Steam:</b> in CWAN, press "Manage instances...", right-click the modded instance and choose "Open folder". Close CWAN and delete that folder, the "Wobbly Life (modded)" shortcut if there is one, and the CWAN file you downloaded. Worlds made in the instance are saved somewhere else, so they stay on the PC.</p>
 <p><b>Everything, on PC Game Pass:</b> in CWAN, choose File, then "Remove all mods". Your normal worlds come back, and the worlds made with mods are kept. Then delete the CWAN file.</p>
-<p>The <a href="../install/#remove-everything">guide</a> has the same steps with pictures.</p>
+<p>The <a href="../help/#remove-everything">Help page</a> has the same steps with pictures.</p>
 </div>
 <div id="the-code"><h2>Where the code is</h2>
 <p>All of it is public at <a href="{chrome.ORG}">github.com/Wobbly-CWAN</a>. Free, no ads, no account, nothing to buy.</p>
@@ -847,11 +862,11 @@ class Pages:
         broken = f"""<p>Where to report it depends on what broke.</p>
 <ul>
 <li><b>A mod</b> does something odd, or the game stopped working after you added it: open <a href="../mods/">the mod's page</a> and press "Report a problem". That button goes to the right place for that mod.</li>
-<li><b>CWAN, the app</b>, won't start, can't find the game, or an install fails: look at <a href="../install/#help">Something went wrong</a> in the guide first. Still broken? Tell us in <a href="{cwan}">CWAN's issues on GitHub</a>.</li>
+<li><b>CWAN, the app</b>, won't start, can't find the game, or an install fails: look at <a href="../help/#help">Something went wrong</a> on the Help page first. Still broken? Tell us in <a href="{cwan}">CWAN's issues on GitHub</a>.</li>
 <li><b>This website</b> has a dead link, a wrong word or a page that looks broken: tell us in <a href="{website}">the website's issues on GitHub</a>.</li>
 </ul>
 <p>Say what you did, what you expected and what happened. Add where your game is from (Steam or PC Game Pass), Windows or Linux, and the mod's name and version. A screenshot helps.</p>
-<p>If the problem is in the game, add the log too. It's the file <code>LogOutput.log</code> in the <code>BepInEx</code> folder of the modded game: in CWAN, choose File &gt; Open instance folder, then open <code>BepInEx</code>. The log can contain names, such as player names and your PC user name, so look through it before you post it.</p>
+<p>If the problem is in the game, add the two logs too, <code>LogOutput.log</code> and <code>Player.log</code>. Copy them before you start the game again. <a href="../help/#send-a-log">Send us a log</a> on the Help page says where they are. They can contain your Windows name and players' names, so look through them before you post them.</p>
 <p>Not sure which of the three it is? Use CWAN's issues.</p>"""
 
         ideas = """<p>Tell us what you'd like to see in the game. Post it in the Mod ideas part of our Discussions on GitHub, and say what the mod would do and what would make it fun.</p>
@@ -900,7 +915,7 @@ class Pages:
 <h1>Contact</h1>
 <p class="intro">Pick what fits. Each one tells you where to go and what to say.</p>
 <p>For commands, see <a href="../console/">Console and commands</a>.</p>
-<p>For problems with installing, see the <a href="../install/#help">step by step guide</a>.</p>
+<p>If something went wrong, the <a href="../help/#help">Help page</a> may have the answer.</p>
 <p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
 <div class="gacc" data-start="closed">
 {chr(10).join(rows)}
@@ -988,6 +1003,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p><b>One computer and one Windows account:</b> you can turn it on again. If Steam asks which worlds to keep, choose the ones on this computer.</p>
 <p><b>More than one computer:</b> first check that the computer you're on has the right worlds. When you turn Steam Cloud on, its worlds go online and can replace the ones on your other computers.</p>
 <p><b>Several Windows accounts with the same Steam account:</b> leave it off for Wobbly Life, and check the setting in every Windows account. Everyone then keeps their own worlds, but they no longer travel to other computers.</p>
+<p>Something else wrong? See the <a href="../help/">Help page</a>.</p>
 </div></section>"""
         return self.document("../", "steam-cloud", "Steam Cloud and your worlds: CWAN for Wobbly Life",
                              "Why your normal worlds can change, where CWAN keeps backups, and how to get your worlds back.",
@@ -1068,6 +1084,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p>No, Wobbly Life doesn't have one. Your game is the server, so your PC has to stay on with the game open.</p>
 <p>When you quit, the game ends for everyone, and another player can't take over. Your friends should go back to their main menu with their own progress saved. We haven't tested that part yet.</p>
 <p>Host Tools keeps your settings and bans for next time.</p>
+<p>Something not working? See the <a href="../help/">Help page</a>.</p>
 <h2>What we've tested</h2>
 <p>Kicking, banning and Tag are tested, with two PCs in one home.</p>
 <p>When you host from Steam, these aren't tested yet: playing over the internet, Steam invites, more than one other PC, a full game of 16, and console players. We expect most of this to work, but try it with one friend first.</p>
@@ -1243,6 +1260,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
         print(note)
     site.write("index.html", pages.page())
     site.write("install/index.html", pages.install_page())
+    site.write("help/index.html", pages.help_page())
     site.write("mods/index.html", pages.mods_index())
     for mod in mods.values():
         site.write(f"mods/{mod['id'].lower()}/index.html", pages.mod_page(mod))
