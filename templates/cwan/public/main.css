@@ -206,3 +206,5 @@ article[data-uid="mod-development-start"] table td:nth-child(3)::before{content:
    Off for everybody: a click shows the next page at once. */
 @view-transition{navigation:none}
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+/* a wide table of short words, such as the one of game versions: fits a phone without scrolling */
+@media (max-width:520px){article .versions table{font-size:.78em}article .versions table>:not(caption)>*>*{padding:.4rem .2rem}}
