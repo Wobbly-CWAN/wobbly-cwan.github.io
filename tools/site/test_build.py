@@ -209,7 +209,12 @@ class CatalogTest(unittest.TestCase):
         import yaml
         with open(os.path.join(build.ROOT, "data", "site.yml"), encoding="utf-8") as f:
             config = yaml.safe_load(f)
-        self.assertEqual(set(config["howto"]), set(config["taglines"]))
+        long = {i for i, sections in config["mod_sections"].items() if any(s["id"] == "how-to-use" for s in sections)}
+        self.assertEqual(set(config["howto"]) | long, set(config["taglines"]))
+        for sections in config["mod_sections"].values():
+            for section in sections:
+                for part in section["parts"]:
+                    build.section_part(part)
         for ident, lines in config["howto"].items():
             self.assertEqual(build.howto_lines(ident, lines), lines)
 
@@ -384,6 +389,9 @@ class CatalogTest(unittest.TestCase):
                 return f.read()
 
         self.assertIn("<h1>Steam Cloud and your worlds</h1>", read("steam-cloud/index.html"))
+        self.assertIn('<a href="../worlds/">Back up and move your worlds</a>.</p>', read("steam-cloud/index.html"))
+        self.assertIn("<loc>https://wobbly-cwan.github.io/worlds/</loc>", read("sitemap.xml"))
+        self.assertIn('see <a href="../worlds/">Back up and move your worlds</a>.</li>', read("help/index.html"))
         self.assertIn("<loc>https://wobbly-cwan.github.io/steam-cloud/</loc>", read("sitemap.xml"))
         self.assertIn('<li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. '
                       'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("help/index.html"))
@@ -620,6 +628,30 @@ class SteamCloudPageTest(unittest.TestCase):
                           "Should you turn Steam Cloud on again?"])
         self.assertEqual(page.split('<h2>Get your worlds back</h2>')[1].split("</ol>")[0].count("<li>"), 7)
         self.assertIn("<code>%USERPROFILE%\\AppData\\LocalLow\\RubberBandGames\\Wobbly Life\\CWAN</code>", page)
+
+
+class WorldsPageTest(unittest.TestCase):
+    def test_page(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        page = build.Pages(build.Site(tmp), {}, {}, "", {}, "1").worlds_page()
+        self.assertIn("<title>Back up and move your worlds: CWAN for Wobbly Life</title>", page)
+        ids = re.findall(r'<h[23] id="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
+        contents = page.split('<nav aria-label="Contents">')[1].split("</nav>")[0]
+        self.assertEqual(re.findall(r'href="#([^"]+)"', contents), re.findall(r'<h2 id="([^"]+)"', page))
+        for anchor in re.findall(r'href="#([^"]+)"', page):
+            self.assertIn(f'id="{anchor}"', page)
+
+
+class SectionPartTest(unittest.TestCase):
+    def test_parts(self):
+        self.assertEqual(build.section_part({"text": "**A** <b> [b](../c/) `d`"}),
+                         '<p><b>A</b> &lt;b&gt; <a href="../c/">b</a> <code>d</code></p>')
+        self.assertEqual(build.section_part({"steps": ["x"]}), "<ol><li>x</li></ol>")
+        self.assertIn("<tr><th>h</th></tr>\n<tr><td>d</td></tr>", build.section_part({"table": [["h"], ["d"]]}))
+        with self.assertRaises(SystemExit):
+            build.section_part({"video": "x"})
 
 
 class HomeWordsTest(unittest.TestCase):

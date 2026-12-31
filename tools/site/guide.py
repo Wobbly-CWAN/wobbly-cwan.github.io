@@ -204,11 +204,10 @@ SECTIONS = [
 <li>Delete the CWAN file if you don't want it any more.</li>
 </ol>
 <p>The game goes back to normal and your usual worlds show up again. The worlds you made with mods are kept, in case you add mods again later.</p>"""),
-    # "Back up and move your worlds": when that page exists, link it from "My worlds are gone" below.
     ("help", False, """<ul>
 <li><b>My mods aren't in the game.</b> If the mods are still in CWAN's queue, press "Apply changes" to install them. On Steam, start the game with CWAN's Play button, because Steam's own Play button starts it without mods.</li>
 <li><b>An install failed.</b> CWAN puts everything back the way it was, so your game and your worlds are fine. Check that you're online and try again. If it still fails, pick one mod at a time to find the one that causes it.</li>
-<li><b>My worlds are gone.</b> They're still on your computer. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods.</li>
+<li><b>My worlds are gone.</b> They're still on your computer. The modded game keeps its own worlds, apart from your normal ones. On Steam, start the game from Steam to see your normal worlds. On the Xbox app, they come back when you remove the mods. To copy, restore or move your modded worlds, see <a href="../worlds/">Back up and move your worlds</a>.</li>
 <li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>
 <li><b>CWAN says "Steam didn't start".</b> Open Steam yourself and log in, then press Play again.</li>
 <li><b>On Linux, CWAN says the game "hasn't run under Proton on this computer yet".</b> Start Wobbly Life once from Steam, close it, then press Play in CWAN again.</li>

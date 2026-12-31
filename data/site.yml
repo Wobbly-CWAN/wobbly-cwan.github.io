@@ -47,7 +47,7 @@ taglines:
   WobblyScript: "Tag and other game modes, made as Lua scripts. Only the host needs it."
   Disasters: "Tornados, floods, tsunamis and a power plant that erupts in green goo: run for it, then grab a mop and help clean up the island."
   CheatsMenu: "Infinite money, flying, any vehicle you want, your own weather."
-  BuildMode: "Fly around the island and build: walls, roofs, furniture, vehicles."
+  BuildMode: "Fly around the island, build and paint: walls, roofs, furniture, vehicles."
   GraphicsOverhaul: "A new sky with puffy 3D clouds, sunsets and moonlight."
   EasyButtons: "Press the red buttons with F. No more grabbing and missing."
   HelicopterDoors: "Helicopter doors that close, so cargo and patients stay in."
@@ -76,13 +76,6 @@ howto:
     - "Then try `money +500`, `noclip` or `spawn list`."
     - "Online, the host decides. Weather, time and rules such as no knockouts apply to everyone."
     - "A friend's own world can lose its achievements too, once a cheat helps them."
-  BuildMode:
-    - "Load a world."
-    - "Press F2 and choose Build mode. You can now fly."
-    - "Hold left click to place an object and fine-tune its position. With floor and roof pieces, holding places a row."
-    - "Point at an object and press your interact key (F, or Y on an Xbox controller, unless you changed it) to change it."
-    - "Right click takes you back."
-    - "It's for your own games on this PC. You can't build while someone from another PC is in your game."
   HostTools:
     - "In the main menu, choose Play World, then Custom Game. The normal Host button doesn't use this mod."
     - "Choose how many players can join, up to 16, and press Start."
@@ -125,6 +118,49 @@ howto:
     - "It works by itself. Artifacts and mission items float when you drop them in the sea."
     - "If you leave one behind, it goes back to where you found it."
     - "Pizza and other job items still sink."
+
+# Longer texts on a mod's page, below its pictures. A section with the id how-to-use stands in for "howto".
+# Parts: text, sub, steps, bullets, table (first row is the header). **bold** and [links](address) work.
+mod_sections:
+  BuildMode:
+    - id: how-to-use
+      title: "How to use it"
+      parts:
+        - steps:
+            - "Install **Build Mode** with CWAN. Map Overlay and the other things it needs come with it. Press **Play** and load a world."
+            - "**Open it.** Press **Tab** or **F2** and pick **Build mode**. On a gamepad, press **R3** (click the right stick). You fly while your character stays where it is."
+            - "**Fly.** WASD and the mouse; **Q** goes down, **E** or **Space** goes up, **Shift** is faster. Gamepad: both sticks, **LT** down, **RT** up."
+            - "**Place something.** Press **Tab** or **C** (**Y**) for the Build window, pick a thing by its picture, then left click (**A**) to put it down. The mouse wheel (**LB**, **RB**) turns it while you hold it."
+            - "**Paint.** Press **Tab** or **F2** (**R3**) and pick **Paint mode**, or pick **Paint** at the top of the Build window. Pick a colour and click a wall. **Ctrl + wheel** (D-pad up, down) chooses how much one click paints: one tile, the room, or the whole building (for walls, floors and roofs you built)."
+            - "**Undo.** **Ctrl+Z**, and **Ctrl+Y** to redo. Gamepad: D-pad left and right."
+            - "**Leave.** Right click (**B**). In Paint mode this goes back to building first, if you came from there."
+        - sub: "Main keys"
+        - table:
+            - [What, Keyboard and mouse, Gamepad]
+            - [Open the mod menu, Tab or F2, R3]
+            - ["Build window, or all paints", Tab or C, "Y"]
+            - ["Pick up, put down, paint", left click, A]
+            - ["Cancel, go back, leave", right click, B]
+            - ["Change or colour a thing (Build mode), pin a paint (Paint mode)", F, X]
+            - ["Delete, or take paint off", X or Delete, right stick click]
+            - ["Undo, redo", "Ctrl+Z, Ctrl+Y", "D-pad left, right"]
+        - text: "The gamepad buttons are what the mod is set up to use. Nobody has tried them with a real gamepad in hand yet."
+        - text: "Where your building is saved, and how to copy or restore it: [Back up and move your worlds](../../worlds/)."
+    - id: game-pass-and-online
+      title: "Game Pass and online"
+      parts:
+        - text: "**PC Game Pass** (the Xbox app on a Windows PC, not an Xbox console). Building and painting are the same as on Steam. What differs:"
+        - bullets:
+            - "Start the game once from the Xbox app first."
+            - "In CWAN pick **Wobbly Life (Xbox app)** and press **Add mods**, then **Add mods** again. Press **Install** on **Build Mode**, then **Apply changes**."
+            - "The Xbox game can't be copied, so the mods go into the game you have, for everyone who plays it on that PC."
+            - "With mods on you start with no worlds, so make a new one. Your Xbox worlds are kept apart and come back after **File > Remove all mods...** in CWAN."
+        - text: "**Online.** Build Mode is made for your own local games. Split screen is local."
+        - bullets:
+            - "You can't build or paint while someone from another PC is in your game, and you can't build in someone else's game."
+            - "From the code, not tried: friends without the mods don't see the walls, floors, roofs and ramps you built, but they can bump into them."
+            - "\"Friends only\" hides your game from the server list, but anyone with the invite code can still join."
+        - text: "Build Mode is an early version. It works on game version 1.2 only, and only on the island, not in Space or the Arcade."
 
 # Interim, until the catalog has x_cwan_keywords: more words the Mods page's search finds a mod by.
 keywords:

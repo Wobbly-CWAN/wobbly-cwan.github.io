@@ -25,6 +25,7 @@ import guide  # noqa: E402
 import manual  # noqa: E402
 import previews  # noqa: E402
 import versions  # noqa: E402
+import worlds  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 TWIN = "-IL2CPP"
@@ -166,6 +167,36 @@ def check_howto_ids(mods, config):
     for ident in config.get("howto", {}):
         if ident not in mods:
             sys.exit(f"error: data/site.yml: howto for {ident}, which isn't a listed mod")
+
+
+def rich(line):
+    """typed(), plus **bold** and [text](address)."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", typed(line))
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+
+
+def section_part(part):
+    """One part of a mod_sections section: text (a paragraph), sub (a small heading), steps, bullets or a table
+    whose first row is the header."""
+    (kind, value), = part.items()
+    if kind == "text":
+        return f"<p>{rich(value)}</p>"
+    if kind == "sub":
+        return f"<h3>{rich(value)}</h3>"
+    if kind in ("steps", "bullets"):
+        tag = "ol" if kind == "steps" else "ul"
+        return f"<{tag}>" + "".join(f"<li>{rich(line)}</li>" for line in value) + f"</{tag}>"
+    if kind == "table":
+        rows = "".join("<tr>" + "".join(f"<{cell}>{rich(c)}</{cell}>" for c in row) + "</tr>\n"
+                       for cell, row in [("th", value[0])] + [("td", r) for r in value[1:]])
+        return f'<div class="mtable"><table>\n{rows}</table></div>'
+    sys.exit(f"error: data/site.yml: mod_sections: no such part: {kind}")
+
+
+def check_section_ids(mods, config):
+    for ident in config.get("mod_sections", {}):
+        if ident not in mods:
+            sys.exit(f"error: data/site.yml: mod_sections for {ident}, which isn't a listed mod")
 
 
 KEYWORDS = 15
@@ -699,6 +730,16 @@ class Pages:
             if mod["toolkit"]:
                 use += (f'\n<p>F2 opens the mods menu. F6 opens the <a href="{rel}console/">console</a>, '
                         'where you type commands.</p>')
+        # Longer texts of our own, below the pictures. One with the id how-to-use stands in for the list above.
+        sections = self.config.get("mod_sections", {}).get(mod["id"], [])
+        if sections:
+            if any(s["id"] == "how-to-use" for s in sections):
+                use = ""
+            links = " · ".join(f'<a href="#{s["id"]}">{e(s["title"])}</a>' for s in sections)
+            use += f'\n<p>Further down: {links}</p>'
+        more = "".join(f'<h2 id="{s["id"]}">{e(s["title"])}</h2>\n' + "\n".join(map(section_part, s["parts"])) + "\n"
+                       for s in sections)
+        more = f'\n<div class="mbody dmore">\n{more}</div>' if more else ""
         if mod["id"] in PLAY_TOGETHER:
             use += f'\n<p>To play online with others, see <a href="{rel}friends/">Play with friends</a>.</p>'
         by = by_line(mod["authors"])
@@ -721,7 +762,7 @@ class Pages:
 <ul class="plain">{self.good_to_know(mod)}</ul>
 <div class="btns">{buttons}</div>
 </div>
-</div>
+</div>{more}
 </div></section>"""
         return self.document(rel, "mods", title, mod["tagline"], main)
 
@@ -1012,10 +1053,17 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p><b>One computer and one Windows account:</b> you can turn it on again. If Steam asks which worlds to keep, choose the ones on this computer.</p>
 <p><b>More than one computer:</b> first check that the computer you're on has the right worlds. When you turn Steam Cloud on, its worlds go online and can replace the ones on your other computers.</p>
 <p><b>Several Windows accounts with the same Steam account:</b> leave it off for Wobbly Life, and check the setting in every Windows account. Everyone then keeps their own worlds, but they no longer travel to other computers.</p>
+<p>To make your own copies of your modded worlds, or to move them to another computer, see <a href="../worlds/">Back up and move your worlds</a>.</p>
 <p>Something else wrong? See the <a href="../help/">Help page</a>.</p>
 </div></section>"""
         return self.document("../", "steam-cloud", "Steam Cloud and your worlds: CWAN for Wobbly Life",
                              "Why your normal worlds can change, where CWAN keeps backups, and how to get your worlds back.",
+                             main)
+
+    def worlds_page(self):
+        main = f'<section class="guide"><div class="wrap mbody">\n{worlds.BODY}\n</div></section>'
+        return self.document("../", "worlds", f"{worlds.TITLE}: CWAN for Wobbly Life",
+                             "Back up your modded Wobbly Life worlds, restore them, copy them and move them to another computer.",
                              main)
 
     def friends_picture(self, slot, alt):
@@ -1252,6 +1300,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     mods = modules(meta, config)
     if strict:  # the real catalog; the tests build from a small one
         check_howto_ids(mods, config)
+        check_section_ids(mods, config)
         check_keyword_ids(load_catalog(meta), config)
     version = read_json(os.path.join(meta, "client-version.json"))["version"].lstrip("v")
     site = Site(out)
@@ -1281,6 +1330,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     site.write("console/index.html", pages.console_page())
     site.write("friends/index.html", pages.friends_page())
     site.write("steam-cloud/index.html", pages.steam_cloud_page())
+    site.write("worlds/index.html", pages.worlds_page())
     base = f"/{base.strip('/')}/".replace("//", "/")
     site.write("404.html", pages.not_found_page(base))
     site.write("sitemap.xml", sitemap(out, config["site_url"].rstrip("/") + base))

@@ -86,6 +86,8 @@ private string ReadNotes() =>
 - [`Save`](xref:ModdingToolkit.ModWorldStore.Save*) writes the file about two seconds later, and keeps backups.
 - The file loads on the island and in Space, which share it.
 
+Map Overlay keeps what players build with Build Mode this way. Its file is described in the [map file format](https://github.com/Wobbly-CWAN/MapOverlay/blob/main/docs/map-format.md), for people who want to read or make such files.
+
 ## When it isn't saved
 
 | Situation | World setting | World text |
