@@ -149,7 +149,7 @@ There are two log files, and both are written fresh each time the game starts.
 | Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded instance's |
 | Step 4 can't copy the file | The game is still running |
 
-In the game, F6 opens a console and F3 a debug screen with your position.
+In the game, F6 opens a console and F3 a debug screen with your position. [Debugging a C# mod](debugging.md) has more causes and what to do about each.
 
 Still stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).
 
@@ -165,7 +165,7 @@ Three things people look for first:
 
 One thing to know before you build something big: ModdingToolkit hasn't reached version 1.0, and until then its calls can still change. [Will toolkit updates break my mod?](bring-your-mod.md#will-toolkit-updates-break-my-mod) explains what that means for your mod.
 
-When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Examples shows a bigger one](examples.md#changing-the-games-own-code-with-a-way-out). To see what there is to patch, open `Wobbly Life_Data/Managed/Game.dll` from the instance's folder in [ILSpy](https://github.com/icsharpcode/ILSpy). Read it as much as you like, but don't publish the game's code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
+When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Patching](patching.md) builds one from start to finish, and [Find and inspect things in the game](inspecting.md) shows how to find what to patch. Read the game's code as much as you like, but don't publish its code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
 
 **When a new toolkit comes out,** raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` and `min_version` in `HelloWobbly.netkan` to its version, and update ModdingToolkit in your instance with CWAN.
 

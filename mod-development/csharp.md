@@ -10,8 +10,14 @@ A C# mod is a program the game loads when it starts. It can change or add nearly
 |---|---|
 | make my first mod | [Make your first mod](getting-started.md) |
 | copy short pieces of working code | [C# examples](examples.md) |
+| find the name of something I see in the game | [Find and inspect things in the game](inspecting.md) |
+| change what one of the game's methods does | [Patching](patching.md) |
+| find out why my mod doesn't work | [Debugging a C# mod](debugging.md) |
+| find mistakes before players do | [Testing a C# mod](testing.md) |
 | know whether my code works on PC Game Pass | [Steam and Game Pass](steam-and-game-pass.md) |
 | save a setting or a score | [Saving in a C# mod](saving.md) |
+| use my own pictures and sounds | [Your own pictures and sounds](pictures-and-sounds.md) |
+| use my own shaders or models | [Shaders and bundles](shaders.md) |
 | get my mod to players | [Publish your mod](publishing.md) |
 | list a mod I already have | [Bring your mod to CWAN](bring-your-mod.md) |
 | see how the CWAN mods work | [How our mods work](mods/index.md) |

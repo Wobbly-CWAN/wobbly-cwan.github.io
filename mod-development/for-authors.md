@@ -46,6 +46,8 @@ You choose the name and links shown with your mod.
 | CWAN itself misbehaves | [CWAN issues](https://github.com/Wobbly-CWAN/CWAN/issues) |
 | ModdingToolkit misbehaves | [ModdingToolkit issues](https://github.com/Wobbly-CWAN/ModdingToolkit/issues) |
 
+[What to put in a bug report](debugging.md#what-to-put-in-a-bug-report) lists what to ask a player for, the two log files included.
+
 You don't have to support CWAN. If a player brings you an install problem, send them to us.
 
 ## Leaving

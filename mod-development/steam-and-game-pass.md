@@ -44,7 +44,7 @@ On Game Pass the game isn't .NET code any more, and some habits from Steam moddi
 
 Each one below shows the code that fails and code that works. The working code is copied from our own mods and tests, which run on both editions, with a link to the file.
 
-Several are about patches. A patch is a method of yours that runs before or after one of the game's methods. Harmony, a library that comes with BepInEx, puts it there. [The Examples page shows one](examples.md#changing-the-games-own-code-with-a-way-out), and [Harmony's guide](https://harmony.pardeike.net/articles/patching.html) explains every kind.
+Several are about patches, methods of yours that run before or after one of the game's methods. [Patching](patching.md) explains them.
 
 ### Transpilers
 
@@ -297,7 +297,7 @@ dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<the
 
 **Game Pass.** There's no instance here: CWAN mods the Game Pass game where it is, and the toolkit keeps modded worlds apart from your Xbox saves. Let CWAN install ModdingToolkit for that game first. Then it's the same command with `-p:Edition=GamePass` and that game's folder: the one named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`. It has a file called `MicrosoftGame.config` in it.
 
-A build without warnings doesn't prove a mod works on Game Pass. Somebody has to play it there.
+A build without warnings doesn't prove a mod works on Game Pass. Somebody has to play it there. [Testing a C# mod](testing.md#versions-and-editions) lists the versions and editions to try.
 
 If you only have one edition, say so when you [ask for a listing](publishing.md#getting-listed-for-game-pass). Someone with the other edition may be able to try it for you; [ask in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
@@ -309,7 +309,7 @@ Two conditions: your mod depends on ModdingToolkit (on Game Pass the toolkit is 
 
 ## After a game update
 
-Your catalog entry says which game versions a release works on, and CWAN only offers it to players on those. Put your patches in [named groups](examples.md#changing-the-games-own-code-with-a-way-out), so that an update which breaks one switches off that feature and not the whole mod.
+Your catalog entry says which game versions a release works on, and CWAN only offers it to players on those. Put your patches in [named groups](examples.md#changing-the-games-own-code-with-a-way-out), so that an update which breaks one switches off that feature and not the whole mod. You can also [check your mod against a game version without starting the game](testing.md#check-other-game-versions-without-starting-them).
 
 ## Lua scripts
 

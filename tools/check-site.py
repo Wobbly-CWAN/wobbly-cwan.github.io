@@ -48,7 +48,9 @@ for p in ("index.html", "install/index.html", "help/index.html", "mod-developmen
           "mod-development/examples.html", "mod-development/reference/wobblyscript/lua.html",
           "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html",
           "mod-development/csharp.html", "mod-development/saving.html", "mod-development/publishing.html",
-          "mod-development/lua-examples.html"):
+          "mod-development/lua-examples.html", "mod-development/inspecting.html", "mod-development/patching.html",
+          "mod-development/debugging.html", "mod-development/testing.html",
+          "mod-development/pictures-and-sounds.html", "mod-development/shaders.html"):
     if not os.path.isfile(os.path.join(site, p)):
         errors.append(f"missing page: {p}")
 

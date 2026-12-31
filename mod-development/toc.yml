@@ -17,6 +17,14 @@
   - name: Find out and fix
     expanded: true
     items:
+    - name: Find and inspect things
+      href: inspecting.md
+    - name: Patching
+      href: patching.md
+    - name: Debugging a C# mod
+      href: debugging.md
+    - name: Testing a C# mod
+      href: testing.md
     - name: Steam and Game Pass
       href: steam-and-game-pass.md
   - name: Build things
@@ -24,6 +32,10 @@
     items:
     - name: Saving in a C# mod
       href: saving.md
+    - name: Your own pictures and sounds
+      href: pictures-and-sounds.md
+    - name: Shaders and bundles
+      href: shaders.md
   - name: Share it
     expanded: true
     items:

@@ -144,7 +144,7 @@ internal static void Init(HostToolsPlugin plugin)
 
 The point of the group is the line after it. If a game update renames what the patch hooks, this one feature switches off and says why in the log. The rest of the mod keeps working.
 
-From [HostTools/Cap.cs](https://github.com/Wobbly-CWAN/HostTools/blob/v0.2.0/HostTools/Cap.cs), Host Tools 0.2.0. Reference: [ModPatches](xref:ModdingToolkit.ModPatches). The toolkit's README has [more on patch groups](https://github.com/Wobbly-CWAN/ModdingToolkit#game-updates-worlds-and-players). `g` is a [PatchGroup](xref:ModdingToolkit.PatchGroup), and [ModSafe.Run](xref:ModdingToolkit.ModSafe.Run*) keeps an error in your code away from the game. A prefix is a patch that runs before the game's method; [Steam and Game Pass](steam-and-game-pass.md#transpilers) says more.
+From [HostTools/Cap.cs](https://github.com/Wobbly-CWAN/HostTools/blob/v0.2.0/HostTools/Cap.cs), Host Tools 0.2.0. Reference: [ModPatches](xref:ModdingToolkit.ModPatches). The toolkit's README has [more on patch groups](https://github.com/Wobbly-CWAN/ModdingToolkit#game-updates-worlds-and-players). `g` is a [PatchGroup](xref:ModdingToolkit.PatchGroup), and [ModSafe.Run](xref:ModdingToolkit.ModSafe.Run*) keeps an error in your code away from the game. A prefix is a patch that runs before the game's method; [Patching](patching.md) says more. If yours does nothing, see [A patch doesn't run](debugging.md#a-patch-doesnt-run).
 
 ### Whole mods to read
 

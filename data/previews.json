@@ -183,5 +183,29 @@
   "alt": "Clip: the fly camera moves around a player standing on a flat, snowy roof.",
   "taken": "ModdingToolkit 0.7.1",
   "poster": "v3-fly-camera.jpg"
+ },
+ {
+  "file": "b01-looking-at.jpg",
+  "on": [],
+  "alt": "The debug screen's lines for a player: position, facing, ground, speed, vehicle, and last, looking at: ForSaleSign (4), layer 12 (World), 3.3 m, net id 1183.",
+  "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "b02-near-command.jpg",
+  "on": [],
+  "alt": "The console after the command near: a list of posts and fences, each with its components in brackets.",
+  "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "b03-knockout-message.jpg",
+  "on": [],
+  "alt": "A player lies knocked out on a slope. At the left it says: Ouch! Knockout number 1.",
+  "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "b04-striped-ball.jpg",
+  "on": [],
+  "alt": "A large ball with green and blue stripes floats above a street in the game, with its shadow below it.",
+  "taken": "ModdingToolkit 0.7.2"
  }
 ]
