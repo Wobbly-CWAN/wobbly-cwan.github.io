@@ -121,7 +121,10 @@ namespace HelloWobbly
 
             // A group of our own inside the game's sound effects, so the player's volume settings count.
             FMOD.Studio.Bus bus = RuntimeManager.GetBus("bus:/SFX");
-            if (!Ok(bus.lockChannelGroup(), "lock") || !Ok(RuntimeManager.StudioSystem.flushCommands(), "flush")) return false;
+            // Another mod may have locked it before us. That's fine: the group is there then.
+            RESULT locked = bus.lockChannelGroup();
+            if (locked != RESULT.ERR_ALREADY_LOCKED && !Ok(locked, "lock")) return false;
+            if (!Ok(RuntimeManager.StudioSystem.flushCommands(), "flush")) return false;
             if (!Ok(bus.getChannelGroup(out ChannelGroup effects), "effects")) return false;
             if (!Ok(RuntimeManager.CoreSystem.createChannelGroup("HelloWobbly", out _group), "group")) return false;
             return _ready = Ok(effects.addGroup(_group), "add group");
