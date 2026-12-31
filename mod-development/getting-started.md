@@ -128,13 +128,13 @@ Close the game, run the command from step 4 again, and press Play. Your new swit
 There are two log files, and both are written fresh each time the game starts.
 
 - **`BepInEx/LogOutput.log`** has the lines from the mod loader, ModdingToolkit and mods, including the errors they write there. It's in the instance's folder. On PC Game Pass it's in the game's folder, usually `C:\XboxGames\Wobbly Life\Content`.
-- **Unity's `Player.log`** is the only one that has an exception nobody catches. On Windows, for Steam, a modded instance and Game Pass alike, it's `%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life\Player.log`. On Linux it's inside Proton's folder, in your Steam library: `steamapps/compatdata/1211020/pfx/drive_c/users/steamuser/AppData/LocalLow/RubberBandGames/Wobbly Life/Player.log`. The Steam game and the instance share this file, so read it before you start either of them again.
+- **Unity's `Player.log`** is where an exception that nobody catches goes on Steam. On PC Game Pass, it goes to `LogOutput.log` instead. On Windows, `Player.log` is in the same place for Steam, a modded instance and Game Pass: `%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life\Player.log`. On Linux it's inside Proton's folder, in your Steam library: `steamapps/compatdata/1211020/pfx/drive_c/users/steamuser/AppData/LocalLow/RubberBandGames/Wobbly Life/Player.log`. The Steam game and the instance share this file, so read it before you start either of them again.
 
 | What you see | What to try |
 |---|---|
 | There's no log file | You started the Steam game. Start the instance, with **Play** in CWAN |
 | Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the instance. If not, step 4 went to another folder |
-| Your mod is there but does nothing | Look for lines with `Error` and your mod's name. None? Search `Player.log` for `Exception` |
+| Your mod is there but does nothing | Look for lines with `Error` and your mod's name. None? Search for `Exception`: in `Player.log` on Steam, in `LogOutput.log` on PC Game Pass |
 | The log says ModdingToolkit is missing or too old | Update ModdingToolkit in CWAN |
 | Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded instance's |
 | Step 4 can't copy the file | The game is still running |
