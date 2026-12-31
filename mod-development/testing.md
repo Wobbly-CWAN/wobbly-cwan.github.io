@@ -87,7 +87,7 @@ Game Pass is listed separately, after somebody has tried the mod there: [Getting
 
 ## Play it with two PCs
 
-Host and guest run different parts of your mod, and one PC can't show you both. The most useful test is a friend who joins you. Try it in both directions, and once with a friend who doesn't have the mod.
+Host and guest run different parts of your mod, and one PC can't show you both. The most useful test is a friend who joins you. Try it in both directions, and once with a friend who doesn't have the mod. [Multiplayer in a C# mod](multiplayer.md#test-it) has a list of what to try.
 
 **Two PCs of your own, with one Steam account.** Steam's own invites need two accounts. The toolkit has another way, for PCs on the same network. It works with the Steam game only:
 

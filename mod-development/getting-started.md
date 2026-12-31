@@ -200,6 +200,10 @@ A player can put your console command on a key with `bind`. [C# examples](exampl
 
 Which call keeps a setting for this PC or for one world is on [Saving in a C# mod](saving.md).
 
+## Play with friends
+
+What a friend sees of your mod, and who has to install it, is on [Multiplayer in a C# mod](multiplayer.md).
+
 ## Publish it
 
 <a id="from-your-pc-to-a-player"></a>[Publish your mod](publishing.md) takes it from your PC to the catalog, where players can install it with CWAN.

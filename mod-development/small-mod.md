@@ -363,6 +363,8 @@ The fix is to ask who owns the world. In your own, the spot is saved. In a frien
 
 Split screen already works. `Keyboard()` picks player 1, who has the keyboard, and both the message and the line go to that player only.
 
+This mod only changes your own screen, so it sends nothing to other PCs. For a mod that friends should see or use too, read [Multiplayer in a C# mod](multiplayer.md).
+
 **Try it.** In your own world, everything works as before. Start split screen: only player 1's half has the line. For the other half of this step you need a friend, or [two PCs](testing.md#play-it-with-two-pcs). Join their world and press K. The message ends with "(until you leave this world)", and the line is gone when you leave and join again.
 
 ## Add the settings

@@ -38,6 +38,8 @@
       href: places.md
     - name: Things in the world
       href: world-objects.md
+    - name: Multiplayer in a C# mod
+      href: multiplayer.md
     - name: Saving in a C# mod
       href: saving.md
     - name: Your own pictures and sounds

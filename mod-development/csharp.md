@@ -19,6 +19,7 @@ A C# mod is a program the game loads when it starts. It can change or add nearly
 | know whether my code works on PC Game Pass | [Steam and Game Pass](steam-and-game-pass.md) |
 | say where something is, or move a player there | [Places in the world](places.md) |
 | put an object or a game model in the world | [Things in the world](world-objects.md) |
+| make my mod work with friends online | [Multiplayer in a C# mod](multiplayer.md) |
 | save a setting or a score | [Saving in a C# mod](saving.md) |
 | use my own pictures and sounds | [Your own pictures and sounds](pictures-and-sounds.md) |
 | use my own shaders or models | [Shaders and bundles](shaders.md) |
