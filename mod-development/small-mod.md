@@ -165,16 +165,16 @@ A distance alone doesn't say where to look. "Ahead" should mean what's ahead on 
 <figure class="dia" id="direction-from-the-camera">
 <svg viewBox="0 0 360 340" role="img" aria-label="The player seen from above, with the camera's view pointing up. The circle around the player is cut into eight equal parts: ahead at 0 degrees, ahead right at 45, right at 90, behind right at 135, behind at 180, behind left at -135, left at -90 and ahead left at -45. The car is in the part called ahead right.">
 <circle class="b" cx="180" cy="180" r="150"/>
+<path class="o" d="M202 189L319 237M189 202L237 319M171 202L123 319M158 189L41 237M158 171L41 123M171 158L123 41"/>
 <path class="hi" d="M180 180L237 41A150 150 0 0 1 319 123Z"/>
-<path class="b" d="M202 189L319 237M189 202L237 319M171 202L123 319M158 189L41 237M158 171L41 123M171 158L123 41" style="fill:none"/>
-<text x="180" y="68" text-anchor="middle" style="font-size:12px">ahead</text><text class="s" x="180" y="84" text-anchor="middle">0°</text>
-<text x="259" y="101" text-anchor="middle" style="font-size:12px">ahead right</text><text class="s" x="259" y="117" text-anchor="middle">45°</text>
-<text x="292" y="180" text-anchor="middle" style="font-size:12px">right</text><text class="s" x="292" y="196" text-anchor="middle">90°</text>
-<text x="259" y="259" text-anchor="middle" style="font-size:12px">behind right</text><text class="s" x="259" y="275" text-anchor="middle">135°</text>
-<text x="180" y="292" text-anchor="middle" style="font-size:12px">behind</text><text class="s" x="180" y="308" text-anchor="middle">180°</text>
-<text x="101" y="259" text-anchor="middle" style="font-size:12px">behind left</text><text class="s" x="101" y="275" text-anchor="middle">-135°</text>
-<text x="68" y="180" text-anchor="middle" style="font-size:12px">left</text><text class="s" x="68" y="196" text-anchor="middle">-90°</text>
-<text x="101" y="101" text-anchor="middle" style="font-size:12px">ahead left</text><text class="s" x="101" y="117" text-anchor="middle">-45°</text>
+<text class="t" x="180" y="68" text-anchor="middle">ahead</text><text class="s" x="180" y="84" text-anchor="middle">0°</text>
+<text class="t" x="259" y="101" text-anchor="middle">ahead right</text><text class="s" x="259" y="117" text-anchor="middle">45°</text>
+<text class="t" x="292" y="180" text-anchor="middle">right</text><text class="s" x="292" y="196" text-anchor="middle">90°</text>
+<text class="t" x="259" y="259" text-anchor="middle">behind right</text><text class="s" x="259" y="275" text-anchor="middle">135°</text>
+<text class="t" x="180" y="292" text-anchor="middle">behind</text><text class="s" x="180" y="308" text-anchor="middle">180°</text>
+<text class="t" x="101" y="259" text-anchor="middle">behind left</text><text class="s" x="101" y="275" text-anchor="middle">-135°</text>
+<text class="t" x="68" y="180" text-anchor="middle">left</text><text class="s" x="68" y="196" text-anchor="middle">-90°</text>
+<text class="t" x="101" y="101" text-anchor="middle">ahead left</text><text class="s" x="101" y="117" text-anchor="middle">-45°</text>
 <path class="l" d="M180 166V134"/><path class="a" d="M180 122l-7 12h14z"/>
 <circle class="p" cx="180" cy="180" r="14"/>
 <rect class="p" x="302" y="47" width="44" height="18" rx="5"/><text class="s" x="324" y="40" text-anchor="middle">the car</text>

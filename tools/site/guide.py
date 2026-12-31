@@ -51,7 +51,7 @@ DRAWINGS = {
     "find-file": ("The downloads arrow at the top right of a browser",
                   '<rect x="2" y="2" width="356" height="216" rx="14" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>'
                   '<path d="M2 62h356" stroke="currentColor" stroke-width="3"/>'
-                  '<rect x="18" y="18" width="260" height="28" rx="14" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/>'
+                  '<rect x="18" y="18" width="260" height="28" rx="14" fill="var(--panel)" stroke="var(--tline)" stroke-width="2"/>'
                   '<path d="M320 20v20m-9-9l9 9 9-9M309 45h22" fill="none" stroke="currentColor" stroke-width="3.5" '
                   'stroke-linecap="round" stroke-linejoin="round"/>'
                   f'<circle cx="320" cy="32" r="23" {_RING}/>'

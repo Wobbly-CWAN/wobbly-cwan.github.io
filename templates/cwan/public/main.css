@@ -60,6 +60,7 @@ article .hljs-doctag{color:var(--hl-dim)}
 
 /* tables */
 article table{border-collapse:collapse;--bs-table-color:var(--ink);--bs-table-bg:transparent;--bs-table-border-color:var(--rule);font-size:.95em;line-height:1.5;margin-bottom:1.25rem}
+article table.table{--bs-table-border-color:var(--tline)}   /* the class comes from DocFX's script */
 article table>:not(caption)>*>*{padding:.6rem .75rem;border-width:2px}
 article table th{font-family:var(--round);font-weight:800;background:var(--band);color:var(--ink);vertical-align:bottom}
 article table td:first-child{font-weight:700}
@@ -189,7 +190,7 @@ article pre>code,article pre>code.hljs{font-size:.8125rem;padding:12px}
 article .pair.no{padding:.7rem .7rem .05rem}
 .cwan-calls thead{display:none}
 .cwan-calls,.cwan-calls tbody,.cwan-calls tr,.cwan-calls td{display:block;width:auto}
-.cwan-calls tr{padding:.6rem 0;border-bottom:2px solid var(--rule)}
+.cwan-calls tr{padding:.6rem 0;border-bottom:2px solid var(--tline)}
 .cwan-calls td{padding:.1rem 0!important;border:0!important}
 .cwan-calls td:first-child{white-space:normal}
 }

@@ -4,12 +4,16 @@
 --yellow:#ffc83d;--blue:#1f5fbf;--link-rgb:31,95,191;--band:#ffe9b0;--band2:#dff3ff;--shadow:0 5px 0 rgba(20,33,61,.18);
 --foot:#14213d;--footink:#e8eeff;--footsoft:#9aa6c8;--steam:#24324f;--gp:#12803c;--exp:#ffb03d;--navy:#14213d;--white:#fff;
 --bg-rgb:255,250,240;
+/* diagrams (.dia) and table lines; test_dia.py checks the contrasts */
+--dia-line:#14213d;--dia-hi:#ffe9b0;--dia-hiline:#14213d;--dia-soft:#4a5672;--tline:#e2d9c3;
 --halo:0 0 2px #14213d,0 1px 3px #14213d,0 0 5px rgba(20,33,61,.9),0 0 12px rgba(20,33,61,.7);--round:ui-rounded,"Nunito","Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif}
 :root[data-bs-theme=dark]{--bg:#0f1526;--panel:#1a2238;--ink:#eef2ff;--soft:#aab4d0;--line:#060a14;--rule:#2c3752;--sky1:#1c2c66;--sky2:#4a3a86;
---blue:#7db4ff;--link-rgb:125,180,255;--band:#2e2848;--band2:#152a44;--shadow:0 5px 0 rgba(0,0,0,.5);--foot:#080c18;--steam:#5a6ea3;--bg-rgb:15,21,38;--halo:0 1px 0 rgba(20,33,61,.3)}
+--blue:#7db4ff;--link-rgb:125,180,255;--band:#2e2848;--band2:#152a44;--shadow:0 5px 0 rgba(0,0,0,.5);--foot:#080c18;--steam:#5a6ea3;--bg-rgb:15,21,38;
+--dia-line:#8b9ac4;--dia-hi:#4a3c14;--dia-hiline:#ffc83d;--dia-soft:#c8d1e8;--tline:#5f6e9a;--halo:0 1px 0 rgba(20,33,61,.3)}
 /* scripts off: follow the system */
 @media (prefers-color-scheme:dark){:root:not([data-bs-theme]){--bg:#0f1526;--panel:#1a2238;--ink:#eef2ff;--soft:#aab4d0;--line:#060a14;--rule:#2c3752;--sky1:#1c2c66;--sky2:#4a3a86;
---blue:#7db4ff;--link-rgb:125,180,255;--band:#2e2848;--band2:#152a44;--shadow:0 5px 0 rgba(0,0,0,.5);--foot:#080c18;--steam:#5a6ea3;--bg-rgb:15,21,38;--halo:0 1px 0 rgba(20,33,61,.3)}}
+--blue:#7db4ff;--link-rgb:125,180,255;--band:#2e2848;--band2:#152a44;--shadow:0 5px 0 rgba(0,0,0,.5);--foot:#080c18;--steam:#5a6ea3;--bg-rgb:15,21,38;
+--dia-line:#8b9ac4;--dia-hi:#4a3c14;--dia-hiline:#ffc83d;--dia-soft:#c8d1e8;--tline:#5f6e9a;--halo:0 1px 0 rgba(20,33,61,.3)}}
 
 /* ---------------------------------------------------------------- top bar */
 body>header:has(>.cwan-bar){position:sticky;top:0;z-index:1030;height:60px;padding:0;margin:0}
@@ -330,7 +334,7 @@ body.cwan{font-size:17px}
 .cwan .mnote-t{font-weight:800;margin:0 0 .2em}
 .cwan .mtable{overflow-x:auto;margin:0 0 1em}
 .cwan .mtable table{border-collapse:collapse;min-width:100%}
-.cwan .mtable :is(th,td){border:2px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:normal}
+.cwan .mtable :is(th,td){border:2px solid var(--tline);padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:normal}
 .cwan .mtable .ta-c{text-align:center}
 .cwan .mtable .ta-r{text-align:right}
 .cwan .mpic{display:block;max-width:100%;height:auto;border:2px solid var(--rule);border-radius:12px}
@@ -345,21 +349,24 @@ body.cwan{font-size:17px}
 article .route{margin:0 0 22px;padding:18px 20px 6px;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
 article .route h3{margin-top:0}
 
-/* diagrams in the Mod Development pages */
+/* Diagrams in the Mod Development pages. In the SVGs use these classes, no colours of their own:
+   text: none = heading, s = small text, m = code, t = smaller heading. Shapes: b = box, hi = highlighted box, o = outline
+   without a fill, g = ground, l = line, a = arrowhead or dot, p = yellow thing. On yellow only e (dot) and n (line). */
 .dia{margin:18px 0;max-width:520px}
 .dia svg{display:block;width:100%;height:auto}
 .dia text{fill:var(--ink);font:600 14px system-ui,sans-serif}
-.dia .s{fill:var(--soft);font-weight:400;font-size:13px}
+.dia .s{fill:var(--dia-soft);font-weight:400;font-size:13px}
 .dia .m{font:12px ui-monospace,Consolas,monospace}
-.dia .b{fill:var(--panel);stroke:var(--line);stroke-width:2}
-.dia .hi{fill:var(--band);stroke:var(--line);stroke-width:2}
+.dia .t{font-size:12px}
+.dia .b{fill:var(--panel);stroke:var(--dia-line);stroke-width:2}
+.dia .hi{fill:var(--dia-hi);stroke:var(--dia-hiline);stroke-width:3.5}
+.dia .o{fill:none;stroke:var(--dia-line);stroke-width:2}
 .dia .l{stroke:var(--ink);stroke-width:2.5;fill:none}
 .dia .a{fill:var(--ink)}
+.dia circle.a{stroke:var(--line);stroke-width:1.5}
 .dia .p{fill:var(--yellow);stroke:var(--line);stroke-width:2}
 .dia .e{fill:var(--navy)}
 .dia .n{stroke:var(--navy);stroke-width:2.5;fill:none}
-.dia .g{fill:var(--band)}
-.dia figcaption{color:var(--soft);font-size:.9rem}
-:root[data-bs-theme=dark] .dia .b,:root[data-bs-theme=dark] .dia .hi{stroke:var(--rule)}
-@media (prefers-color-scheme:dark){:root:not([data-bs-theme]) .dia .b,:root:not([data-bs-theme]) .dia .hi{stroke:var(--rule)}}
+.dia .g{fill:var(--dia-hi);stroke:var(--dia-soft);stroke-width:1.5}
+.dia figcaption{color:var(--dia-soft);font-size:.9rem}
 .cwan-preview{margin:14px 0}.cwan-preview img{display:block;max-width:100%;height:auto;border-radius:8px}
