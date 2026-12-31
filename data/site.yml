@@ -44,7 +44,7 @@ site_url: https://wobbly-cwan.github.io
 # Interim, until the catalog has x_cwan_tagline.
 taglines:
   WobblyScript: "Tag and other game modes, made as Lua scripts. Only the host needs it."
-  Disasters: "Tornados, floods and giant waves hit the island. Run!"
+  Disasters: "Tornados, floods, tsunamis and a power plant that erupts in green goo: run for it, then grab a mop and help clean up the island."
   CheatsMenu: "Infinite money, flying, any vehicle you want, your own weather."
   BuildMode: "Fly around the island and build: walls, roofs, furniture, vehicles."
   GraphicsOverhaul: "A new sky with puffy 3D clouds, sunsets and moonlight."
@@ -60,12 +60,12 @@ taglines:
 howto:
   Disasters:
     - "Start a world on your own or in split screen."
-    - "Press F2 and choose Disasters."
-    - "Choose Tsunami, then press Start."
-    - "You can also start a Tornado, a Supertornado or a Flood. A tornado takes a few minutes to reach you."
+    - "Press F2 and choose Disasters. Choose Tsunami, then press Start."
+    - "You can also start a Tornado, a Supertornado, a Flood or a Plant meltdown. A tornado takes a few minutes to reach you."
+    - "A meltdown only comes when you start it. When the plant stops spitting goo, clean it up with a green mop or a fire engine's hose."
     - "To end a disaster, choose Stop all in the same menu."
-    - "Disasters also come by themselves, about every 45 minutes of play. To change that, pause, choose Mods, then Disasters, and set \"How often disasters come\"."
-    - "To use commands instead, press F6 and type `tsunami city`, `tornado super` or `flood`."
+    - "Tornados, floods and tsunamis also come by themselves, about every 45 minutes of play. To change that, pause, choose Mods, then Disasters."
+    - "To use commands instead, press F6 and type `tsunami city`, `tornado super`, `flood` or `goo`."
     - "It stays off in online games."
   CheatsMenu:
     - "Load a world. Use a new one: a world with cheats never earns Steam achievements again."
@@ -130,7 +130,7 @@ keywords:
   HostTools: [server, multiplayer, friends, online, host, hosting, admin, lobby, dedicated, crossplay, kick, ban, commands, console]
   WobblyScript: [multiplayer, friends, online, server, minigame, game, modes, tag, lua, commands, console]
   CheatsMenu: [console, command, commands, cheat, money, spawn, fly, teleport, weather]
-  Disasters: [tsunami, tornado, flood, wave, storm, commands, console]
+  Disasters: [tsunami, tornado, flood, wave, storm, meltdown, goo, commands, console]
   ModdingToolkit: [console, command, commands, help, bind, keys, menu]
   HelicopterDoors: [multiplayer, friends, online]
   MultipleHouses: [multiplayer, friends, online]

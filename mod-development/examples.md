@@ -41,7 +41,7 @@ From [EasyButtons/Plugin.cs](https://github.com/Wobbly-CWAN/EasyButtons/blob/v1.
 
 ### A menu entry and console commands
 
-Disasters adds one entry to the in-game mod menu and three commands to the console (F6). Each takes one line, and the last line adds a section to the debug screen (F3):
+Disasters adds one entry to the in-game mod menu and four commands to the console (F6). Each takes one line, and the last line adds a section to the debug screen (F3):
 
 ```csharp
 internal static void Bind(ToolkitMod mod)
@@ -50,6 +50,7 @@ internal static void Bind(ToolkitMod mod)
     ModConsole.Add(mod, "tornado", "tornado [seed] [height] | tornado super [seed] [height] | tornado stop | tornado info", Command);
     ModConsole.Add(mod, "flood", FloodWords.Usage, FloodCommand);
     ModConsole.Add(mod, "tsunami", TsunamiUsage, TsunamiCommand);
+    ModConsole.Add(mod, "goo", GooUsage, GooCommand);
     DebugScreen.AddSection(mod, "Disasters", Engine.Debug);
 }
 ```
@@ -58,7 +59,7 @@ internal static void Bind(ToolkitMod mod)
 
 <figure class="cwan-preview"><img src="previews/g06-disasters-menu.jpg" alt="The Disasters menu: buttons with icons for Tornado, Supertornado, Flood and Tsunami, Stop all greyed out, and a help line at the bottom." width="912" height="1413" loading="lazy"></figure>
 
-From [Disasters/DisasterMenu.cs](https://github.com/Wobbly-CWAN/Disasters/blob/v0.3.2/Disasters/DisasterMenu.cs), Disasters 0.3.2. Reference: [ModMenu](xref:ModdingToolkit.ModMenu), [ModConsole](xref:ModdingToolkit.ModConsole), [DebugScreen](xref:ModdingToolkit.DebugScreen).
+From [Disasters/DisasterMenu.cs](https://github.com/Wobbly-CWAN/Disasters/blob/v0.4.0/Disasters/DisasterMenu.cs), Disasters 0.4.0. The picture shows the menu of 0.3.2, before Plant meltdown was added. Reference: [ModMenu](xref:ModdingToolkit.ModMenu), [ModConsole](xref:ModdingToolkit.ModConsole), [DebugScreen](xref:ModdingToolkit.DebugScreen).
 
 ### A message from one PC to another
 

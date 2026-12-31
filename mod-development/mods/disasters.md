@@ -4,7 +4,7 @@ title: How Disasters works
 
 # How Disasters works
 
-[Disasters](https://github.com/Wobbly-CWAN/Disasters) brings tornados, floods, tsunamis and a storm sea to the island. The README says how to play it. This page is for people who want to extend it, build something similar, or know why it behaves as it does.
+[Disasters](https://github.com/Wobbly-CWAN/Disasters) brings tornados, floods, tsunamis, a power plant meltdown and a storm sea to the island. The README says how to play it. This page is for people who want to extend it, build something similar, or know why it behaves as it does.
 
 ## What it's for
 
@@ -18,7 +18,7 @@ It leaves a few things alone on purpose:
 
 ## How it works
 
-One part of the mod decides when something happens. There's a single clock for all disasters: when it runs out, the mod draws which kind comes. Adding a new kind therefore doesn't mean more disasters, only more variety.
+One part of the mod decides when something happens. There's a single clock for all disasters: when it runs out, the mod draws which kind comes. Adding a new kind therefore doesn't mean more disasters, only more variety. The power plant meltdown is the exception: it isn't on the clock, and comes only when a player starts it.
 
 A tornado is a moving place with wind around it. Far out the wind drags, closer in it lifts, and in the middle it takes over whatever it has caught. The funnel, dust and flying junk are drawn on top and don't push anything.
 

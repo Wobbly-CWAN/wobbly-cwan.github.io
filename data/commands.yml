@@ -30,11 +30,12 @@
     - {type: "`presents`, `artifacts`, `fish`", what: "Shows how many are on your map", cheats: "yes", who: "you"}
 - id: Disasters
   title: "Disasters (on your own or in split screen)"
-  version: "0.3.2"
+  version: "0.4.0"
   rows:
     - {type: "`tornado`, `tornado super`, `tornado stop`", what: "Starts or stops a tornado", cheats: "no", who: "this PC's players"}
     - {type: "`flood`, `flood city`, `flood stop`", what: "Starts or stops a flood. Sizes: beach, small, medium, city, big, farm, mountain", cheats: "no", who: "this PC's players"}
     - {type: "`tsunami`, `tsunami beach`, `tsunami city`, `tsunami farm`", what: "Starts a wave. To stop it: F2, Disasters, Stop all", cheats: "no", who: "this PC's players"}
+    - {type: "`goo`, `goo small`, `goo big`, `goo stop`", what: "Starts or stops a power plant meltdown", cheats: "no", who: "this PC's players"}
 - id: HostTools
   title: "Host Tools (for the host, in a Custom Game)"
   version: "0.3.0"
