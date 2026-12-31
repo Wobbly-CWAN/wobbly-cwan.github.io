@@ -88,6 +88,23 @@ class PreviewTests(unittest.TestCase):
         self.page(previews.figure(still(), "previews/", self.root))
         self.assertIn("no ready entry", self.errors())
 
+    def test_figures_in_included_files(self):
+        self.put("a.jpg")
+        os.makedirs(os.path.join(self.root, "mod-development", "includes"))
+        entry = still(on=[])
+        figure = lambda prefix: previews.figure(entry, prefix, self.root)
+        self.page(figure("previews/"), os.path.join("includes", "part.md"))
+        self.assertIn("on no page", self.errors(entry))
+        for name in ("one.md", "two.md"):
+            self.page("[!INCLUDE [](includes/part.md)]\n", name)
+        self.assertEqual(self.errors(entry), "")
+        unlisted = self.errors()
+        self.assertIn("one.md: a figure with no ready entry", unlisted)
+        self.assertIn("two.md: a figure with no ready entry", unlisted)
+        # The address counts from the page, not from includes/.
+        self.page(figure("../previews/"), os.path.join("includes", "part.md"))
+        self.assertIn("no ready entry", self.errors(entry))
+
     def test_weight_of_a_page_and_the_folder(self):
         entries = [still(f"{n}.jpg") for n in range(5)]
         for x in entries:

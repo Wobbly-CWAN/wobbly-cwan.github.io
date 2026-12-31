@@ -252,5 +252,19 @@
   "alt": "A small green toy car by a fence. A grey box floats in the air above it, without touching it.",
   "taken": "ModdingToolkit 0.7.2",
   "caption": "The box on a toy car. 2.5 metres is far too high for it."
+ },
+ {
+  "file": "p01-island-village.jpg",
+  "on": [],
+  "alt": "A player on a road in the Village, with coloured houses, white fences and snow on the roofs and the mountain behind.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "The example place on the island, (300, 32, -11), in winter."
+ },
+ {
+  "file": "p02-space-zero.jpg",
+  "on": [],
+  "alt": "The Space Station Park from above: a big tree in the middle, a stream with a red bridge, picnic tables and grey walls around.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "The Space Station Park. Zero is by the big tree."
  }
 ]

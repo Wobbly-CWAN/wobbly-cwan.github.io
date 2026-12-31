@@ -19,7 +19,7 @@ Space is a separate map. `x`, `y` and `z` grow the same way as on the island, bu
 <text class="s" style="font-size:14px" x="124" y="92">Diner</text>
 <text class="s" style="font-size:14px" x="314" y="134" text-anchor="middle">Garage</text>
 <text class="s" style="font-size:14px" x="52" y="211" text-anchor="middle">Robot</text><text class="s" style="font-size:14px" x="52" y="227" text-anchor="middle">Factory</text>
-<text class="s" style="font-size:14px" x="140" y="290" text-anchor="middle">Museum</text>
+<text class="s" style="font-size:14px" x="142" y="272" text-anchor="end">Collector's</text><text class="s" style="font-size:14px" x="142" y="288" text-anchor="end">Emporium</text>
 <text class="s" style="font-size:14px" x="250" y="337" text-anchor="middle">Asteroid Mine</text>
 <path class="l" d="M180 190L150 222M95 118L62 92" style="stroke-width:1.5"/>
 <circle class="a" cx="180" cy="190" r="6"/><circle class="p" cx="95" cy="118" r="6"/>
@@ -48,7 +48,9 @@ Space is a separate map. `x`, `y` and `z` grow the same way as on the island, bu
 <figcaption>The yellow marks (-758, -168, 641) show the same place: a bus stop in the Asteroid Village. Only the larger places are drawn, and the side view shows three of them. There, heights are drawn about twice as tall as they are.</figcaption>
 </figure>
 
-**Where zero is.** `x` 0 and `z` 0 meet in the middle of the Space Station, in the Space Station Park. Space has no sea and no common ground, so `y` counts from the station: height 0 is about 1 metre under the floor of the park. Many places in Space are lower than that and have a `y` below 0.
+**Where zero is.** `x` 0 and `z` 0 meet in the middle of the Space Station, in the Space Station Park. Space has no sea and no common ground, so `y` counts from the station: height 0 is 0.7 metres under the floor of the park. Many places in Space are lower than that and have a `y` below 0.
+
+<figure class="cwan-preview"><img src="previews/p02-space-zero.jpg" alt="The Space Station Park from above: a big tree in the middle, a stream with a red bridge, picnic tables and grey walls around." width="960" height="540" loading="lazy"><figcaption>The Space Station Park. Zero is by the big tree.</figcaption></figure>
 
 **How to read a place.** Take `(-758, -168, 641)`, the yellow mark: 758 metres west of zero, 641 metres north, and 168 metres lower than height 0. It's a bus stop in the Asteroid Village.
 

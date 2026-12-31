@@ -52,4 +52,6 @@ Watch the order: the height is the number in the middle. The N on the edge of th
 
 **How to read a place.** Take `(300, 32, -11)`, the yellow mark in the drawings. `x` is 300: go 300 metres east from zero. `z` is -11, and the minus means south: 11 metres south. `y` is 32: that's 32 metres above height 0, and about 25 metres above the sea. If you walk east from there, `x` goes up. If you walk north, `z` goes up. On a ladder, only `y` changes.
 
+<figure class="cwan-preview"><img src="previews/p01-island-village.jpg" alt="A player on a road in the Village, with coloured houses, white fences and snow on the roofs and the mountain behind." width="960" height="540" loading="lazy"><figcaption>The example place on the island, (300, 32, -11), in winter.</figcaption></figure>
+
 All of this is about the island. [Space has its own zero](#space-has-its-own-zero).

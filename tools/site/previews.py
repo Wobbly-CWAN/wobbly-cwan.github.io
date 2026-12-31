@@ -94,6 +94,17 @@ def guides(root):
     return sorted(glob.glob(os.path.join(glob.escape(root), "mod-development", "*.md")))
 
 
+def page_text(path):
+    """A guide with its includes in place. DocFX leaves a picture's address in an included file as it is, so
+    there it reads from the page, previews/, like in the guide itself."""
+    def included(match):
+        with open(os.path.join(os.path.dirname(path), match.group(1)), encoding="utf-8") as f:
+            return f.read()
+
+    with open(path, encoding="utf-8") as f:
+        return re.sub(r"\[!INCLUDE \[[^\]]*\]\(([^)]+)\)\]", included, f.read())
+
+
 def check(entries, root=ROOT):
     """What is wrong with the list, the files and the guides, apart from names that don't exist."""
     errors, listed, total = [], set(), 0
@@ -137,8 +148,7 @@ def check(entries, root=ROOT):
     used = set()
     for path in guides(root):
         page = os.path.basename(path)
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        text = page_text(path)
         for marker in re.findall(r"<!-- preview: (\S+) -->", text):
             used.add(marker)
             if not by_file.get(marker, {}).get("pending"):
