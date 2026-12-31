@@ -66,6 +66,8 @@ Texture2D texture = OwnTexture.Load("hello-picture.png");
 - **On an object in the world:** give it [a material with one of the game's shaders](shaders.md#use-what-the-game-already-has).
 - **As an icon in a menu:** you don't need the class above. One call is enough, [`ModIcon.FromResource`](xref:ModdingToolkit.ModIcon.FromResource*).
 
+<figure class="cwan-preview"><img src="previews/b05-picture-on-box.jpg" alt="A box in the game with our own picture on every side: blue and yellow squares with a white triangle in a red circle." width="960" height="540" loading="lazy"></figure>
+
 If `Load` returns `null`, the name differs from the `LogicalName` in the project file, or the file isn't a PNG or JPG.
 
 ## Sounds

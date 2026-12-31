@@ -207,5 +207,11 @@
   "on": [],
   "alt": "A large ball with green and blue stripes floats above a street in the game, with its shadow below it.",
   "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "b05-picture-on-box.jpg",
+  "on": [],
+  "alt": "A box in the game with our own picture on every side: blue and yellow squares with a white triangle in a red circle.",
+  "taken": "ModdingToolkit 0.7.2"
  }
 ]
