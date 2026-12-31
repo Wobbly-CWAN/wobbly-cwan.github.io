@@ -213,5 +213,23 @@
   "on": [],
   "alt": "A box in the game with our own picture on every side: blue and yellow squares with a white triangle in a red circle.",
   "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "s01-parked-far.jpg",
+  "on": [],
+  "alt": "A player on a street, a taxi in the distance. The line at the bottom says: Parked: 15 m, ahead right.",
+  "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "s02-park-settings.jpg",
+  "on": [],
+  "alt": "The Mods window on the page of Where Did I Park, with two settings: Key is K, and Show distance and direction is On.",
+  "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "s03-parked-here.jpg",
+  "on": [],
+  "alt": "A player next to a snowy taxi. Above the round map at the left it says: Parked here.",
+  "taken": "ModdingToolkit 0.7.2"
  }
 ]

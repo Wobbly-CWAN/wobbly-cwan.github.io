@@ -155,6 +155,8 @@ Still stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/
 
 ## What next?
 
+To see how a whole mod comes together, follow [Build a whole small mod](small-mod.md). It starts from the same template and ends with a mod that's in the catalog.
+
 The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what) has a table of what to use for what: asking a question, an icon on the map, something to use with the player's own interact key (by default F, or Y on an Xbox pad), a setting for each world. It also lists the keys that are already taken. It was written for AI assistants and is just as useful for people.
 
 Three things people look for first:

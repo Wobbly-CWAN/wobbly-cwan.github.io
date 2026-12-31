@@ -9,6 +9,7 @@ A C# mod is a program the game loads when it starts. It can change or add nearly
 | I want to... | Read |
 |---|---|
 | make my first mod | [Make your first mod](getting-started.md) |
+| follow a small mod from the first line to the release | [Build a whole small mod](small-mod.md) |
 | copy short pieces of working code | [C# examples](examples.md) |
 | find the name of something I see in the game | [Find and inspect things in the game](inspecting.md) |
 | change what one of the game's methods does | [Patching](patching.md) |

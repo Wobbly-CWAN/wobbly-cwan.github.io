@@ -12,6 +12,8 @@
     items:
     - name: Make your first mod
       href: getting-started.md
+    - name: Build a whole small mod
+      href: small-mod.md
     - name: C# examples
       href: examples.md
   - name: Find out and fix
