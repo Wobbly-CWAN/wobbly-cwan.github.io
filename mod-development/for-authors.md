@@ -10,7 +10,7 @@ The short version:
 
 - Your mod is listed only if you agree.
 - Any license is fine, closed ones too.
-- Your files stay where you [publish them](getting-started.md#from-your-pc-to-a-player).
+- Your files stay where you [publish them](publishing.md#from-your-pc-to-a-player).
 - Ask to be delisted and you will be, whatever your license says.
 
 ## Permission comes first

@@ -4,39 +4,57 @@
 # one of them as its own list.
 - name: Start here
   href: index.md
-- name: Guides
-  expanded: true
+- name: C# mods
+  href: csharp.md
   items:
-  - name: Make your first mod
-    href: getting-started.md
-  - name: Examples
-    href: examples.md
-  - name: Lua scripts
-    href: lua-scripts.md
-  - name: Steam and Game Pass
-    href: steam-and-game-pass.md
-  - name: Bring your mod
-    href: bring-your-mod.md
-  - name: For mod authors
-    href: for-authors.md
-- name: Extending our mods
-  href: mods/index.md
-  expanded: true
+  - name: First steps
+    expanded: true
+    items:
+    - name: Make your first mod
+      href: getting-started.md
+    - name: C# examples
+      href: examples.md
+  - name: Find out and fix
+    expanded: true
+    items:
+    - name: Steam and Game Pass
+      href: steam-and-game-pass.md
+  - name: Build things
+    expanded: true
+    items:
+    - name: Saving in a C# mod
+      href: saving.md
+  - name: Share it
+    expanded: true
+    items:
+    - name: Publish your mod
+      href: publishing.md
+    - name: Bring your mod
+      href: bring-your-mod.md
+    - name: For mod authors
+      href: for-authors.md
+  - name: How our mods work
+    href: mods/index.md
+    items:
+    - name: Disasters
+      href: mods/disasters.md
+  - name: Reference
+    href: reference/index.md
+    expanded: true
+    items:
+    - name: Modding Toolkit (C#)
+      href: reference/toolkit/toc.yml
+      topicHref: reference/toolkit/index.md
+    - name: WobblyScript C# API
+      href: reference/wobblyscript/csharp/toc.yml
+      topicHref: reference/wobblyscript/csharp/index.md
+- name: Lua scripts
+  href: lua-scripts.md
   items:
-  - name: Disasters
-    href: mods/disasters.md
-- name: Roadmap
-  href: roadmap.md
-- name: Reference
-  href: reference/index.md
-  expanded: true
-  items:
-  - name: Modding Toolkit (C#)
-    href: reference/toolkit/toc.yml
-    topicHref: reference/toolkit/index.md
+  - name: Lua examples
+    href: lua-examples.md
   - name: WobblyScript Lua calls
     href: reference/wobblyscript/lua/toc.yml
     topicHref: reference/wobblyscript/lua.md
-  - name: WobblyScript C# API
-    href: reference/wobblyscript/csharp/toc.yml
-    topicHref: reference/wobblyscript/csharp/index.md
+- name: Roadmap
+  href: roadmap.md

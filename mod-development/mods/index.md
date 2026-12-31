@@ -1,8 +1,10 @@
 ---
-title: Extending our mods
+title: How our mods work
 ---
 
-# Extending our mods
+<a id="extending-our-mods"></a>
+
+# How our mods work
 
 Every mod of ours is open for you to read. A mod gets a page here when it has something surprising to say.
 

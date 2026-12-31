@@ -45,12 +45,12 @@ The first guide has [the full list](getting-started.md#what-you-need).
 | | C# mod with the Modding Toolkit | Lua script with WobblyScript |
 |---|---|---|
 | What it is | A program the game loads when it starts. [Make your first one](getting-started.md) | A text file the host's game runs. [How scripts work](lua-scripts.md) |
-| What you can make | Almost anything: new things in the world, vehicles, weather, menus, graphics. [Examples](examples.md#c-mods) | Game rules: rounds, timers, scores, tag, party games, a greeting when someone joins. [Examples](examples.md#lua-scripts) |
+| What you can make | Almost anything: new things in the world, vehicles, weather, menus, graphics. [Examples](examples.md#c-mods) | Game rules: rounds, timers, scores, tag, party games, a greeting when someone joins. [Lua examples](lua-examples.md) |
 | What you can't | Not much, but the deeper you change the game, the more work it is. [When the toolkit has no call for it](getting-started.md#what-next) | Only what scripts have calls for. Today that's players (move, tint, outfit, state), timers, events, banners, commands and settings. No new objects, vehicles, weather or menus yet. [What it can't do](lua-scripts.md#what-it-cant-do), [every call](reference/wobblyscript/lua.md) |
 | Good to know first | Some C#. [The first guide](getting-started.md) starts from nothing | A little Lua. [A small pack](lua-scripts.md#a-small-pack) is about 20 lines |
 | Try it out | Build, copy into your modded game, press Play. [Step by step](getting-started.md#4-put-it-in-the-game). Later, [tests that run in the game](https://github.com/Wobbly-CWAN/mod-template#self-test-optional) | Save the file. In [dev mode](https://github.com/Wobbly-CWAN/WobblyScript#dev-mode) the game loads it again by itself |
 | Alone, or with friends | Both. It depends on the mod who has to install it, and [its catalog entry says so](bring-your-mod.md#your-entry) | Both. In a game you host, only you need the script. [What was tested](https://github.com/Wobbly-CWAN/WobblyScript#what-was-tested) |
-| Share it | Publish a release, add one small file to our catalog, and players install it with CWAN. [Publish it](getting-started.md#publish-it), [what we ask and promise](for-authors.md) | Zip the pack's folder and send it; the host unzips it into one folder. Packs in the catalog are planned, not possible yet. [Sharing a pack](lua-scripts.md#sharing-a-pack) |
+| Share it | Publish a release, add one small file to our catalog, and players install it with CWAN. [Publish your mod](publishing.md), [what we ask and promise](for-authors.md) | Zip the pack's folder and send it; the host unzips it into one folder. Packs in the catalog are planned, not possible yet. [Sharing a pack](lua-scripts.md#sharing-a-pack) |
 | Steam and Game Pass | One project builds both. Some game code needs care on Game Pass. [Steam and Game Pass](steam-and-game-pass.md) | The same script on both. [Why](steam-and-game-pass.md#lua-scripts) |
 | After a game update | Can break. The catalog says which game versions your release works on, and [patch groups](examples.md#changing-the-games-own-code-with-a-way-out) keep one broken patch from taking the mod down. [More](steam-and-game-pass.md#after-a-game-update) | A script calls WobblyScript, not the game's own code. When a game update changes that code, WobblyScript is what has to be updated, and a script that uses only its calls should keep working once it is. [Why](lua-scripts.md#what-it-cant-do) |
 | Today | Works. The toolkit is at 0.7, before 1.0, so its calls can still change. [What changed](https://github.com/Wobbly-CWAN/ModdingToolkit/blob/main/CHANGELOG.md), [where it's going](roadmap.md) | Works. Version 1.0 is out; CWAN installs it. [Where it's going](roadmap.md) |
@@ -94,7 +94,7 @@ Multiplayer here goes two ways.
 
 **For you if** you want custom games, for your friends or just for yourself, and would rather write a text file than set up a project.
 
-**What you can make:** game modes and add-ons. A script can react when players join or leave, run timers, show banners, move players, colour them, add console commands and offer settings to the host. Tag is the full example, and [Examples](examples.md#lua-scripts) has shorter ones.
+**What you can make:** game modes and add-ons. A script can react when players join or leave, run timers, show banners, move players, colour them, add console commands and offer settings to the host. Tag is the full example, and [Lua examples](lua-examples.md) has shorter ones.
 
 **How:** a script pack is a folder with a small description file and a `main.lua`. When you host, only you need WobblyScript and the pack. Friends join with the plain game. That has been tested with a second PC on the same network, not yet through a Steam or Xbox invite.
 
@@ -112,7 +112,7 @@ Multiplayer here goes two ways.
 
 **What exists today:** [Host Tools](../mods/hosttools/) lets other mods kick, ban and read its log of what the host did ([its calls](https://github.com/Wobbly-CWAN/HostTools#for-other-mods)). Scripts can get new calls from a C# mod (comes with WobblyScript). For the other mods, their source code shows how they work inside, with no promise that it stays the same.
 
-**Start here:** [Extending our mods](mods/index.md)
+**Start here:** [How our mods work](mods/index.md)
 
 **State:** Host Tools' calls are version 1. Everything else here is for reading and learning, and can change.
 
@@ -157,7 +157,7 @@ Want to help, or to see what's being built? [Read the roadmap](roadmap.md).
 - [Examples](examples.md): real code from our mods, with links to the files.
 - [Reference](reference/index.md), generated from the code: the [Modding Toolkit](reference/toolkit/index.md) for C# mods, the [Lua calls](reference/wobblyscript/lua.md) for scripts.
 - [Steam and Game Pass](steam-and-game-pass.md): what differs for a C# mod.
-- [Extending our mods](mods/index.md): how our mods work and why.
+- [How our mods work](mods/index.md): the choices behind them.
 - [What to use for what](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what): a table from task to toolkit call.
 
 Stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).

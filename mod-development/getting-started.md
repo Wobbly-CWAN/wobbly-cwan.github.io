@@ -161,73 +161,12 @@ When the toolkit has nothing for your idea, you can change the game's own code w
 
 ## A key for a command
 
-Your mod doesn't need a key of its own for everything. Add a console command:
-
-```csharp
-ModConsole.Add(this, "hello", "hello: says hello.",
-    call => ModNotify.Show(this, call.Player, ModNotifyPlace.Feed, "Hello!"));
-```
-
-The player opens the console with F6 and types `hello`. To put it on a key:
-
-```
-bind K hello
-```
-
-<figure class="cwan-preview"><img src="previews/g07-console-bind.jpg" alt="The console listing commands and what they do, with bind K hello typed on the input line." width="960" height="178" loading="lazy"></figure>
-
-`bind K` shows what K does, `unbind K` takes it off, and `binds` lists them all. They stay after a restart.
-
-- **Which keys:** Unity's key names, such as `K`, `F7`, `5` or `Keypad5`, with `ctrl+`, `shift+` and `alt+` in front, in that order. Esc, F2, F3 and F6 are refused, and so is Ctrl, Shift or Alt alone.
-- **When it does nothing:** outside a world, while you type, and while a menu or a toolkit window is open. In the game's own shop, wardrobe and map screens it still works.
-- **Taken keys:** `bind` tells you when the game uses the key too, and then both happen. It also finds most mods' key settings, but not one stored as a `KeyCode`, like the H in the template.
-- In split screen it acts for player 1, unless the line ends with `p2`, `p3` or `p4`.
-
-**Handle the key yourself,** as the template does, when the key is a main part of your mod and has to work for someone who never opens the console, when you need to know how long it's held, or when it should have a row on your settings page.
+A player can put your console command on a key with `bind`. [C# examples](examples.md#a-key-for-a-command) shows how.
 
 ## Where to save things
 
-| What you save | Use | A player who joined someone's game |
-|---|---|---|
-| A setting for this PC, in every world | [`BindConfig`](xref:ModdingToolkit.ToolkitMod.BindConfig*) | Has their own |
-| A setting for one world | [`WorldConfig`](xref:ModdingToolkit.WorldConfig) | Reads the host's. What they set is ignored |
-| More text for one world, such as a list | [`ModWorldStore`](xref:ModdingToolkit.ModWorldStore) | Nothing is loaded, and `Save` returns `false` |
-| Something of a guest's own, for one world | There's no call for this yet | Keep it in memory, or in a setting for this PC |
-
-If the host doesn't have your mod, a world setting has its default value.
-
-You make a world setting with `WorldConfig.For(this).Bind(...)`. While no world is loaded, it isn't stored either. It doesn't throw: the log gets one warning per setting. Check `CanEdit` on `WorldConfig.For(this)` first. For `ModWorldStore`, check `CanSave`.
-
-A setting can be on/off, a number, text or an enum. For a place, use three number settings.
+Which call keeps a setting for this PC or for one world is on [Saving in a C# mod](saving.md).
 
 ## Publish it
 
-<figure class="dia" id="from-your-pc-to-a-player">
-<svg viewBox="0 0 360 338" role="img" aria-label="Four steps: you build and try the mod on your PC, a tag makes a GitHub release, one file goes into the catalog by pull request, and players install it with CWAN.">
-<rect class="b" x="10" y="10" width="340" height="60" rx="10"/>
-<text x="24" y="35">Your PC</text><text class="s" x="24" y="56">Build it and try it in the modded instance</text>
-<path class="l" d="M180 70V84"/><path class="a" d="M180 95l-7-11h14z"/>
-<rect class="b" x="10" y="96" width="340" height="60" rx="10"/>
-<text x="24" y="121">Your GitHub release</text><text class="s" x="24" y="142">Push a tag; GitHub makes the zips</text>
-<path class="l" d="M180 156V170"/><path class="a" d="M180 181l-7-11h14z"/>
-<rect class="b" x="10" y="182" width="340" height="60" rx="10"/>
-<text x="24" y="207">The catalog</text><text class="s" x="24" y="228">One small file, by pull request</text>
-<path class="l" d="M180 242V256"/><path class="a" d="M180 267l-7-11h14z"/>
-<rect class="hi" x="10" y="268" width="340" height="60" rx="10"/>
-<text x="24" y="293">CWAN</text><text class="s" x="24" y="314">Players find your mod and install it</text>
-</svg>
-</figure>
-
-You need a public GitHub repo with your mod in it. If it isn't the one you named in step 3, correct the three links and the `$kref` line in `HelloWobbly.netkan` first.
-
-If you downloaded the ZIP, make an empty repo on GitHub. Then run `git init -b main`, `git add .`, `git commit -m "First version"`, `git remote add origin <your repo's address>` and `git push -u origin main` in the folder.
-
-1. Write a one-line description in `HelloWobbly.netkan`. That file is your mod's entry in the catalog, and the template has filled in the rest.
-2. Commit, then push a tag such as `v0.1.0`. GitHub builds the mod, makes a release with a zip for each edition, and tests your entry against it.
-3. When the build has passed, open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN) that adds the file under `NetKAN/`.
-
-On your first pull request the checks wait until we start them, so nothing happens at first. Once it's merged, players see your mod when they refresh CWAN. Later releases are picked up once a day.
-
-That makes it available on Steam. For Game Pass, somebody has to try the Game Pass zip in the game first; [Bring your mod](bring-your-mod.md#getting-listed-for-game-pass) explains how that goes.
-
-Before you publish, read [For mod authors](for-authors.md). Want an icon and screenshots? [Here's how](https://github.com/Wobbly-CWAN/mod-template#icon-and-screenshots).
+<a id="from-your-pc-to-a-player"></a>[Publish your mod](publishing.md) takes it from your PC to the catalog, where players can install it with CWAN.

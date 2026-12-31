@@ -1,10 +1,12 @@
 ---
-title: Examples
+title: C# examples
 ---
 
-# Examples
+<a id="examples"></a>
 
-Real code from mods you can install today. Each one is a few lines out of a public repo, with a link to the whole file at the release it came from. Nothing here was written for this page, so it all runs in the game.
+# C# examples
+
+Real code from mods you can install today. Each piece that names its source is a few lines out of a public repo, with a link to the whole file at the release it came from. The section on putting a command on a key is a short example of its own.
 
 New to this? Do [Make your first mod](getting-started.md) first. It ends with a mod of your own.
 
@@ -60,6 +62,32 @@ internal static void Bind(ToolkitMod mod)
 <figure class="cwan-preview"><img src="previews/g06-disasters-menu.jpg" alt="The Disasters menu: buttons with icons for Tornado, Supertornado, Flood and Tsunami, Stop all greyed out, and a help line at the bottom." width="912" height="1413" loading="lazy"></figure>
 
 From [Disasters/DisasterMenu.cs](https://github.com/Wobbly-CWAN/Disasters/blob/v0.4.0/Disasters/DisasterMenu.cs), Disasters 0.4.0. The picture shows the menu of 0.3.2, before Plant meltdown was added. Reference: [ModMenu](xref:ModdingToolkit.ModMenu), [ModConsole](xref:ModdingToolkit.ModConsole), [DebugScreen](xref:ModdingToolkit.DebugScreen).
+
+### A key for a command
+
+Your mod doesn't need a key of its own for everything. Add a console command:
+
+```csharp
+ModConsole.Add(this, "hello", "hello: says hello.",
+    call => ModNotify.Show(this, call.Player, ModNotifyPlace.Feed, "Hello!"));
+```
+
+The player opens the console with F6 and types `hello`. To put it on a key:
+
+```
+bind K hello
+```
+
+<figure class="cwan-preview"><img src="previews/g07-console-bind.jpg" alt="The console listing commands and what they do, with bind K hello typed on the input line." width="960" height="178" loading="lazy"></figure>
+
+`bind K` shows what K does, `unbind K` takes it off, and `binds` lists them all. They stay after a restart.
+
+- **Which keys:** Unity's key names, such as `K`, `F7`, `5` or `Keypad5`, with `ctrl+`, `shift+` and `alt+` in front, in that order. Esc, F2, F3 and F6 are refused, and so is Ctrl, Shift or Alt alone.
+- **When it does nothing:** outside a world, while you type, and while a menu or a toolkit window is open. In the game's own shop, wardrobe and map screens it still works.
+- **Taken keys:** `bind` tells you when the game uses the key too, and then both happen. It also finds most mods' key settings, but not one stored as a `KeyCode`, like the H in the template.
+- In split screen it acts for player 1, unless the line ends with `p2`, `p3` or `p4`.
+
+**Handle the key yourself,** as the template does, when the key is a main part of your mod and has to work for someone who never opens the console, when you need to know how long it's held, or when it should have a row on your settings page.
 
 ### A message from one PC to another
 
@@ -126,67 +154,12 @@ From [HostTools/Cap.cs](https://github.com/Wobbly-CWAN/HostTools/blob/v0.2.0/Hos
 
 ## Lua scripts
 
-These run in WobblyScript 1.0, which CWAN installs. [Lua scripts](lua-scripts.md) explains what a pack is and where its files go.
+The Lua examples have a page of their own: [Lua examples](lua-examples.md).
 
-### Say hello to everyone who joins
-
-An add-on runs for as long as its pack is on. This one greets players:
-
-```lua
-addons.register{
-  id = "greeter",
-  name = "Greeter",
-  start = function()
-    for _, p in ipairs(players.all()) do log.info("here: " .. p.name) end
-    events.on("player_joined", function(p)
-      notify.banner(nil, "Hi " .. p.name .. "!")
-    end)
-    events.on("player_left", function(p) log.info(p.name .. " left") end)
-    events.on("world_unloading", function() log.info("bye") end)
-  end,
-}
-```
-
-From the [WobblyScript README, "Add-ons and game modes"](https://github.com/Wobbly-CWAN/WobblyScript#add-ons-and-game-modes). The README's examples are run by the project's own tests, so they stay right.
-
-### A countdown
-
-A task is a function that can wait without stopping the game:
-
-```lua
-addons.register{ id = "countdown", start = function()
-  task.spawn(function()
-    for i = 3, 1, -1 do
-      notify.banner(nil, tostring(i))
-      wait(1)
-    end
-    log.info("go")
-  end)
-end }
-```
-
-Banners go out at most one every 4 seconds, so players see these numbers about 4 seconds apart. The log line comes after 3. For a countdown players can follow, use `wait(4)`, or one banner that says how long is left.
-
-<!-- preview: v1-countdown.mp4 -->
-
-From the [README, "Tasks"](https://github.com/Wobbly-CWAN/WobblyScript#tasks). The section after it shows [commands](https://github.com/Wobbly-CWAN/WobblyScript#commands) players can type.
-
-### A whole game: Tag
-
-Tag is a full game mode in two files. The rules that need no game sit in a file of their own, such as how many players are "it":
-
-```lua
-function rules.it_count(n)
-  if n >= 13 then return 3 end
-  if n >= 7 then return 2 end
-  return 1
-end
-```
-
-The other file runs the rounds: it colours players, takes outfits off and puts them back, keeps score, and reads the host's settings.
-
-- [Packs/tag/shared/rules.lua](https://github.com/Wobbly-CWAN/WobblyScript/blob/v1.0.1/Packs/tag/shared/rules.lua): the rules
-- [Packs/tag/server/main.lua](https://github.com/Wobbly-CWAN/WobblyScript/blob/v1.0.1/Packs/tag/server/main.lua): the game
-- [Packs/tag/wobblyscript.json](https://github.com/Wobbly-CWAN/WobblyScript/blob/v1.0.1/Packs/tag/wobblyscript.json): the description file, with four settings
+| Example | Page |
+|---|---|
+| <a id="say-hello-to-everyone-who-joins"></a>Say hello to everyone who joins | [Lua examples](lua-examples.md#say-hello-to-everyone-who-joins) |
+| <a id="a-countdown"></a>A countdown | [Lua examples](lua-examples.md#a-countdown) |
+| <a id="a-whole-game-tag"></a>A whole game: Tag | [Lua examples](lua-examples.md#a-whole-game-tag) |
 
 Have an example worth showing? [Tell us in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).

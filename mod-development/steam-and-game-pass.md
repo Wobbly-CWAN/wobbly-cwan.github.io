@@ -299,7 +299,7 @@ dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<the
 
 A build without warnings doesn't prove a mod works on Game Pass. Somebody has to play it there.
 
-If you only have one edition, say so when you [ask for a listing](bring-your-mod.md#getting-listed-for-game-pass). Someone with the other edition may be able to try it for you; [ask in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
+If you only have one edition, say so when you [ask for a listing](publishing.md#getting-listed-for-game-pass). Someone with the other edition may be able to try it for you; [ask in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
 ## How the catalog lists the two
 

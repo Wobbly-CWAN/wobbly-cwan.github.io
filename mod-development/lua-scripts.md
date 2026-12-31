@@ -164,7 +164,7 @@ A pack can add console commands with [`commands.register`](reference/wobblyscrip
 bind K cmd hill
 ```
 
-Now K runs your pack's `hill` command. The key is saved. [More about `bind`](getting-started.md#a-key-for-a-command).
+Now K runs your pack's `hill` command. The key is saved. [More about `bind`](examples.md#a-key-for-a-command).
 
 ## A full example: Tag
 
@@ -212,7 +212,7 @@ A public GitHub repo with a zip in its releases is a good place to publish a pac
 
 **In the catalog?** Not yet. We want packs to be listed like mods, so that a host installs one with a click in CWAN. The catalog's format already allows it, but the mod manager can't put files in the scripts folder yet. Until then, share the pack as a zip.
 
-Writing a C# mod instead? [Make your first mod](getting-started.md#publish-it) shows how a mod gets listed.
+Writing a C# mod instead? [Publish your mod](publishing.md) shows how a mod gets listed.
 
 ## Adding calls of your own
 

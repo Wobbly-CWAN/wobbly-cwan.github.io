@@ -68,14 +68,6 @@ What you may need to change:
 | `MyMod.dll` with no folder | `find: MyMod.dll` and, on the next line, `find_matches_files: true` |
 | BepInEx bundled with your mod | One of the two above, for your part only. CWAN installs BepInEx itself |
 
-### Send it
-
-Open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN) that adds your file under `NetKAN/`. A check downloads your release and tests the entry. On your first pull request the check waits until we start it, so a pause is normal. After the merge, a bot looks for new releases once a day.
-
-### Only on Thunderstore or Nexus?
-
-A direct link to one Thunderstore version works, but then every update needs a pull request. Nexus downloads need a login, so CWAN can't fetch them. In both cases, put the same zip on a GitHub release as well. Your existing page stays as it is.
-
 <a id="try-it-in-a-cwan-copy"></a>
 
 ### Try it in a CWAN instance
@@ -86,9 +78,17 @@ On Steam, CWAN makes a modded instance, a separate copy of the game for mods. Mo
 - **Saves.** An instance has its own saves. Files your mod writes elsewhere in the game's save folder, and Unity's `PlayerPrefs`, are still shared with the unmodded game.
 - **`Update` and `OnGUI`.** The game normally destroys the object BepInEx's plugins live on, so their `Update` and `OnGUI` stop running unless `HideManagerGameObject` is switched on in `BepInEx/config/BepInEx.cfg`. The toolkit prevents that. Your CWAN players don't need the setting.
 
+### Send it
+
+Open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN) that adds your file under `NetKAN/`. A check downloads your release and tests the entry. On your first pull request the check waits until we start it, so a pause is normal. After the merge, a bot looks for new releases once a day.
+
+### Only on Thunderstore or Nexus?
+
+A direct link to one Thunderstore version works, but then every update needs a pull request. Nexus downloads need a login, so CWAN can't fetch them. In both cases, put the same zip on a GitHub release as well. Your existing page stays as it is.
+
 ## 2. Add a settings page
 
-If your mod uses [`Config.Bind`](https://docs.bepinex.dev/articles/dev_guide/plugin_tutorial/4_configuration.html), one line puts those settings in the game, under **Mods** in the main menu and the pause menu. Your class stays a normal [`BaseUnityPlugin`](https://docs.bepinex.dev/articles/dev_guide/plugin_tutorial/2_plugin_start.html).
+If your mod uses [`Config.Bind`](https://docs.bepinex.dev/articles/dev_guide/plugin_tutorial/4_configuration.html), a few lines put those settings in the game, under **Mods** in the main menu and the pause menu. Your class stays a normal [`BaseUnityPlugin`](https://docs.bepinex.dev/articles/dev_guide/plugin_tutorial/2_plugin_start.html).
 
 Add the toolkit to your project file:
 
@@ -96,7 +96,12 @@ Add the toolkit to your project file:
 <PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.7.2" />
 ```
 
-The version is the lowest one your mod accepts. If you raise it, raise it in all the places on this page.
+Use the newest [toolkit release](https://github.com/Wobbly-CWAN/ModdingToolkit/releases/latest). The number is the lowest version your mod accepts. When you raise it, change it in each of these places:
+
+- `PackageReference` in the project file
+- `BepInDependency` in your code
+- `min_version` in your `.netkan`
+- after step 3, `ToolkitVersion` in the project file instead of the first two
 
 `TargetFramework` has to be `net472`, and `UnityEngine.Modules`, if you have it, version `2022.3.62`; with older ones the build fails. The project also needs BepInEx's package feed, `https://nuget.bepinex.dev/v3/index.json`, in a `NuGet.Config` next to your project; [the template's](https://github.com/Wobbly-CWAN/mod-template/blob/main/NuGet.Config) has it. Then, in the code:
 
@@ -151,8 +156,8 @@ Replace the whole file with this, keeping your own values:
 ```
 
 - Keep the plugin GUID you already have. Players' settings files are named after it.
-- If the `namespace` in your code differs from the project file's name, add `<RootNamespace>Your.Namespace</RootNamespace>` under `Version`. Otherwise the build says that [`MyPluginInfo`](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#what-the-sdk-does) has no [`TOOLKIT_MIN`](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#what-the-sdk-does).
-- [`GameReference`](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#what-the-sdk-does) lists the game DLLs you use. If one is missing, the compiler error names it.
+- If the `namespace` in your code differs from the project file's name, add `<RootNamespace>Your.Namespace</RootNamespace>` under `Version`. Otherwise the build says that `MyPluginInfo` has no `TOOLKIT_MIN`. [What the SDK does](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#what-the-sdk-does) explains both.
+- `GameReference` lists the game DLLs you use. If one is missing, the compiler error names it.
 - Copy [`NuGet.Config`](https://github.com/Wobbly-CWAN/mod-template/blob/main/NuGet.Config) from the template, and delete your old `bin` and `obj` folders.
 
 ### The plugin class
@@ -168,7 +173,7 @@ public class Plugin : ToolkitMod
 
 [`[ModNetwork]`](xref:ModdingToolkit.ModNetworkAttribute) says the same as `x_cwan_network` in your entry. [`NetworkSide`](xref:ModdingToolkit.NetworkSide) has three values: `Local` for a mod that only changes your own PC, `Host` for one that works when the host has it, and `Everyone` when every player needs it.
 
-[`ToolkitMod`](xref:ModdingToolkit.ToolkitMod) applies all your [`[HarmonyPatch]`](https://harmony.pardeike.net/articles/annotations.html) classes when the mod loads, before your `Awake`. Remove your own [`PatchAll`](https://harmony.pardeike.net/articles/annotations.html) call, or every patch runs twice. If one patch fails, they're all taken out again, so the mod never runs half-patched. If your patches need something from `Awake` first, such as a setting, keep your call and switch the automatic one off with [`AutoPatch`](xref:ModdingToolkit.ToolkitMod.AutoPatch): add `protected override bool AutoPatch => false;`.
+[`ToolkitMod`](xref:ModdingToolkit.ToolkitMod) applies all your [`[HarmonyPatch]`](https://harmony.pardeike.net/articles/annotations.html) classes when the mod loads, before your `Awake`. Remove your own `PatchAll` call, or every patch runs twice. If one patch fails, they're all taken out again, so the mod never runs half-patched. If your patches need something from `Awake` first, such as a setting, keep your call and switch the automatic one off with [`AutoPatch`](xref:ModdingToolkit.ToolkitMod.AutoPatch): add `protected override bool AutoPatch => false;`.
 
 ### Build it
 
@@ -197,13 +202,7 @@ Pushing a tag such as `v1.3.0` then makes a release with two zips: `MyMod-1.3.0.
 
 ### Getting listed for Game Pass
 
-A clean build doesn't prove that a mod works on Game Pass, so your mod isn't offered there until somebody has tried the Game Pass zip in the game. A maintainer then adds a line to your entry, and CWAN makes the Game Pass one from it. You still keep one file, and each player sees the version for their game. From then on your new releases reach Game Pass players without another check by us, so try the Game Pass zip before you release.
-
-Your mod has to depend on ModdingToolkit for this. On Game Pass the toolkit is what keeps modded worlds apart from the player's Xbox saves.
-
-To try it yourself, let CWAN install ModdingToolkit for your Game Pass game first. Then use the same command as for Steam, with `-p:Edition=GamePass` and the folder of that game.
-
-If you've tested it on Game Pass, say so in the pull request, with the game version. If you haven't, say that too.
+A mod is offered on Game Pass after somebody has tried its Game Pass zip in the game. [Publish your mod](publishing.md#getting-listed-for-game-pass) explains how that goes.
 
 ## Will toolkit updates break my mod?
 
@@ -211,6 +210,4 @@ It can happen. The toolkit hasn't reached version 1.0, and until then a released
 
 ## Getting help
 
-Ask the people who make mods in [our Discussions on GitHub](https://github.com/orgs/Wobbly-CWAN/discussions), about listing or about code.
-
-Would you like help with step 2 or 3? Ask the community there and tell us what your mod does and where it gets hard. We help where we can. CWAN is a hobby project, so we can't say how fast.
+Ask the people who make mods in [our Discussions on GitHub](https://github.com/orgs/Wobbly-CWAN/discussions), about listing or about code. If you'd like help with step 2 or 3, tell us there what your mod does and where it gets hard. CWAN is a hobby project, so we can't say how fast we answer.

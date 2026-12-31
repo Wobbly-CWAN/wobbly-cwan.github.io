@@ -46,7 +46,9 @@ for source in sources:
 
 for p in ("index.html", "install/index.html", "help/index.html", "mod-development/index.html", "mod-development/reference/index.html",
           "mod-development/examples.html", "mod-development/reference/wobblyscript/lua.html",
-          "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html"):
+          "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html",
+          "mod-development/csharp.html", "mod-development/saving.html", "mod-development/publishing.html",
+          "mod-development/lua-examples.html"):
     if not os.path.isfile(os.path.join(site, p)):
         errors.append(f"missing page: {p}")
 
@@ -233,7 +235,7 @@ else:
 
     nav = json.load(open(os.path.join(section, "toc.json"), encoding="utf-8"))["items"]
     tops = [(item["name"], bool(item.get("expanded"))) for item in nav]
-    wanted = [("Start here", False), ("Guides", True), ("Extending our mods", True), ("Roadmap", False), ("Reference", True)]
+    wanted = [("Start here", False), ("C# mods", False), ("Lua scripts", False), ("Roadmap", False)]
     if tops != wanted:
         errors.append(f"navigation: top entries are {tops}, expected {wanted}")
     in_nav = collections.Counter(posixpath.normpath(h.split("#")[0]) for h in addresses(nav) if not urlsplit(h).scheme)
@@ -260,8 +262,10 @@ else:
             if not marks_itself(text, path):
                 errors.append(f"{path}: the written list doesn't mark this page")
             inside_reference = rel.startswith("reference/")
-            if ('id="nextArticle"' in text) == inside_reference and 'data-yaml-mime="ManagedReference"' not in text:
-                errors.append(f"{path}: next/previous is {'on' if inside_reference else 'off'} here")
+            # Off in the reference, and on the pages where a track or the list ends.
+            off = inside_reference or rel in ("csharp.html", "lua-scripts.html", "roadmap.html")
+            if ('id="nextArticle"' in text) == off and 'data-yaml-mime="ManagedReference"' not in text:
+                errors.append(f"{path}: next/previous is {'on' if off else 'off'} here")
     for rel in sorted(in_nav):
         if not os.path.isfile(os.path.join(section, rel)):
             errors.append(f"navigation: entry without a page: {rel}")
