@@ -4,7 +4,7 @@ title: Build a whole small mod
 
 # Build a whole small mod
 
-On this page you build Where Did I Park, a small mod that's in the CWAN catalog. Press K where you leave your car. From then on a line of text says how far away that spot is and which way to go.
+On this page you build Where Did I Park, a small mod we made as an example. Press K where you leave your car. From then on a line of text says how far away that spot is and which way to go.
 
 <figure class="cwan-preview"><img src="previews/s01-parked-far.jpg" alt="A player on a street, a taxi in the distance. The line at the bottom says: Parked: 15 m, ahead right." width="960" height="540" loading="lazy"></figure>
 
@@ -41,7 +41,7 @@ Make a second repo from [mod-template](https://github.com/Wobbly-CWAN/mod-templa
 dotnet msbuild tools/rename.proj -p:ModName=WhereDidIPark -p:ModTitle="Where Did I Park" -p:ModRepo=jo/WhereDidIPark
 ```
 
-`ModTitle` is the name players see. Then delete the `WhereDidIParkSelfTest` folder: it tests the template's own example, which you're about to replace. If you installed Where Did I Park with CWAN in the same instance, remove it there, because your build goes into the same folder.
+`ModTitle` is the name players see. Then delete the `WhereDidIParkSelfTest` folder: it tests the template's own example, which you're about to replace.
 
 ## Step 1: a key and a message
 
@@ -396,7 +396,7 @@ Your code now does the same as version 0.1.0. If something is different, compare
 
 ## Release it
 
-`WhereDidIPark` is already in the catalog, so your copy can't go in under that name. For a mod of your own, start again from the template with its own name and carry over the parts you need.
+Where Did I Park is an example, so it isn't in the CWAN catalog. For a mod you want to share, start again from the template with its own name and carry over the parts you need.
 
 Then go through these:
 
