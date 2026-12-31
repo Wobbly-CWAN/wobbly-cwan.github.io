@@ -14,6 +14,7 @@ You need to be able to copy a command into a terminal and change a line of text.
 - **[CWAN](https://github.com/Wobbly-CWAN/CWAN/releases/latest)**, the mod manager. On Windows, get `cwan-windows.exe`. Windows warns you the first time, because the file isn't signed. On Linux, get `cwan-mono.exe` and start it with `mono cwan-mono.exe`; CWAN's [README](https://github.com/Wobbly-CWAN/CWAN#download) says what Mono needs.
 - **The [.NET SDK](https://dotnet.microsoft.com/download)**, version 8 or newer. It turns your code into a mod.
 - **A text editor.** Visual Studio, VS Code and Rider all work.
+- **[git](https://git-scm.com/downloads)**, which copies your repo to your PC and publishes your changes.
 
 You'll meet two names. **BepInEx** is the mod loader: it starts with the game and loads what's in its `plugins` folder. **ModdingToolkit** is our library on top of it, with messages, menus and settings, so you don't have to work out how the game does them.
 
@@ -27,9 +28,18 @@ When the list of mods opens, choose **File > Open instance folder**. You need th
 
 ## 2. Get the template and build it
 
-Open [mod-template](https://github.com/Wobbly-CWAN/mod-template) and click **Use this template** to make your own repo, then clone it. No GitHub account yet? Use **Code > Download ZIP** and unpack it.
+Open [mod-template](https://github.com/Wobbly-CWAN/mod-template) and click **Use this template** to make your own repo. Then clone it, which copies it to your PC. Open a terminal in the folder where you keep your projects and run these two commands, with your GitHub name and your repo's name:
 
-Open a terminal in that folder and run:
+```
+git clone https://github.com/jo/HelloWobbly.git
+cd HelloWobbly
+```
+
+No GitHub account yet? Use **Code > Download ZIP**, unpack it, and open a terminal in the unpacked folder.
+
+To open a terminal in a folder on Windows, open the folder in File Explorer, type `cmd` in the address bar and press Enter. On Linux, most file managers have **Open in Terminal** or **Open Terminal Here** in the right-click menu.
+
+In your repo's folder, run:
 
 ```
 dotnet build -c Release

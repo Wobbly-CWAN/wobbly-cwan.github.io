@@ -26,15 +26,27 @@ Before you publish, read [For mod authors](for-authors.md).
 
 ## Put your mod on GitHub
 
-You need a public GitHub repo with your mod in it. If it isn't the one you named when you [renamed the template](getting-started.md#3-give-it-a-name), correct the three links and the `$kref` line in `HelloWobbly.netkan` first.
+You need a public GitHub repo with your mod in it. If it isn't the one you named when you [renamed the template](getting-started.md#3-give-it-a-name), correct `HelloWobbly.netkan` first: the `homepage`, `repository` and `bugtracker` links under `resources:`, and the `$kref` line.
 
 If you downloaded the ZIP, make an empty repo on GitHub. Then run `git init -b main`, `git add .`, `git commit -m "First version"`, `git remote add origin <your repo's address>` and `git push -u origin main` in the folder.
+
+If `git commit` stops with `Author identity unknown`, give git a name and an e-mail address, then run the commit again:
+
+```
+git config --global user.name "Jo"
+git config --global user.email "you@example.com"
+```
+
+Both are stored in every commit, which anyone can read in a public repo. To keep your address private, open **Settings > Emails** on GitHub, turn on **Keep my email addresses private**, and use the address shown there that ends in `@users.noreply.github.com`.
 
 ## Make a release and ask for a listing
 
 1. Write a one-line description after `abstract:` in `HelloWobbly.netkan`. That file is your mod's entry in the catalog, and the template has filled in the rest.
 2. Commit and push, then push a tag: `git tag v0.1.0` and `git push origin v0.1.0`. Use plain numbers, without endings such as `-beta`. GitHub builds the mod, makes a release with a zip for each edition, and tests your entry against it.
-3. When the build has passed, open a pull request in [CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN) that adds the file under `NetKAN/`.
+3. Open your repo's **Actions** tab. The run for `v0.1.0` gets a green check mark when the build and the entry test have passed.
+4. Open the [NetKAN folder of CWAN-NetKAN](https://github.com/Wobbly-CWAN/CWAN-NetKAN/tree/main/NetKAN) and choose **Add file > Create new file**. If GitHub asks, click **Fork this repository**, which makes your own copy to change.
+5. Name the file `HelloWobbly.netkan` and paste in the contents of yours.
+6. Click **Commit changes...**, then **Propose changes**, then **Create pull request**. Click **Create pull request** once more on the form that opens.
 
 On your first pull request the checks wait until we start them, so nothing happens at first. Once it's merged, players see your mod when they refresh CWAN. Later releases are picked up once a day.
 
@@ -44,7 +56,13 @@ That pull request makes your mod available on Steam. A clean build doesn't prove
 
 Your mod has to depend on ModdingToolkit for this. On Game Pass the toolkit is what keeps modded worlds apart from the player's Xbox saves.
 
-To try it yourself, let CWAN install ModdingToolkit for your Game Pass game first. Then use [the command that puts your mod in the game](getting-started.md#4-put-it-in-the-game), with `-p:Edition=GamePass` and the folder of that game.
+To try it yourself, first let CWAN install ModdingToolkit for your Game Pass game:
+
+1. In CWAN, click **Manage instances...**, pick **Wobbly Life (Xbox app)** and click **Add mods**.
+2. CWAN explains what will change. Click **Add mods** again.
+3. Wait for "Mods are on!". The [install guide](../install/#game-pass) says more about this.
+
+Then use [the command that puts your mod in the game](getting-started.md#4-put-it-in-the-game), with `-p:Edition=GamePass` and the game's folder, usually `C:\XboxGames\Wobbly Life\Content`.
 
 If you've tested it on Game Pass, say so in the pull request, with the game version. If you haven't, say that too.
 
