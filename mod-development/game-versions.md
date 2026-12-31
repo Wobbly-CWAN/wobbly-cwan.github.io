@@ -55,7 +55,7 @@ Our own mods:
 |---|---|---|---|---|---|
 | Cheats Menu | Yes | Yes | Yes | Yes | Yes |
 | Disasters | Yes | Yes | Yes | Yes | Zip |
-| Easy Buttons | Read | Read | Read | Yes | Zip |
+| Easy Buttons | Read | Read | Yes | Yes | Zip |
 | Lost and Found | Not yet | Yes | Yes | Yes | Yes |
 | Multiple Houses | No | Yes | Yes | Yes | Zip |
 | Playable Area Expansion | No | Yes | Yes | Yes | Zip |
@@ -70,17 +70,16 @@ Our own mods:
 </div>
 
 - **Yes:** CWAN offers it there, and this release or an earlier one ran in the game on that version.
-- **Read:** CWAN offers it there. We compared the game's code, and found no in-game test to point to.
+- **Read:** CWAN offers it there. We compared the game's code, but have no in-game test there that passed completely.
 - **Zip:** there's a Game Pass zip on the mod's GitHub page. CWAN doesn't list it.
 - **Not yet:** we don't offer it there. It hasn't been tried enough, and we know of nothing that rules it out.
 - **No:** something it needs is missing there.
 
-The toolkit's own in-game test last ran on 0.9 and 1.0 with toolkit 0.5.0, and on 1.1 with 0.6.0. Toolkit 0.7.0 ran there too, during Lost and Found's test. For later releases we only checked that the names they use exist in the old versions.
+The toolkit's own in-game test last ran on 0.9 and 1.0 with toolkit 0.5.0, and on 1.1 with 0.6.0. Toolkit 0.7.0 ran there too, during Lost and Found's test, and 0.7.2 during Easy Buttons' test. It loaded a world on all three.
 
-<!-- Not shown to readers, because no in-game result exists yet:
-     - ModdingToolkit 0.7.1 and 0.7.2 on 0.9.6.5, 1.0.0.3 and 1.1.0.0
-     - Easy Buttons 1.2.0 on 0.9.6.5, 1.0.0.3 and 1.1.0.0 ("Read" becomes "Yes" once it has run)
-     - a world saved on a newer game version, opened on an older one -->
+Easy Buttons 1.2.0 passed its test on 1.1. On 1.0 and 0.9 most of the test passed. On 1.0, a driver's door sometimes didn't close on the second press. On 0.9, the test couldn't try the driver's door key. That's why those two still say "Read".
+
+In the same test, a world saved on 1.2 opened on 0.9, 1.0 and 1.1. We didn't check whether anything in it was missing, so keep a copy of a world before you open it in an older version.
 
 ## Which versions should your mod support?
 
