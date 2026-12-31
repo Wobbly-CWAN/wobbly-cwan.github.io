@@ -287,15 +287,25 @@ Not ready for Game Pass? Put `<Editions>Steam</Editions>` in your project file (
 
 ## Trying each edition
 
-**Steam.** CWAN makes a modded instance, a separate copy of the game for mods, with its own saves, and your Steam game stays as it is. Build and copy your mod into the instance:
+**Steam.** CWAN makes a modded instance, a separate copy of the game for mods, with its own saves, and your Steam game stays as it is.
+
+**Game Pass.** CWAN adds the mods to the Game Pass game itself, and the toolkit keeps modded worlds apart from your Xbox saves. In CWAN, click **Add mods** for that game first. Its folder is the one named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`. It has a file called `MicrosoftGame.config` in it.
+
+Close the game, then build and copy your mod into it:
+
+Steam:
 
 ```
-dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<the instance's folder>"
+dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\instance"
+```
+
+PC Game Pass:
+
+```
+dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
 ```
 
 [Make your first mod](getting-started.md#4-put-it-in-the-game) walks through it.
-
-**Game Pass.** There's no instance here: CWAN mods the Game Pass game where it is, and the toolkit keeps modded worlds apart from your Xbox saves. Let CWAN install ModdingToolkit for that game first. Then it's the same command with `-p:Edition=GamePass` and that game's folder: the one named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`. It has a file called `MicrosoftGame.config` in it.
 
 A build without warnings doesn't prove a mod works on Game Pass. Somebody has to play it there. [Testing a C# mod](testing.md#versions-and-editions) lists the versions and editions to try.
 

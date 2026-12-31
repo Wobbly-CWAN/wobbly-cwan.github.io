@@ -249,7 +249,7 @@ That's what a transpiler does: it rewrites the instructions inside a method. It 
 
 ## Patches that fail safely
 
-On Steam, an exception in your patch goes to whichever game method made the call, and that method stops halfway. Two habits prevent it.
+On Steam, an exception in your patch goes to whichever game method made the call, and that method stops halfway. On Game Pass the loader catches the exception and writes it to `LogOutput.log`, and only your patch stops halfway. Two habits help on both.
 
 **Catch everything inside the patch.** [`ModSafe.Report`](xref:ModdingToolkit.ModSafe.Report*) logs the first failure under each name and counts the others, so a patch that runs every frame doesn't fill the log. If a prefix returns `bool`, return `true` after an error, so the game does what it would have done without you.
 

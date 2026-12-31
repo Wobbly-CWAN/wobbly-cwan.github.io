@@ -10,7 +10,7 @@ You need to be able to copy a command into a terminal and change a line of text.
 
 ## What you need
 
-- **Wobbly Life on Steam.** Mods work on PC Game Pass too, but this page uses Steam, where CWAN can give you a modded instance, a separate copy of the game to experiment in.
+- **Wobbly Life on PC**, from Steam or from PC Game Pass. Both work for this page. Where a step differs, you'll find one part for each. The Game Pass game needs Windows.
 - **[CWAN](https://github.com/Wobbly-CWAN/CWAN/releases/latest)**, the mod manager. On Windows, get `cwan-windows.exe`. Windows warns you the first time, because the file isn't signed. On Linux, get `cwan-mono.exe` and start it with `mono cwan-mono.exe`; CWAN's [README](https://github.com/Wobbly-CWAN/CWAN#download) says what Mono needs.
 - **The [.NET SDK](https://dotnet.microsoft.com/download)**, version 8 or newer. It turns your code into a mod.
 - **A text editor.** Visual Studio, VS Code and Rider all work.
@@ -22,9 +22,19 @@ You'll meet two names. **BepInEx** is the mod loader: it starts with the game an
 
 ## 1. Make a modded instance of the game
 
-Open CWAN. The first time, if it finds one Steam game, it opens **Create modded instance** at once; otherwise pick your game in the list and click **Create modded instance**. Then click **Create instance**. It takes about 2.4 GB and comes with BepInEx and ModdingToolkit. The instance has its own saves, so nothing you break touches your real worlds.
+An **instance** is a game with mods that CWAN looks after. What it is depends on where your game comes from:
 
-When the list of mods opens, choose **File > Open instance folder**. You need that folder's path in step 4.
+| | Steam | PC Game Pass |
+|---|---|---|
+| Your instance | A separate copy of the game, about 2.4 GB | The game from the Xbox app itself. It can't be copied |
+| Your worlds | The instance has its own. Your real worlds stay as they are | While mods are on you have separate worlds. Your Xbox worlds come back when you remove the mods |
+| To play without mods | Start the game from Steam | In CWAN, choose **File > Remove all mods...** |
+
+**Steam.** Open CWAN. The first time, if it finds one Steam game, it opens **Create modded instance** at once; otherwise pick your game in the list and click **Create modded instance**. Then click **Create instance**. It comes with BepInEx and ModdingToolkit.
+
+**PC Game Pass.** Close the game. In CWAN, click **Manage instances...**, pick **Wobbly Life (Xbox app)** and click **Add mods**. CWAN explains what will change; click **Add mods** again and wait for "Mods are on!". This installs BepInEx and ModdingToolkit. Everyone who plays Wobbly Life on this PC then gets the mods.
+
+When the list of mods opens, choose **File > Open instance folder**. You need that folder's path in step 4. On PC Game Pass it's the folder named `Content`, usually `C:\XboxGames\Wobbly Life\Content`.
 
 ## 2. Get the template and build it
 
@@ -69,15 +79,25 @@ HelloWobbly/
 
 ## 4. Put it in the game
 
-Close the game if it's running. Then, with your instance's folder between the quotes:
+Close the game if it's running. Then run the command for your edition, with your instance's folder between the quotes. It builds the mod and copies it into the instance.
+
+Steam:
 
 ```
-dotnet build HelloWobbly/HelloWobbly.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\modded instance"
+dotnet build HelloWobbly/HelloWobbly.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\instance"
+```
+
+PC Game Pass:
+
+```
+dotnet build HelloWobbly/HelloWobbly.csproj -c Release -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
 ```
 
 On Linux the folder looks like `/home/you/...`. On Windows, don't end the path with a backslash: `\"` breaks the command.
 
-Press **Play** in CWAN and load a world. A line at the left says "Press H to say hello." Press H.
+Press **Play** in CWAN and load a world. On PC Game Pass you can also start the game from the Xbox app. The first start with mods takes a minute or more there, because BepInEx prepares its files.
+
+A line at the left says "Press H to say hello." Press H.
 
 Now open **Mods** from the pause menu and pick the **All worlds** tab. Your mod has a page there, with a switch and a choice of key.
 
@@ -137,17 +157,18 @@ Close the game, run the command from step 4 again, and press Play. Your new swit
 
 There are two log files, and both are written fresh each time the game starts.
 
-- **`BepInEx/LogOutput.log`** has the lines from the mod loader, ModdingToolkit and mods, including the errors they write there. It's in the instance's folder. On PC Game Pass it's in the game's folder, usually `C:\XboxGames\Wobbly Life\Content`.
+- **`BepInEx/LogOutput.log`** has the lines from the mod loader, ModdingToolkit and mods, including the errors they write there. It's in your instance's folder, the one from step 1.
 - **Unity's `Player.log`** is where an exception that nobody catches goes on Steam. On PC Game Pass, it goes to `LogOutput.log` instead. On Windows, `Player.log` is in the same place for Steam, a modded instance and Game Pass: `%USERPROFILE%\AppData\LocalLow\RubberBandGames\Wobbly Life\Player.log`. On Linux it's inside Proton's folder, in your Steam library: `steamapps/compatdata/1211020/pfx/drive_c/users/steamuser/AppData/LocalLow/RubberBandGames/Wobbly Life/Player.log`. The Steam game and the instance share this file, so read it before you start either of them again.
 
 | What you see | What to try |
 |---|---|
-| There's no log file | You started the Steam game. Start the instance, with **Play** in CWAN |
-| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the instance. If not, step 4 went to another folder |
+| There's no log file | Steam: you started the game without mods. Start the instance, with **Play** in CWAN. PC Game Pass: mods are off. Open CWAN, which says what's missing |
+| Your mod's name isn't in the log | Check that `BepInEx/plugins/HelloWobbly/HelloWobbly.dll` is in the instance. If not, the command from step 4 copied it to another folder |
 | Your mod is there but does nothing | Look for lines with `Error` and your mod's name. None? Search for `Exception`: in `Player.log` on Steam, in `LogOutput.log` on PC Game Pass |
 | The log says ModdingToolkit is missing or too old | Update ModdingToolkit in CWAN |
-| Step 4 says "No BepInEx folder" | The path between the quotes isn't the modded instance's |
-| Step 4 can't copy the file | The game is still running |
+| The command says "No BepInEx folder" | The path between the quotes isn't your instance's. On PC Game Pass, check that it ends in `Content` and that you clicked **Add mods** in CWAN |
+| The mod is in the folder and the log says nothing about it | The command had the wrong `Edition`. A Steam build doesn't load on PC Game Pass, and the other way round |
+| The command can't copy the file | The game is still running |
 
 In the game, F6 opens a console and F3 a debug screen with your position. [Debugging a C# mod](debugging.md) has more causes and what to do about each.
 
@@ -167,7 +188,7 @@ Three things people look for first:
 
 One thing to know before you build something big: ModdingToolkit hasn't reached version 1.0, and until then its calls can still change. [Will toolkit updates break my mod?](bring-your-mod.md#will-toolkit-updates-break-my-mod) explains what that means for your mod.
 
-When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example: one patch in a group of its own. [Patching](patching.md) builds one from start to finish, and [Find and inspect things in the game](inspecting.md) shows how to find what to patch. Read the game's code as much as you like, but don't publish its code or files. If you'll release for Game Pass too, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
+When the toolkit has nothing for your idea, you can change the game's own code while it runs. That's called patching, and `Plugin.cs` has a small example. Its patch is in a group, so if a game update breaks it, only that part of the mod switches off. [Patching](patching.md) builds one from start to finish, and [Find and inspect things in the game](inspecting.md) shows how to find what to patch. Read the game's code as much as you like, but don't publish its code or files. If you play on PC Game Pass or will release for it, read [what you can't do there](steam-and-game-pass.md#what-you-cant-do-on-game-pass) before you patch.
 
 **When a new toolkit comes out,** raise `ToolkitVersion` in `HelloWobbly/HelloWobbly.csproj` and `min_version` in `HelloWobbly.netkan` to its version, and update ModdingToolkit in your instance with CWAN.
 

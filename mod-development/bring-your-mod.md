@@ -59,7 +59,7 @@ What you may need to change:
 - **`license`**: `restricted` if all rights are reserved.
 - **`game_version`**: leave `any` unless you know the mod breaks on some versions. Then use `game_version_min` and `game_version_max` instead.
 - **`$kref`** says where your releases are. If a release has more than one zip, say which to take: `'#/ckan/github/YOUR-GITHUB-NAME/YOUR-REPO/asset_match/MyMod-[0-9][^/]*\.zip$'`.
-- **`x_cwan_network`** says who needs the mod in an online game: `local` for only the player who wants it, `host` if it works when the host has it, `everyone` if every player needs it.
+- **`x_cwan_network`** says who has to install the mod for an online game. It can be used online with any of the three values. `local`: you can use it in online games too, and your friends don't need it. They don't notice it, because it only changes your own game. `host`: the host needs it, the friends who join don't. `everyone`: every player needs it.
 - **`install`** depends on your zip:
 
 | In the zip | Write |
@@ -71,6 +71,8 @@ What you may need to change:
 <a id="try-it-in-a-cwan-copy"></a>
 
 ### Try it in a CWAN instance
+
+A mod made for BepInEx 5 only runs in the Steam game. With PC Game Pass alone, do [step 3](#3-move-to-the-toolkit-and-build-for-both-editions) first and try your Game Pass build.
 
 On Steam, CWAN makes a modded instance, a separate copy of the game for mods. ModdingToolkit is always in it, even if your mod doesn't use it, so check three things:
 
@@ -171,7 +173,7 @@ Add `using ModdingToolkit;` at the top, and change the class to this:
 public class Plugin : ToolkitMod
 ```
 
-[`[ModNetwork]`](xref:ModdingToolkit.ModNetworkAttribute) says the same as `x_cwan_network` in your entry. [`NetworkSide`](xref:ModdingToolkit.NetworkSide) has three values: `Local` for a mod that only changes your own PC, `Host` for one that works when the host has it, and `Everyone` when every player needs it.
+[`[ModNetwork]`](xref:ModdingToolkit.ModNetworkAttribute) says the same as `x_cwan_network` in your entry. [`NetworkSide`](xref:ModdingToolkit.NetworkSide) has the same three values, and a mod can be used online with any of them. `Local`: your friends don't need it and don't notice it, because it only changes your own game. `Host`: the host needs it, the friends who join don't. `Everyone`: every player needs it.
 
 [`ToolkitMod`](xref:ModdingToolkit.ToolkitMod) applies all your [`[HarmonyPatch]`](https://harmony.pardeike.net/articles/annotations.html) classes when the mod loads, before your `Awake`. Remove your own `PatchAll` call, or every patch runs twice. If one patch fails, they're all taken out again, so the mod never runs half-patched. If your patches need something from `Awake` first, such as a setting, keep your call and switch the automatic one off with [`AutoPatch`](xref:ModdingToolkit.ToolkitMod.AutoPatch): add `protected override bool AutoPatch => false;`.
 
@@ -179,7 +181,19 @@ public class Plugin : ToolkitMod
 
 Run `dotnet build -c Release`. The Steam build goes to `bin/Release/net472` and the Game Pass one to `bin/Release/net6.0`. If Game Pass is too much for now, put `<Editions>Steam</Editions>` in the project file and come back to it later.
 
-To try the Steam build, close the game and run `dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="<your modded instance>"`. It builds the mod and copies it to the right folder.
+To try it, close the game and run the command for your edition. It builds the mod and copies it to the right folder in [your instance](getting-started.md#1-make-a-modded-instance-of-the-game).
+
+Steam:
+
+```
+dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\instance"
+```
+
+PC Game Pass:
+
+```
+dotnet build MyMod.csproj -c Release -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
+```
 
 Some code builds for Game Pass and then fails there. The build warns about many of these cases, not all, and [each warning is explained](https://github.com/Wobbly-CWAN/WobblyCWAN.Sdk#analyzer). The most common ones:
 

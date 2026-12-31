@@ -11,7 +11,7 @@ There are two places to look, and you will use both:
 - **The game's code**, in a decompiler. It shows every class and what its methods do.
 - **The running game**, with an inspector. It shows which objects exist right now and what their values are.
 
-This guide assumes you have a mod from [Make your first mod](getting-started.md) and a modded instance to try it in. On this page:
+This guide assumes you have a mod from [Make your first mod](getting-started.md) and an instance, your game with mods, to try it in. Reading what the game's methods do needs the Steam game. With PC Game Pass alone, you can read the names of classes, fields and methods, and find out the rest in the running game. On this page:
 
 - [An example, start to finish](#an-example-start-to-finish)
 - [Read the game's code](#read-the-games-code)
@@ -52,14 +52,38 @@ Now you have a class (`BuyableHouse`), a field (`houseCost`), and two things to 
 
 ## Read the game's code
 
-On Steam the game's code ships as .NET DLLs, and a **decompiler** turns a DLL back into readable C#. We use [ILSpy](https://github.com/icsharpcode/ILSpy), which is free and open source (MIT). The window is for Windows. On Linux, and on Windows too if you prefer a terminal, there's a command-line version:
+What you can read depends on your edition:
+
+| | Steam | PC Game Pass |
+|---|---|---|
+| Folder with the DLLs, in your instance | `Wobbly Life_Data/Managed/` | `BepInEx/interop/`. BepInEx makes it the first time the game starts with mods |
+| Names of classes, fields and methods | Yes | Yes. Fields show up as properties |
+| What a method does | Yes | No. Each method only passes the call on to the game's machine code |
+| **Analyze**, to see what calls a method | Yes | No |
+
+On Steam the game's code ships as .NET DLLs, and a **decompiler** turns a DLL back into readable C#. We use [ILSpy](https://github.com/icsharpcode/ILSpy), which is free and open source (MIT). The window is for Windows. On Linux, and on Windows too if you prefer a terminal, there's a command-line version. This installs it:
 
 ```
 dotnet tool install -g ilspycmd
+```
+
+`-t` prints one class.
+
+Steam:
+
+```
 ilspycmd -t BuyableHouse "<your instance>/Wobbly Life_Data/Managed/Game.dll"
 ```
 
-`-t` prints one class. To get all of it as files you can search with your editor:
+PC Game Pass:
+
+```
+ilspycmd -t BuyableHouse "<your instance>/BepInEx/interop/Game.dll"
+```
+
+On PC Game Pass, look for the lines that start with `public`, such as `public unsafe int houseCost`, and skip the code inside them. [What differs on Game Pass](#what-differs-on-game-pass) says how to find out what a method does.
+
+On Steam, to get all of it as files you can search with your editor:
 
 ```
 ilspycmd -p -o game-code "<your instance>/Wobbly Life_Data/Managed/Game.dll"
@@ -67,7 +91,7 @@ ilspycmd -p -o game-code "<your instance>/Wobbly Life_Data/Managed/Game.dll"
 
 Read it as much as you like, but keep it to yourself: it's the game makers' code. Don't put decompiled files in your repo or in a bug report.
 
-Where to look, all in `Wobbly Life_Data/Managed/`:
+Where to look. These files have the same names in both folders:
 
 | File | What's in it |
 |---|---|
@@ -80,12 +104,12 @@ Where to look, all in `Wobbly Life_Data/Managed/`:
 
 - **Search for a word you can see.** `House`, `Plane`, `Weather`, `Wardrobe`. The game's class names are mostly plain English.
 - **Follow the prefixes.** `UI...` is a screen or a part of one. `Player...` belongs to a player, and `Player...Movement` moves something: `PlayerPlaneMovement`, for example.
-- **Use Analyze.** For a method it shows what calls it and what it calls. For a field, what reads it and what changes it. This is how you get from a class that is nearly right to the one you want.
+- **Use Analyze** (Steam). For a method it shows what calls it and what it calls. For a field, what reads it and what changes it. This is how you get from a class that is nearly right to the one you want.
 - **Work backwards from an object.** If you can see the thing but not guess its name, find it in the running game first, and read the class name off its components.
 
 ### Two programs in one folder
 
-The Steam folder holds two builds of the game: `Wobbly Life.exe` with `Wobbly Life_Data`, and `Wobbly Life_EOS.exe` with `Wobbly Life_EOS_Data`, for crossplay. Each has its own `Game.dll`. They're nearly the same, and differ most in networking. CWAN starts the crossplay one unless you change it. If what you read doesn't match what you see, check that you opened the DLL of the program you're running.
+This is about Steam. The Steam folder holds two builds of the game: `Wobbly Life.exe` with `Wobbly Life_Data`, and `Wobbly Life_EOS.exe` with `Wobbly Life_EOS_Data`, for crossplay. Each has its own `Game.dll`. They're nearly the same, and differ most in networking. CWAN starts the crossplay one unless you change it. If what you read doesn't match what you see, check that you opened the DLL of the program you're running.
 
 ## Look around in the running game
 
@@ -121,7 +145,7 @@ You may find an older UnityExplorer by sinai-dev. That's the original, and it ha
 
 We haven't tried either of them with Wobbly Life for this guide. Both say they support the mod loader and the kind of game that each edition uses. If you get one running, or can't, [tell us](https://github.com/orgs/Wobbly-CWAN/discussions) and we'll update this page.
 
-To install UnityExplorer, close the game, unpack the zip, and put its `plugins/sinai-dev-UnityExplorer` folder in `BepInEx/plugins/` in your instance. RuntimeUnityEditor's zip has a `BepInEx` folder that goes over the one in your instance. Use a separate instance for this, with worlds you don't need: an inspector can change and delete anything, and the game may save the result.
+To install UnityExplorer, close the game, unpack the zip, and put its `plugins/sinai-dev-UnityExplorer` folder in `BepInEx/plugins/` in your instance. RuntimeUnityEditor's zip has a `BepInEx` folder that goes over the one in your instance. On Steam, use a separate instance for this. On PC Game Pass, make a new world for it. An inspector can change and delete anything, and the game may save the result.
 
 In UnityExplorer, these parts help most:
 
@@ -231,8 +255,16 @@ To use it:
 
 4. Build and copy it with `-c Debug` instead of `-c Release`:
 
+   Steam:
+
    ```
-   dotnet build HelloWobbly/HelloWobbly.csproj -c Debug -t:Deploy -p:Edition=Steam -p:GameDir="<your instance>"
+   dotnet build HelloWobbly/HelloWobbly.csproj -c Debug -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\instance"
+   ```
+
+   PC Game Pass:
+
+   ```
+   dotnet build HelloWobbly/HelloWobbly.csproj -c Debug -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
    ```
 
 Load a world, stand next to something, press F6 and type `near`. Each line is an object's path and, in brackets, its components. Among the lines at a house sign is this one, shortened here:
@@ -257,8 +289,11 @@ If the game destroys an object, your variable still holds something, but using i
 
 On Game Pass the game's code is machine code, so there are no method bodies for ILSpy to show. What works instead:
 
-- **Read the Steam version.** The two are built from the same game, and most classes match. Achievements, sign-in, saving and online play don't.
-- **See which names exist.** BepInEx makes a set of DLLs in `BepInEx/interop` the first time the game starts with mods. Open those in ILSpy for the classes and members, without what the methods do. Fields show up as properties there.
+- **See which names exist.** Open the DLLs in `BepInEx/interop` in ILSpy, as in [Read the game's code](#read-the-games-code).
+- **Watch a method run.** [Patch it](patching.md) with a postfix that writes its arguments and its result to the log. Then do the thing in the game and see which values appear. If no line appears, the game may not call the method, or it may be [built into its caller](patching.md#on-game-pass).
+- **Read mods that do something similar.** [C# examples](examples.md) links to the code of ours, with the names of the game's methods they use.
+- **Read the Steam version**, if you have that too. The two are built from the same game, and most classes match. Achievements, sign-in, saving and online play don't.
+- **Ask** [the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions) what a method does. An explanation is fine to share; the game's code isn't.
 - **Find values in the running game**, with the commands above, which we ran on both editions, or with an inspector.
 
 Then there are the things that compile and don't work there, such as looking up a field by its name. They're listed in [Steam and Game Pass](steam-and-game-pass.md#what-you-cant-do-on-game-pass).

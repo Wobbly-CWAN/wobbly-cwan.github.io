@@ -18,9 +18,11 @@ Short of time? Do the list in the next section before each release.
 
 ## Test by hand
 
-Make a modded instance only for testing. In CWAN, click **Create modded instance** again and give it a name such as "Test". It has its own worlds, so you can break them. Each instance takes about 2.4 GB.
+**Steam.** Make an instance only for testing. In CWAN, click **Create modded instance** again and give it a name such as "Test". It has its own worlds, so you can break them. Each instance takes about 2.4 GB.
 
-Install your release zip's DLL there, not your latest Debug build. Then go through this list:
+**PC Game Pass.** There's one instance, the game itself, so test in a new world and not in one you want to keep. For a clean start, close the game and choose **File > Remove all mods...** in CWAN, then click **Add mods** again. That takes your own mod out of the game too, so copy it in again afterwards. The worlds you made with mods are kept.
+
+Install the DLL from your release zip there, not your latest Debug build. PC Game Pass needs the zip with `IL2CPP` in its name, Steam the one without. Then go through this list:
 
 | Try | Look for |
 |---|---|
@@ -50,6 +52,8 @@ These are the ones CWAN knows and that you can test on:
 | Steam 1.0.0.3 | 2020.3 | CWAN downloads it |
 | Steam 0.9.6.5 | 2020.3 | CWAN downloads it |
 | PC Game Pass 1.2.0.0 | 2022.3, IL2CPP | The Xbox app. It always has the latest version, and CWAN can't keep an older one |
+
+With PC Game Pass alone, you can only play the latest version. For the older ones, [check the names](#check-other-game-versions-without-starting-them), and say in your release that nobody has played them.
 
 **To get an older Steam version**, click **Create modded instance** in CWAN and pick it under **Version**. CWAN downloads it from Steam with your own account, so you need to own the game there. You log in by scanning a QR code with the Steam app on your phone, and CWAN never sees your password. Your normal game stays on its version.
 
@@ -85,7 +89,7 @@ Game Pass is listed separately, after somebody has tried the mod there: [Getting
 
 Host and guest run different parts of your mod, and one PC can't show you both. The most useful test is a friend who joins you. Try it in both directions, and once with a friend who doesn't have the mod.
 
-**Two PCs of your own, with one Steam account.** Steam's own invites need two accounts. The toolkit has another way, for PCs on the same network:
+**Two PCs of your own, with one Steam account.** Steam's own invites need two accounts. The toolkit has another way, for PCs on the same network. It works with the Steam game only:
 
 1. On both PCs, use a modded instance with ModdingToolkit, and the program without crossplay, `Wobbly Life.exe`.
 2. Steam lets an account play on one PC at a time. Put Steam into offline mode on the second PC before you start the game there.
@@ -95,6 +99,12 @@ Host and guest run different parts of your mod, and one PC can't show you both. 
 The game uses UDP port 27015 for this. If the second PC can't connect, check the firewall on the first one. The connection isn't encrypted or protected by a password, so use it at home and don't open the port to the internet.
 
 It's a different connection from the one players use, so before a big release, also try a real invite between two accounts.
+
+**With PC Game Pass.** The `host` and `connect` commands don't work there. Use the game's own invite code. Each PC needs its own account, and the other PC can have the Steam game:
+
+1. Switch crossplay on in both games. On Steam, use the program with crossplay, which CWAN starts first.
+2. On the first PC, choose **Host** in the main menu and load a world. The pause menu's **Multiplayer** page shows a code of 6 characters.
+3. On the second, choose **Join** in the main menu and type the code.
 
 While you test, look at:
 
@@ -205,7 +215,13 @@ MISSING target UIMainMenu::Begin  (no method (have: ))  <- <>c::<Awake>b__18_1
 -- 1 unresolved, 0 allowed missing, 8 resolved, 0 not checked
 ```
 
-You don't need an instance of each version. The next section uses the packages from nuget.org.
+You don't need an instance of each version, or the Steam game: the packages from nuget.org will do. The one your project builds with is already on your PC. With PC Game Pass alone, run this in the Command Prompt:
+
+```
+dotnet refcheck/RefCheck.dll HelloWobbly/HelloWobbly/bin/Release/net472/HelloWobbly.dll "%USERPROFILE%\.nuget\packages\wobblylife.gamelibs\1.2.0\lib"
+```
+
+This checks your Steam build, which `dotnet build` always makes. The next section does the same for the older versions.
 
 RefCheck tells you that the names are there. It can't tell you whether a method still does the same thing.
 
@@ -331,7 +347,7 @@ dotnet build ModdingToolkit/src/ModdingToolkit.Testing -c Release
 dotnet build HelloWobblySelfTest/HelloWobblySelfTest.csproj -c Release -p:KitDir="<full path to ModdingToolkit/src/ModdingToolkit.Testing/bin/Release>"
 ```
 
-Copy `ModdingToolkit.Testing.dll` and `HelloWobblySelfTest.dll`, both from their `net472` folders for Steam, into `BepInEx/plugins/` in your test instance, next to your mod. Load a world and press F10. The results are in the log, in lines with `[selftest]`. The kit's calls can still change.
+Copy `ModdingToolkit.Testing.dll` and `HelloWobblySelfTest.dll`, both from their `net472` folders for Steam or their `net6.0` folders for PC Game Pass, into `BepInEx/plugins/` in your test instance, next to your mod. Load a world and press F10. The results are in the log, in lines with `[selftest]`. We've tried F10 on Steam only. The kit's calls can still change.
 
 ### Without anyone at the keyboard, on Linux
 

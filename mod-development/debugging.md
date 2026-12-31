@@ -20,7 +20,7 @@ Your mod doesn't load, does nothing, or breaks something. This guide goes from t
 
 | What you see | Start here |
 |---|---|
-| There's no new `LogOutput.log` after starting the game | BepInEx didn't start. Did you start the modded instance, with **Play** in CWAN? If so, check that `winhttp.dll` is in its folder. An antivirus sometimes removes it |
+| There's no new `LogOutput.log` after starting the game | BepInEx didn't start. Did you start your instance, with **Play** in CWAN? On PC Game Pass, open CWAN first: if mods are off, it says so and can turn them on. Then check that `winhttp.dll` is in its folder. An antivirus sometimes removes it |
 | The log doesn't have a `Loading [Your Mod ...]` line | [The mod doesn't load](#the-mod-doesnt-load) |
 | It loads, and one feature does nothing | [A patch doesn't run](#a-patch-doesnt-run) |
 | It stops working after a while, or `Update` seems dead | Look for an exception, in [the log file for your edition](#where-an-uncaught-exception-goes) |
@@ -31,8 +31,7 @@ Your mod doesn't load, does nothing, or breaks something. This guide goes from t
 
 **`BepInEx/LogOutput.log`**, in the folder of the game you play with mods, is BepInEx's log. It has the list of plugins and everything mods write. It starts empty each time the game starts.
 
-- Steam: in CWAN, **File > Open instance folder**.
-- Game Pass: the `Content` folder of the game, for example `C:\XboxGames\Wobbly Life\Content`.
+In CWAN, **File > Open instance folder** opens that folder. On PC Game Pass it's the `Content` folder of the game, usually `C:\XboxGames\Wobbly Life\Content`.
 
 **`Player.log`** is Unity's own log.
 
@@ -52,7 +51,7 @@ An exception that your code doesn't catch ends up in a different file on each ed
 
 We tried this on game 1.2 with exceptions in `Awake`, in `Update`, in a patch and in a coroutine. All four went to the same file.
 
-On Steam, you can have everything in one file. Close the game, open `BepInEx/config/BepInEx.cfg` in your instance, and set this under `[Logging.Disk]`:
+On Steam, you can have everything in one file. On PC Game Pass you don't need this for exceptions, and we haven't tried it there. Close the game, open `BepInEx/config/BepInEx.cfg` in your instance, and set this under `[Logging.Disk]`:
 
 ```ini
 WriteUnityLog = true
@@ -60,7 +59,7 @@ WriteUnityLog = true
 
 From then on Unity's messages are in `LogOutput.log` too. The game writes many lines of its own, so switch it on only in the instance you develop in.
 
-You can also have the log in a window next to the game: `Enabled = true` under `[Logging.Console]` in the same file. Clicking into that window selects text, and Windows then holds the game until you press Esc or Enter. If the game seems frozen, check that first.
+On both editions you can also have the log in a window next to the game: `Enabled = true` under `[Logging.Console]` in the same file. Clicking into that window selects text, and Windows then holds the game until you press Esc or Enter. If the game seems frozen, check that first.
 
 ## Write to the log
 
@@ -100,7 +99,7 @@ NullReferenceException: Object reference not set to an instance of an object
 
 So: what in `TextFor` can be `null`? `sign`, or the house the sign belongs to. A sign without a house explains it. Check for that, and log it when it happens.
 
-The numbers in brackets are positions in the compiled code. On Steam you get file names and line numbers instead if the `.pdb` file is next to your DLL. `-t:Deploy` copies it for you. We haven't tried that on Game Pass.
+The numbers in brackets are positions in the compiled code. On Steam you get file names and line numbers instead if the `.pdb` file is next to your DLL. `-t:Deploy` copies it for you. We haven't tried that on Game Pass. There, the method names in the exception show you where to look.
 
 On Game Pass the first line looks different. It starts with your mod's name, and for `Awake`, `Update` and the like it names the method:
 
@@ -212,9 +211,11 @@ The [patching guide](patching.md) explains the kinds of patches.
 
 **Works alone, not with friends.** Log [`Net.IsAuthority`](xref:ModdingToolkit.Net.IsAuthority) next to your values. It's true on the host and offline, false for a guest. Compare the logs of both PCs.
 
-**Works in your instance, not for a player.** Install your release with CWAN into a fresh instance. A file you copied by hand months ago may be what makes yours work.
+**Works in your instance, not for a player.** Install your release with CWAN into a fresh instance. A file you copied by hand months ago may be what makes yours work. On PC Game Pass you can't make a second instance. Close the game, delete your mod's folder from `BepInEx/plugins/`, look there for other files you copied by hand, and install the release.
 
 ## Attach a debugger
+
+The steps are different for [Steam on Windows](#steam-on-windows), [Steam on Linux](#steam-on-linux) and [Game Pass](#game-pass).
 
 A debugger stops the game at a line you choose, a **breakpoint**. You can then read every variable and go on line by line. The whole game stands still meanwhile, so do this in a world of your own and not while others are connected.
 
@@ -267,7 +268,13 @@ If it doesn't connect, log lines and [an inspector](inspecting.md#an-inspector-i
 
 Here your mod doesn't run in Mono. BepInEx 6 runs it in .NET, next to the game, so you use an ordinary .NET debugger, and there's nothing to switch on. In Visual Studio that's **Debug > Attach to Process**, in Rider **Run > Attach to Process**. Pick `Wobbly Life.exe`.
 
-According to Doorstop's documentation this works for any game of this kind. You can step through your own code only: the game's is machine code.
+Build with `-c Debug` first, and keep the `.pdb` file next to the DLL. `-t:Deploy` copies both:
+
+```
+dotnet build HelloWobbly/HelloWobbly.csproj -c Debug -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
+```
+
+According to Doorstop's documentation this works for any game of this kind. You can step through your own code only: the game's is machine code, and dnSpyEx can't stop in it either. To see what the game does there, patch the method and [log the values](#write-to-the-log).
 
 For a Lua script, see [When something goes wrong](lua-scripts.md#when-something-goes-wrong) on the Lua page.
 

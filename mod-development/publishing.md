@@ -62,7 +62,7 @@ To try it yourself, first let CWAN install ModdingToolkit for your Game Pass gam
 2. CWAN explains what will change. Click **Add mods** again.
 3. Wait for "Mods are on!". The [install guide](../install/#game-pass) says more about this.
 
-Then use [the command that puts your mod in the game](getting-started.md#4-put-it-in-the-game), with `-p:Edition=GamePass` and the game's folder, usually `C:\XboxGames\Wobbly Life\Content`.
+Then use [the PC Game Pass command that puts your mod in the game](getting-started.md#4-put-it-in-the-game).
 
 If you've tested it on Game Pass, say so in the pull request, with the game version. If you haven't, say that too.
 

@@ -21,7 +21,7 @@ Already made a mod without our toolkit? You don't need it to be listed. [Bring y
 
 **For a C# mod**
 
-- Wobbly Life on PC. Steam is the easiest to work with, because CWAN gives you a separate copy of the game to try things in. PC Game Pass works too.
+- Wobbly Life on PC. Steam and PC Game Pass both work. On Steam, CWAN gives you a separate copy of the game to try things in, and you can read the game's code. On PC Game Pass, mods go into the game itself, with worlds of their own.
 - [CWAN](../index.html#get-cwan), our mod manager, to set up the modded game.
 - The [.NET SDK](https://dotnet.microsoft.com/download), version 8 or newer. It's free. It turns your code into a mod.
 - A code editor. Visual Studio, VS Code and Rider all work.

@@ -10,7 +10,7 @@ On this page you build Where Did I Park, a small mod we made as an example. Pres
 
 It takes five steps, then settings and a release. After each step you have a mod that builds and runs, so you can stop anywhere and try it. The finished code is about 150 lines, without a single patch, and it's [on GitHub](https://github.com/Wobbly-CWAN/WhereDidIPark/blob/v0.1.0/WhereDidIPark/Plugin.cs). Its license, 0BSD, lets you copy and change it without conditions.
 
-You need the tools and the modded instance from [Make your first mod](getting-started.md).
+You need the tools and the instance (your game with mods) from [Make your first mod](getting-started.md). Steam and PC Game Pass both work.
 
 - [Plan it with three questions](#plan-it-with-three-questions)
 - [Start a new mod](#start-a-new-mod)
@@ -29,9 +29,9 @@ You need the tools and the modded instance from [Make your first mod](getting-st
 |---|---|
 | What does the player see? | A short message when they press the key, and a line of text that stays and changes as they walk |
 | What has to be saved? | One place, for each world. The island and Space have separate maps, so each needs its own |
-| Who runs it in an online game? | Only the player who wants it. Nothing in the world changes, so nobody else has to know |
+| Who has to install it in an online game? | Whoever wants it. You can use it in online games too, and your friends don't need it. They don't notice it, because it only changes your own game |
 
-The third answer keeps this mod small: it never has to send anything to another PC.
+Because nobody else has to install it, the mod never has to send anything to another PC. That keeps it small.
 
 ## Start a new mod
 
@@ -87,7 +87,16 @@ namespace WhereDidIPark
 }
 ```
 
-The four lines in square brackets come from the template. `NetworkSide.Local` is the answer to the third question: only the player who wants the mod needs it.
+The four lines in square brackets come from the template. Each one says something about your mod:
+
+| Line | What it says |
+|---|---|
+| `BepInPlugin` | The mod's id, name and version. BepInEx, the mod loader, reads them. The build fills them in from your project file |
+| `BepInDependency` | This mod needs ModdingToolkit, at least the version in your project file. Without it, BepInEx doesn't load the mod |
+| `TestedGameVersions` | The game version you tried the mod on. On any other version the mod still runs, and the log gets a warning |
+| `ModNetwork` | Who has to install the mod for an online game. It can be used online with any of the three values. `Local`: you can use it in online games too, and your friends don't need it. They don't notice it, because it only changes your own game. `Host`: the host needs it, the friends who join don't. `Everyone`: every player needs it |
+
+`ModNetwork` is only a label. ModdingToolkit writes it to the log when players connect, and it switches nothing on or off. The catalog shows the same information from the `x_cwan_network` line in `WhereDidIPark.netkan`, so keep the two the same.
 
 The game calls `Update` once per frame. It looks for the player who has the keyboard and reads where they are. Then it checks four things before it acts:
 
@@ -96,10 +105,18 @@ The game calls `Update` once per frame. It looks for the player who has the keyb
 - [`ModNotify.IsTyping`](xref:ModdingToolkit.ModNotify.IsTyping) is false. Otherwise a K typed in the console would park too.
 - K went down in this frame.
 
-**Try it.** Close the game, then build the mod into your instance:
+**Try it.** Close the game, then build the mod and copy it into your instance:
+
+Steam:
 
 ```
-dotnet build WhereDidIPark/WhereDidIPark.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\modded instance"
+dotnet build WhereDidIPark/WhereDidIPark.csproj -c Release -t:Deploy -p:Edition=Steam -p:GameDir="C:\path\to\your\instance"
+```
+
+PC Game Pass:
+
+```
+dotnet build WhereDidIPark/WhereDidIPark.csproj -c Release -t:Deploy -p:Edition=GamePass -p:GameDir="C:\XboxGames\Wobbly Life\Content"
 ```
 
 Press **Play** in CWAN, load a world and press K. "Parked here." shows at the left. Nothing is remembered yet. Run the same command after each of the next steps, always with the game closed.
@@ -296,7 +313,7 @@ A setting always has a value, so the mod needs a way to say "nothing parked". He
 
 ## Step 5: a friend's world and split screen
 
-In a world that somebody else hosts, your mod reads the host's settings and can't change them. After step 4 that goes wrong in two ways: K says "Parked here." and saves nothing, and if the host has this mod too, your line points to the host's car.
+In a world that somebody else hosts, your mod reads the host's settings and can't change them. The code so far doesn't check for that, and it goes wrong in two ways: K says "Parked here." and saves nothing, and if the host has this mod too, your line points to the host's car.
 
 The fix is to ask who owns the world. In your own, the spot is saved. In a friend's, it stays in memory until you leave.
 
@@ -350,7 +367,7 @@ Split screen already works. `Keyboard()` picks player 1, who has the keyboard, a
 
 ## Add the settings
 
-Another mod may use K too, and some players won't want the line on screen all the time. Both become settings. They belong to this PC, so they use `BindConfig`, as in [your first mod](getting-started.md#5-change-something).
+Another mod may use K too, and some players won't want the line on screen all the time. Both become settings. They should be the same in every world, so they use `BindConfig`, which keeps a setting for this PC.
 
 1. Under `using BepInEx;`, add:
 
