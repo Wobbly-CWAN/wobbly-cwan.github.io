@@ -21,7 +21,7 @@ You'll meet two names. **BepInEx** is the mod loader: it starts with the game an
 
 ## 1. Make a modded instance of the game
 
-Open CWAN. The first time, it lists the Wobbly Life installs it found. Pick your game and click **Create modded instance**, then **Create instance**. It takes about 2.4 GB and comes with BepInEx and ModdingToolkit. The instance has its own saves, so nothing you break touches your real worlds.
+Open CWAN. The first time, if it finds one Steam game, it opens **Create modded instance** at once; otherwise pick your game in the list and click **Create modded instance**. Then click **Create instance**. It takes about 2.4 GB and comes with BepInEx and ModdingToolkit. The instance has its own saves, so nothing you break touches your real worlds.
 
 When the list of mods opens, choose **File > Open instance folder**. You need that folder's path in step 4.
 
