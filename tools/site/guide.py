@@ -153,7 +153,7 @@ SECTIONS = [
 <li>Press "Install" on every mod you'd like. Each one goes into the list called "Queue" at the right. Changed your mind? Press "Undo".{next}{pic:pick-tick}</li>
 <li>Press "Apply changes" under the queue.{next}{pic:pick-apply}</li>
 <li>CWAN may show a page with extra mods that go well with yours. Leave the ticks as they are and press "Continue".{next}</li>
-<li>Wait while CWAN downloads and installs the mods. When it's finished, the tiles come back and the line at the bottom left says "Your mods are installed." For some mods there's a link next to it, "How to use them".{next}</li>
+<li>Wait while CWAN downloads and installs the mods. When it's finished, the tiles come back and the line at the bottom left says "Your mods are installed."{next}</li>
 </ol>
 <p>"Install" adds a mod to the queue. Nothing changes in your game until you press "Apply changes".</p>
 <p>Some mods need helper mods, such as Map Overlay for Build Mode. CWAN adds those by itself and lists them in the queue under "These come along". A few helpers, such as BepInEx and Modding Toolkit, are installed already. Leave those in.</p>
