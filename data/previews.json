@@ -231,5 +231,26 @@
   "on": [],
   "alt": "A player next to a snowy taxi. Above the round map at the left it says: Parked here.",
   "taken": "ModdingToolkit 0.7.2"
+ },
+ {
+  "file": "w01-crate-and-truck.jpg",
+  "on": [],
+  "alt": "A light grey cube on a road, with a grey ball on top of it. Right behind it is the back of a delivery truck.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "The crate, the truck that is only a model, and the ball from further down this page, on PC Game Pass."
+ },
+ {
+  "file": "w02-truck-copy.jpg",
+  "on": [],
+  "alt": "Two delivery trucks from behind. Both have a grey shutter, a blue frame and snow on the roof, and look the same.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "Left: the copy, with the crate and the ball in front of it. Right: a truck that belongs to the game."
+ },
+ {
+  "file": "w03-roof-box.jpg",
+  "on": [],
+  "alt": "A small green toy car by a fence. A grey box floats in the air above it, without touching it.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "The box on a toy car. 2.5 metres is far too high for it."
  }
 ]
