@@ -4,7 +4,7 @@ title: Lua scripts
 
 # Lua scripts
 
-**WobblyScript 1.0 is out.** Install it with CWAN: find [WobblyScript](../mods/wobblyscript/) in the list, press Install, then Apply changes. Its page says which editions of the game it's listed for. It needs game version 1.2.
+**WobblyScript 1.1 is out.** Install it with CWAN: find [WobblyScript](../mods/wobblyscript/) in the list, press Install, then Apply changes. Its page says which editions of the game it's listed for. It needs game version 1.2.
 
 WobblyScript is a mod that runs small Lua programs inside Wobbly Life. A program and its files are called a **script pack**. A pack can add a game mode, such as a race or a round of tag, or something that runs all the time, such as a greeting for everyone who joins.
 
@@ -83,6 +83,8 @@ modes.register{
 }
 ```
 
+`"wobblyscript": "1.0"` is the oldest version that can run the pack. A pack that uses calls added in 1.1.0 says `"1.1"`.
+
 When the host starts the mode, `on_start` runs. It counts once a second, and after three seconds everyone sees a banner. The `nil` means "all players"; put a player there and only they see it.
 
 <figure class="cwan-preview"><img src="previews/g04-lua-banner.jpg" alt="A banner reading Three seconds in, with a large yellow exclamation mark." width="683" height="360" loading="lazy"></figure>
@@ -103,6 +105,7 @@ What friends without mods see and can't do is on [its own page](../mods/wobblysc
 - You can't run a pack without the game. A Lua 5.2 compiler finds typing mistakes, `luac -p server/main.lua`, but not a wrong call or a wrong name.
 - With dev mode on, `ws run <pack> <lua>` tries one line in a running pack. Every `"` on that line needs its partner.
 - Timers and `wait` keep running while the pause menu is open.
+- A known problem: on one Windows PC with the Steam version, loading a pack took about 2.4 seconds now and then instead of a few milliseconds, and the game waits while packs load.
 
 ## What goes in wobblyscript.json
 
@@ -115,7 +118,37 @@ What friends without mods see and can't do is on [its own page](../mods/wobblysc
 | `modes` | no | The game modes, each with an `id` and a `name` |
 | `settings` | no | Up to 12 settings for the host, each a `toggle` or a `choice` |
 | `uses` | no | Modules from other mods, with the major version |
-| `grants` | no | Permissions a module asks the host for |
+| `optional` | no | Modules the pack can do without. Needs `"wobblyscript": "1.1"` or newer |
+| `grants` | no | [Permissions](#permissions) the host has to allow |
+
+Settings look like this. `settings.get("gather")` gives `true` or `false` for a `toggle`, and `settings.get("minutes")` gives the text of the chosen value for a `choice`:
+
+```json
+"settings": [
+  { "id": "minutes", "name": "Round length", "type": "choice", "values": ["2", "5"], "labels": ["2 min", "5 min"], "default": "2" },
+  { "id": "gather", "name": "Gather everyone", "type": "toggle", "default": true }
+]
+```
+
+## Permissions
+
+A pack that spawns things, respawns players or changes the weather lists a permission for it in `grants`:
+
+```json
+"grants": [ "spawn", "players.control", "world.weather" ]
+```
+
+The host sees a checkbox for each one, "Allow (pack name): (what it covers)", in the **Custom Multiplayer Game** window and on the world's page under pause > Mods. The answer is remembered on that PC, and the host can take it back while the pack runs.
+
+| Permission | What the checkbox says | Calls |
+|---|---|---|
+| `spawn` | spawn props and vehicles (some, like potions, affect players) | `world.spawn`, `object:move`, `object:fix`, `object:loosen` |
+| `players.control` | respawn players and shake their cameras | `player:respawn`, `player:shake` |
+| `world.weather` | change the time of day and the weather, and start new days | `world.set_hour`, `world.set_weather` |
+
+Without the tick the pack still loads. These calls then fail with `not allowed`, and the log says whether the manifest or the host is missing the permission. Modules from other mods can have permissions of their own.
+
+[Kinds you can spawn](../mods/wobblyscript/manual/spawn-ids/index.html) lists the 209 things `world.spawn` knows, and `ws spawnables` in the console (F6) shows what your game version has.
 
 ## Places in the world
 
@@ -179,19 +212,21 @@ It's a good one to read once you've got the small pack working, because it uses 
 
 All of them are in the [Lua calls reference](reference/wobblyscript/lua.md).
 
-Friends without mods see the green body and the messages too. The files are in [Packs/tag](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.0.1/Packs/tag).
+Friends without mods see the green body and the messages too. The files are in [Packs/tag](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.1.0/Packs/tag).
 
 ## What it can't do
 
 - **Reach your files or the internet.** Scripts run shut off from the rest of the PC. That's what makes it safer to try a pack from someone you don't know.
-- **Run on your friends' PCs.** Everything happens on the host. A script can't add a menu, a key or a new model to anybody's game.
-- **Call the game's own code.** A script can only use the calls WobblyScript gives it, and that list is short for now. Other mods can add more: [see below](#calls-from-other-mods). For anything deeper, write a C# mod. This also means that when a game update changes the game's code, WobblyScript is what has to be updated, and a script that uses only its calls should keep working once it is.
+- **Run on your friends' PCs.** Everything happens on the host. A script can't add a menu, a key or a new model to anybody's game. It can spawn props and vehicles the game already has.
+- **Call the game's own code.** A script can only use the calls WobblyScript gives it. Other mods can add more: [see below](#calls-from-other-mods). For anything deeper, write a C# mod. This also means that when a game update changes the game's code, WobblyScript is what has to be updated, and a script that uses only its calls should keep working once it is.
 - **Freeze your game with an endless loop.** A script that takes too long at once is stopped. A pack that keeps failing stays off until you go back to the main menu.
 - **Work from the game's own Host button.** A game started that way runs no packs.
 
 One tip: friends without mods have no console, so don't build a game around typed commands.
 
 WobblyScript's calls can still change until version 2.0. From 2.0 on they stay the same, and a script that works then keeps working.
+
+Scripts change once more in 1.2.0. What you write for 1.0 or 1.1 will need changes then.
 
 ## Calls from other mods
 

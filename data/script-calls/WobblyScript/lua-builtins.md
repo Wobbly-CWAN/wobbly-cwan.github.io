@@ -1,21 +1,8 @@
 # Builtins a pack can reach
 
-Every builtin of the nine MoonSharp core modules (plus the global constants) at the pinned commit. "cap" means a
-wrapper in `Wrappers.cs` checks the input first, "bounded" that its work is linear in an input that is itself capped
-(or in the number of arguments or table entries a call budget already bounds), "constant" that it does a fixed amount
-of work. The `..` operator runs in the VM and is covered by the allocation meter on every instruction.
-Its result has no length cap of its own: the 64 MB a call may allocate bounds a string at 33,550,336 characters, so
-"bounded" below means linear in that. The guard looks at the clock before every instruction, so a slow instruction or
-call is followed by a look, never by a second slow one.
-
-**Every CLR function a pack can reach charges the guard once per call.** CLR calling CLR (`pcall`, `__pairs`,
-`__tostring`, a sort comparator) runs no Lua instruction, so without the charge the guard would never look at the stack,
-budget, memory or deadline. `Sandbox.NewScript` wraps everything reachable from `_G`; module functions, the sort's
-comparator calls, gsub's replacement calls, the `gmatch` iterator and the `coroutine.wrap` callbacks charge themselves.
-A handle to a module's object has its own `__tostring` and `__eq`, which charge and run no Lua.
-The player handle's `valid`, `position` and `has_perm` charge too: each runs the game's or another mod's code.
-Not charged: the player handle's `__tostring` and `__eq` and the iterators that `pairs` and `ipairs` return, which call
-nothing.
+These are the parts of Lua a pack can use, and the ones that were taken out. The word beside a name says how it is
+limited: "cap" means the input is checked first, "bounded" that the work grows only with the input, "constant" that it
+does a fixed amount of work. [How the sandbox checks these](#how-the-sandbox-checks-these) has the details.
 
 ## Basic
 | Builtin | |
@@ -80,6 +67,30 @@ All functions: constant.
 Debug, Dynamic and Json modules are never registered.
 Also removed: `string.startsWith`, `string.endsWith`, `string.contains` (MoonSharp's own, not Lua: `contains` is quadratic
 and `endsWith` takes minutes on long strings on Mono). A call to one fails with "attempt to call a nil value".
+
+## How the sandbox checks these
+
+Every builtin of the nine MoonSharp core modules (plus the global constants) at the pinned commit. "cap" means a
+wrapper in `Wrappers.cs` checks the input first, "bounded" that its work is linear in an input that is itself capped
+(or in the number of arguments or table entries a call budget already bounds), "constant" that it does a fixed amount
+of work. The `..` operator runs in the VM and is covered by the allocation meter on every instruction.
+Its result has no length cap of its own: the 64 MB a call may allocate bounds a string at 33,550,336 characters, so
+"bounded" below means linear in that. The guard looks at the clock before every instruction, so a slow instruction or
+call is followed by a look, never by a second slow one.
+
+**Every CLR function a pack can reach charges the guard once per call.** CLR calling CLR (`pcall`, `__pairs`,
+`__tostring`, a sort comparator) runs no Lua instruction, so without the charge the guard would never look at the stack,
+budget, memory or deadline. `Sandbox.NewScript` wraps everything reachable from `_G`; module functions, the sort's
+comparator calls, gsub's replacement calls, the `gmatch` iterator and the `coroutine.wrap` callbacks charge themselves.
+A handle to a module's object has its own `__tostring` and `__eq`, which charge and run no Lua.
+`world.spawn`, `world.spawnables`, `world.objects`, `world.hour`, `world.set_hour`, `world.weather`, `world.weathers`,
+`world.set_weather`, `areas.circle` and `areas.box` are module functions. An object
+handle's `valid`, `position`, `yaw`, `move`, `fix`, `loosen` and `remove`, and an area handle's `contains`, `players`,
+`remove` and `valid`, charge like the player's methods; their `__tostring` and `__eq` call nothing.
+The player handle's methods (`teleport`, `free_spots`, `tint`, `outfit`, `respawn`, `shake`) and its `valid`, `position` and `has_perm`
+charge too: each runs the game's or another mod's code.
+Not charged: the player handle's `__tostring` and `__eq` and the iterators that `pairs` and `ipairs` return, which call
+nothing.
 
 ## What one instruction can cost
 No cap applies to these: each counts as one instruction. Milliseconds for one, .NET 6 / system Mono, on a 2026 desktop;

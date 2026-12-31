@@ -120,8 +120,9 @@ class Set(unittest.TestCase):
                 hrefs = re.findall(r"^  href: (.*)$", found["lua/toc.yml"], re.M)
                 self.assertEqual(sorted(f"lua/{h}" for h in hrefs), sorted(pages_of(found)))
         listed = re.findall(r'^- name: "(.*)"$', made(*kept())["lua/toc.yml"], re.M)
-        self.assertEqual(listed, ["Global calls", "addons", "commands", "events", "log", "modes", "notify", "player",
-                                  "players", "settings", "task", "time", "timer", "Lua's own functions"])
+        self.assertEqual(listed, ["Global calls", "addons", "area", "areas", "commands", "events", "log", "modes",
+                                  "notify", "object", "player", "players", "settings", "task", "time", "timer", "world",
+                                  "Lua's own functions"])
 
     def test_promised_anchors(self):
         found = made(*kept())

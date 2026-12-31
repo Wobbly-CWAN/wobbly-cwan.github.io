@@ -48,7 +48,14 @@
     - {type: "`lock time 12`, `lock weather <name>`, `lock time off`", what: "Locks the time or weather, or unlocks it", cheats: "no", who: "everyone"}
 - id: WobblyScript
   title: "WobblyScript"
-  version: "1.0.1"
+  version: "1.1.0"
   rows:
-    - {type: "`mode`, `mode tag`, `mode none`", what: "Shows, starts or stops a game mode", cheats: "no", who: "everyone"}
+    - {type: "`mode`, `mode tag`, `mode none`", what: "Shows, starts or stops a game mode (host)", cheats: "no", who: "everyone"}
     - {type: "`cmd`", what: "Lists the commands of your script packs", cheats: "no", who: "you"}
+    - {type: "`cmd <name>`", what: "Runs a script pack's command", cheats: "no", who: "depends on the command"}
+    - {type: "`ws list`", what: "Lists your script packs and whether they run (host)", cheats: "no", who: "you"}
+    - {type: "`ws errors`, `ws errors <pack>`", what: "Shows the last errors of your script packs (host)", cheats: "no", who: "you"}
+    - {type: "`ws spawnables`, `ws spawnables <word>`", what: "Lists what a script can spawn (host)", cheats: "no", who: "you"}
+    - {type: "`ws budget <pack>`", what: "Shows how much time and memory a pack uses (host)", cheats: "no", who: "you"}
+    - {type: "`ws modules`", what: "Lists what scripts can use from mods, and the permissions needed (host)", cheats: "no", who: "you"}
+    - {type: "`ws reload`, `ws run <pack> <lua>`", what: "Loads the packs again, or runs a line of Lua in one. Needs dev mode (host)", cheats: "no", who: "everyone"}

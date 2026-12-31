@@ -39,6 +39,14 @@ def named(text, modules):
     return sorted({f"{module}.{name}" for module, name in found if module in modules})
 
 
+def permissions(source):
+    """The permission names of that release. A manifest lists them, and one can look like a call (players.control)."""
+    try:
+        return set(re.findall(r'"([a-z]+\.[a-z]+)"', read(source, "WobblyScript", "Core", "CorePermissions.cs")))
+    except OSError:
+        return set()
+
+
 def dotted_events(keys):
     """The events whose name has a dot: a guide can name one like a call."""
     return [k[6:] for k in keys if k.startswith("event ") and "." in k]
@@ -56,9 +64,10 @@ class StaleCalls(unittest.TestCase):
         methods = {k.split(":")[1] for k in keys if ":" in k}
         methods |= {n.split(".", 1)[1] for n in allowed if n.startswith("string.")}
         generated = read(PAGE, "lua.md")
+        grants = permissions(SOURCE) - set(names)
         for page in PAGES:
             text = read(SITE, "mod-development", page)
-            for call in named(text, modules):
+            for call in sorted(set(named(text, modules)) - grants):
                 with self.subTest(page=page, call=call):
                     self.assertIn(call, names)
                     self.assertIn(f'id="event-{call}"' if call in events else f'id="{call}"', generated)

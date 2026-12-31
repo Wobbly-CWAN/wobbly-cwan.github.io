@@ -313,4 +313,4 @@ Your catalog entry says which game versions a release works on, and CWAN only of
 
 ## Lua scripts
 
-None of this applies to scripts. A script calls WobblyScript, not the game's own code, so the same pack runs on both editions; WobblyScript handles the difference between them. Hosting a pack was tested on Steam and on Game Pass with version 1.0.0. See [Lua scripts](lua-scripts.md).
+None of this applies to scripts. A script calls WobblyScript, not the game's own code, so the same pack runs on both editions; WobblyScript handles the difference between them. Hosting a pack was tested on Steam and on Game Pass with version 1.0.0. Some of what 1.1.0 added, among it areas and respawning, hasn't been run on Game Pass yet. See [Lua scripts](lua-scripts.md).

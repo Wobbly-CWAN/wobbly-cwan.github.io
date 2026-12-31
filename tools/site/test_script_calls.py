@@ -236,21 +236,21 @@ class Kept(unittest.TestCase):
         self.doc = script_calls.parse(data(KEPT, "script-calls.md"))
 
     def test_file(self):
-        self.assertEqual((self.doc.mod, self.doc.version), ("WobblyScript", "1.0.1"))
+        self.assertEqual((self.doc.mod, self.doc.version), ("WobblyScript", "1.1.0"))
         self.assertEqual([(s.module, s.major) for s in self.doc.sections], [("core", 1)])
         self.assertTrue(self.doc.sections[0].intro)
         found = entries(self.doc)
-        self.assertEqual(len(found), 39)
-        self.assertEqual(collections.Counter(e.kind for e in found), {"call": 28, "event": 3, "field": 8})
+        self.assertEqual(len(found), 71)
+        self.assertEqual(collections.Counter(e.kind for e in found), {"call": 51, "event": 10, "field": 10})
         self.assertEqual(collections.Counter(e.works_for for e in found),
-                         {"host": 20, "everyone": 18, "modded-only": 1})
+                         {"host": 33, "everyone": 37, "modded-only": 1})
         banner = next(e for e in found if e.key == "notify.banner")
         self.assertTrue(banner.shown.endswith("options?: {replace: string}) -> boolean, string?"), banner.shown)
         self.assertLessEqual(max(len(e.first) for e in found), 120)
 
     def test_anchors(self):
         ids = list(script_calls.anchors(self.doc).values())
-        self.assertEqual((len(ids), len(set(ids))), (39, 39))
+        self.assertEqual((len(ids), len(set(ids))), (71, 71))
         for wanted in ("player:teleport", "player.name", "use", "event-player_joined"):
             self.assertIn(wanted, ids)
 
