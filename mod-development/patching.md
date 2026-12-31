@@ -37,8 +37,6 @@ A patch depends on the game's own code, and a game update can change that code. 
 
 Many game classes have fields that start with `on`, such as `RagdollController.onServerKnockout`. The game calls every method that was added to them. [`ModInterop.Hook`](xref:ModdingToolkit.ModInterop.Hook*) adds your method, on Steam and on Game Pass:
 
-<!-- UNVERIFIED: P-hook. In game the hook logged the first knockout; that it hears every later one too, and stops after Dispose, waits for the rerun. -->
-
 ```csharp
 ModHook hook = ModInterop.Hook(this, character.GetRagdollController(), "onServerKnockout",
     new Action(() => Log.LogInfo("Knocked out")));
@@ -137,8 +135,6 @@ At the top of the file you need `using System;`, `using BepInEx;`, `using Harmon
 [Build it and put it in your instance](getting-started.md#4-put-it-in-the-game), load your own world, and jump off something high. A message at the left says "Ouch! Knockout number 1".
 
 <figure class="cwan-preview"><img src="previews/b03-knockout-message.jpg" alt="A player lies knocked out on a slope. At the left it says: Ouch! Knockout number 1." width="960" height="277" loading="lazy"></figure>
-
-<!-- UNVERIFIED: P-once. The first knockout counted once on both editions; that a second one counts to 2, and that a knockout of a player who is already down isn't counted, waits for the rerun. -->
 
 Nothing happened? Go to [Did my patch run?](#did-my-patch-run)
 

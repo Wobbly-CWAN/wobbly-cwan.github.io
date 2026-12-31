@@ -168,9 +168,7 @@ ModConsole.Add(this, "tone", "tone: plays the mod's own sound where you are.", c
 
 Load a world, open the console (F6) and type `tone`.
 
-<!-- UNVERIFIED: loading the .ogg passed on both editions (500 ms). Playing it with this shortened class is compiled for both and hasn't been heard in the game. -->
-
-We have loaded a sound this way on Steam and on Game Pass. We haven't listened to this short version in the game yet.
+We ran this class on Steam and on Game Pass, and the game reported the sound as playing. Nobody has listened to it yet.
 
 **Start very quietly.** The game makes everything on its main channel 35 dB louder. That's why `Loud` is such a small number: in Disasters, a loud sound has a volume of 0.0135. Turn your headphones down the first time.
 

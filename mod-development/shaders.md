@@ -301,8 +301,6 @@ Build, start the game, load a world and type `stripes` in the console (F6). A ba
 
 <figure class="cwan-preview"><img src="previews/b04-striped-ball.jpg" alt="A large ball with green and blue stripes floats above a street in the game, with its shadow below it." width="960" height="840" loading="lazy"></figure>
 
-<!-- UNVERIFIED: the printed MaterialsIn and the colour range (red to green) are compiled for both editions. The same Game Pass calls worked in the try-out driver; this exact file waits for the rerun. -->
-
 What to notice in the code:
 
 - **It asks for the bundle by Unity version.** On a game with another version there's no such resource. The mod logs one line and leaves the command out.
@@ -383,8 +381,6 @@ You don't always need a shader of your own. An object with one of the game's sha
 | `WobblyLife/Player/WobblyClothes` | Clothes |
 | `Standard` | Unity's own; the game uses it for lamps, buttons and other glowing things |
 
-<!-- UNVERIFIED: _MainTexture on WobblyLife/Default/WobblyDiffuseTexture and _Tint on WobblyLife/Default/WobblyColourTransparent. The shader names were read in the running game on both editions; these two property names were not. -->
-
 A shader's name is the whole text, with the part before the slashes. `WobblyDiffuseTexture` alone finds nothing.
 
 **To find the name of a shader,** ask an object that has it. This command lists the objects within 5 metres of you, each with its shader. Put it at the end of `Awake`; it needs `using System.Collections.Generic;`:
@@ -404,8 +400,6 @@ ModConsole.Add(this, "shaders", "shaders: lists the shaders of the things within
 });
 ```
 
-<!-- UNVERIFIED: the "shaders" command is compiled for both editions and waits for its first run in the game. -->
-
 [`Shader.Find`](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Shader.Find.html) only finds shaders that are loaded or always included. A material that's in the world already always has its shader, so take it from there. `texture` is [a picture you loaded](pictures-and-sounds.md#pictures), and `renderer` is the `Renderer` of your object:
 
 ```csharp
@@ -418,8 +412,6 @@ foreach (Material loaded in Resources.FindObjectsOfTypeAll<Material>())
     return;
 }
 ```
-
-<!-- UNVERIFIED: painting an object this way, with the full shader name, waits for the rerun (A-paint). -->
 
 This looks at every loaded material, so do it once, after the world has loaded, and keep the result. Make a new material, as here. If you change the game's own, everything that uses it changes too.
 
