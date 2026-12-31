@@ -156,7 +156,7 @@ Build the mod and copy it into your instance, as in [Put it in the game](getting
 
 The name is worth setting. It shows up when you [list the objects around you](inspecting.md#list-objects-with-your-own-code), and says which mod an object came from.
 
-**Who sees it?** Only the PC that ran this code has the crate, so in an online game your friends don't see it. For that, their PCs have to make one too.
+**Who sees it?** Only the PC that ran this code has the crate, so in an online game your friends don't see it. For that, their PCs have to make one too. [Multiplayer in a C# mod](multiplayer.md) shows how.
 
 ## Use a model of the game
 
@@ -455,7 +455,7 @@ Write the values back each time you move the part, or switch its collider on or 
 | All cars changed colour | You changed a material that they share |
 | `Collider.bounds` is empty | The collider is switched off, because nobody is near |
 | `No model called ...` in the log | The name is wrong, or this game version doesn't have it |
-| You see it and your friend doesn't | Each PC makes its own objects |
+| You see it and your friend doesn't | Each PC makes its own objects. See [Multiplayer in a C# mod](multiplayer.md) |
 
 To see what an object is attached to and which components it has, use the `near` command from [Find and inspect](inspecting.md#list-objects-with-your-own-code).
 
