@@ -271,7 +271,7 @@ If "Evacuate" fails, "Vehicles" stays on.
 
 ## More than one game version
 
-Methods get renamed, moved and given new parameters. These help:
+Methods get renamed, moved and given new parameters. [Game versions](game-versions.md) lists what changed in each one. These help:
 
 - **Write type names as text** when a class doesn't exist in every version: `g.Method("PlayerVehicle", "EvacuateAll")`. A `typeof` on a missing class can make the whole method around it fail.
 - **Use `__0`** when only the parameter's name changed.

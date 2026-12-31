@@ -57,7 +57,7 @@ With PC Game Pass alone, you can only play the latest version. For the older one
 
 **To get an older Steam version**, click **Create modded instance** in CWAN and pick it under **Version**. CWAN downloads it from Steam with your own account, so you need to own the game there. You log in by scanning a QR code with the Steam app on your phone, and CWAN never sees your password. Your normal game stays on its version.
 
-You don't have to support all of them. Most players have the latest one. Start with that, and add others if your mod can work there.
+You don't have to support all of them. Most players have the latest one. Start with that, and add others if your mod can work there. [Game versions](game-versions.md) shows what is different in each.
 
 **What usually breaks on another version:**
 

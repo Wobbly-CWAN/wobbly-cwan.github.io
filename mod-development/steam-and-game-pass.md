@@ -319,6 +319,8 @@ Two conditions: your mod depends on ModdingToolkit (on Game Pass the toolkit is 
 
 ## After a game update
 
+[When a new game version comes out](game-versions.md#when-a-new-game-version-comes-out) has the steps, in order.
+
 Your catalog entry says which game versions a release works on, and CWAN only offers it to players on those. Put your patches in [named groups](examples.md#changing-the-games-own-code-with-a-way-out), so that an update which breaks one switches off that feature and not the whole mod. You can also [check your mod against a game version without starting the game](testing.md#check-other-game-versions-without-starting-them).
 
 ## Lua scripts

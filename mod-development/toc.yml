@@ -27,6 +27,8 @@
       href: debugging.md
     - name: Testing a C# mod
       href: testing.md
+    - name: Game versions
+      href: game-versions.md
     - name: Steam and Game Pass
       href: steam-and-game-pass.md
   - name: Build things
