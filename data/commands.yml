@@ -2,7 +2,7 @@
 # the catalog has a newer one. Text between backticks is typed.
 - id: ModdingToolkit
   title: "Always there (Modding Toolkit)"
-  version: "0.7.1"
+  version: "0.7.2"
   rows:
     - {type: "`help`, `help <word>`", what: "Lists commands", cheats: "no", who: "you"}
     - {type: "`cheats`, `cheats on`, `cheats off`", what: "Shows whether cheats are on, or turns them on or off", cheats: "no", who: "everyone"}
