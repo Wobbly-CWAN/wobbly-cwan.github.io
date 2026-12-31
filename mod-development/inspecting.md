@@ -136,25 +136,31 @@ An inspector is a BepInEx plugin that opens a window in the game, where you can 
 
 | | [UnityExplorer](https://github.com/yukieiji/UnityExplorer) (yukieiji's version) | [RuntimeUnityEditor](https://github.com/ManlyMarco/RuntimeUnityEditor) |
 |---|---|---|
-| Steam: get this file | `UnityExplorer.BepInEx5.Mono.zip` | `RuntimeUnityEditor.Bepin5_...zip` |
-| Game Pass: get this file | `UnityExplorer.BepInEx.Unity.IL2CPP.CoreCLR.zip` | There is one, but its author calls it unstable and says many features are broken |
-| Opens with | F7 | F12 |
+| Steam | Search for it in CWAN | From its releases: `RuntimeUnityEditor.Bepin5_...zip` |
+| PC Game Pass | Search for it in CWAN | There is one, but its author calls it unstable and says many features are broken |
+| Opens with | F7. It's also open when the game starts | F12 |
 | License | GPL-3.0 | GPL-3.0 |
 
 You may find an older UnityExplorer by sinai-dev. That's the original, and it has been archived since 2023.
 
-We haven't tried either of them with Wobbly Life for this guide. Both say they support the mod loader and the kind of game that each edition uses. If you get one running, or can't, [tell us](https://github.com/orgs/Wobbly-CWAN/discussions) and we'll update this page.
+We tried UnityExplorer 4.13.6 with Wobbly Life 1.2 on Steam and on PC Game Pass. It loads, finds objects with Object Search and shows their fields. We haven't tried Mouse Inspect, Scene Explorer, changing a value or the C# console, or older versions of the game. We haven't tried RuntimeUnityEditor. If you do, [tell us](https://github.com/orgs/Wobbly-CWAN/discussions) and we'll update this page.
 
-To install UnityExplorer, close the game, unpack the zip, and put its `plugins/sinai-dev-UnityExplorer` folder in `BepInEx/plugins/` in your instance. RuntimeUnityEditor's zip has a `BepInEx` folder that goes over the one in your instance. On Steam, use a separate instance for this. On PC Game Pass, make a new world for it. An inspector can change and delete anything, and the game may save the result.
+To install UnityExplorer, search for `UnityExplorer` in CWAN and install it like a mod. RuntimeUnityEditor's zip has a `BepInEx` folder that goes over the one in your instance. On Steam, use a separate instance for an inspector. On PC Game Pass, make a new world for it. An inspector can change and delete anything, and the game may save the result.
+
+UnityExplorer's window is open when the game starts. F7 closes and opens it. While it's open, the mouse belongs to the window, so close it before you go back to playing. The game may run slower while it's open, more so on PC Game Pass. F2, F3 and F6 keep working.
 
 In UnityExplorer, these parts help most:
 
-- **Mouse Inspect**, a dropdown in the Inspector panel. Choose **World**, then click a thing in the world. It finds objects that have a collider. Choose **UI** for something on a menu.
 - **Object Explorer > Object Search**. Type a class name such as `BuyableHouse` to list every one that's loaded.
+- **Mouse Inspect**, a dropdown in the Inspector panel. Choose **World**, then click a thing in the world. It finds objects that have a collider. Choose **UI** for something on a menu.
 - **Object Explorer > Scene Explorer**. All objects as a tree, scene by scene.
 - **The inspector itself**. For a GameObject it lists the components. Click one to see its fields and properties, change a value, and press Apply.
 
-For our example: use Mouse Inspect on the sign. You may land on a child object, such as the board. Go up through the parents until one has a `BuyHouseSign` component.
+For our example: search for `BuyableHouse`, click a house in the list and find `houseCost` among its fields. On PC Game Pass, a list may show `[?]` instead of its length.
+
+<figure class="cwan-preview"><img src="previews/i01-unityexplorer-house.jpg" alt="UnityExplorer over the game: a search for BuyableHouse with 23 results, and the inspector showing the fields of Apartment_1, with houseCost 500." width="960" height="540" loading="lazy"><figcaption>UnityExplorer on Steam. The list on the left has the 23 houses that can be bought, and this one costs 500.</figcaption></figure>
+
+To start from the sign instead, try Mouse Inspect on it. You may land on a child object, such as the board. Go up through the parents until one has a `BuyHouseSign` component.
 
 **Try a change here before you write code.** If you set a field in the inspector and nothing happens in the game, a patch that sets the same field won't help either. The value may be copied somewhere else when the world loads, or set again every frame.
 

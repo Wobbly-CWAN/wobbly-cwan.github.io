@@ -37,7 +37,7 @@
     const pool = cards.filter(c => lib.checked || !('library' in c.dataset)).length
     $('count').textContent = shown === pool ? pool + ' mods' : shown + ' of ' + pool + ' mods'
     $('empty-text').textContent = 'No mods match.' +
-      (hiddenLibs > 0 ? ' Helper libraries are hidden: tick "Show helper libraries" under More filters.' : '') +
+      (hiddenLibs > 0 ? ' Helper libraries and tools are hidden: tick "Show helper libraries and tools" under More filters.' : '') +
       (version ? ' Try "Any" under Game version.' : '')
     $('empty').hidden = shown > 0
     // the "No mods match" box has the same line, so above the results only while there are some

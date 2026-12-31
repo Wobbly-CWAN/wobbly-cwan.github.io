@@ -143,6 +143,15 @@ class CatalogTest(unittest.TestCase):
         self.assertTrue(all(f"mods/{ident}/" in built for _, ident, _ in links))
         self.assertIn('<div class="stack">', pages.page())
 
+    def test_developer_tool_is_not_a_players_mod(self):
+        self.mod("Tool", "1.0", tags=["plugin", "developer-tool"])
+        self.assertNotIn("Tool", self.listed())
+        pages = self.pages()
+        page = pages.mod_page(pages.all["Tool"])
+        self.assertIn(": a developer tool in the CWAN catalog</title>", page)
+        self.assertIn('<span class="chip steam">Developer tool</span>', page)
+        self.assertNotIn("CWAN adds this by itself", page)
+
     def test_needs_leaves_helpers_out(self):
         self.mod("Old", "1.0", depends=[{"name": "Lib"}, {"name": "Helper"}, {"name": "Twin"}])
         self.assertEqual(self.listed()["Old"]["needs"], ["Twin"])

@@ -72,9 +72,12 @@ def first_sentence(abstract):
     return abstract[:90].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
 
 
+DEVTOOL = "developer-tool"
+
+
 def is_helper(ident, catalog, helpers):
-    """Added by CWAN when a mod needs it."""
-    return ident in helpers or "library" in catalog[ident].get("tags", [])
+    """Not one of the players' mods: added by CWAN when a mod needs it, or a tool for mod developers."""
+    return ident in helpers or bool({"library", DEVTOOL} & set(catalog[ident].get("tags", [])))
 
 
 def stated_range(data):
@@ -235,7 +238,8 @@ def modules(meta, config):
             "id": ident, "name": data["name"], "version": data["version"], "tagline": tagline,
             "date": max(data.get("release_date", ""), twin.get("release_date", "")), "gamepass": ident + TWIN in catalog,
             "experimental": bool(data.get("x_cwan_experimental")) or ident in config.get("experimental", []),
-            "library": is_helper(ident, catalog, helpers), "steam": not ident.endswith(TWIN),
+            "library": is_helper(ident, catalog, helpers), "devtool": DEVTOOL in data.get("tags", []),
+            "steam": not ident.endswith(TWIN),
             "author": ", ".join(names), "authors": names,
             "abstract": data["abstract"].strip(), "resources": data.get("resources", {}),
             "download": data.get("download"),
@@ -506,7 +510,8 @@ class Pages:
         if mod["experimental"]:
             chips += '<span class="chip exp">Experimental</span>'
         if mod["library"]:
-            chips += '<span class="chip steam">Helper library</span>'
+            label = "Developer tool" if mod["devtool"] else "Helper library"
+            chips += f'<span class="chip steam">{label}</span>'
         return chips
 
     def visual(self, mod, icon, rel, sizes):
@@ -586,7 +591,7 @@ class Pages:
 <div class="pills" role="group" aria-label="Game edition">{pills}</div>
 <label class="gamepick">Game version <select id="f-game"><option value="">Any</option>{games}</select></label>
 <details class="morefilters"><summary class="pill">More filters</summary><div class="morepanel">
-<label><input type="checkbox" id="f-lib"> Show helper libraries</label>
+<label><input type="checkbox" id="f-lib"> Show helper libraries and tools</label>
 <label><input type="checkbox" id="f-exp" checked> Show experimental mods</label>
 <label>Sort by <select id="f-sort"><option value="">Last updated</option><option value="name">Name</option></select></label>
 </div></details>
@@ -663,7 +668,9 @@ class Pages:
         icon = self.icon(mod["id"])
         icon = rel + icon if icon else None
         head_icon = f'<img src="{icon}" alt="" width="72" height="72">' if icon else ""
-        how = ("CWAN adds this by itself when a mod needs it." if mod["library"] else
+        how = (f"A tool for mod developers. To install it, open CWAN, find {e(name)}, press Install, then Apply changes."
+               if mod["devtool"] else
+               "CWAN adds this by itself when a mod needs it." if mod["library"] else
                f"Have CWAN already? Open it, find {e(name)}, press Install, then Apply changes. "
                f'New to CWAN? <a href="{rel}install/">Follow the guide</a>.')
         resources = mod["resources"]
@@ -680,7 +687,9 @@ class Pages:
         if any(g["id"] == mod["id"] for g in self.commands):
             links.append(("Commands", f"{rel}console/#{mod['id']}"))
         buttons = "".join(f'<a class="btn" href="{e(url)}">{label}</a>' for label, url in links if url)
-        title = f"{name}: " + ("a helper library in the CWAN catalog" if mod["library"] else "a CWAN mod for Wobbly Life")
+        kind = ("a developer tool in the CWAN catalog" if mod["devtool"] else
+                "a helper library in the CWAN catalog" if mod["library"] else "a CWAN mod for Wobbly Life")
+        title = f"{name}: {kind}"
         what = ("" if mod["library"] and mod["abstract"] == mod["tagline"]
                 else f'<h2>What it does</h2>\n<p>{e(mod["abstract"])}</p>')
         use = ""

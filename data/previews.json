@@ -266,5 +266,12 @@
   "alt": "The Space Station Park from above: a big tree in the middle, a stream with a red bridge, picnic tables and grey walls around.",
   "taken": "ModdingToolkit 0.7.2",
   "caption": "The Space Station Park. Zero is by the big tree."
+ },
+ {
+  "file": "i01-unityexplorer-house.jpg",
+  "on": [],
+  "alt": "UnityExplorer over the game: a search for BuyableHouse with 23 results, and the inspector showing the fields of Apartment_1, with houseCost 500.",
+  "taken": "ModdingToolkit 0.7.2",
+  "caption": "UnityExplorer on Steam. The list on the left has the 23 houses that can be bought, and this one costs 500."
  }
 ]
