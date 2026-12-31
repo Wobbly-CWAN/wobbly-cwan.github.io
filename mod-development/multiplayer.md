@@ -86,6 +86,7 @@ namespace Gather
 {
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
     [BepInDependency(ModdingToolkitPlugin.PluginGuid, MyPluginInfo.TOOLKIT_MIN)]
+    [TestedGameVersions("1.2.0.0")]
     [ModNetwork(NetworkSide.Host)]
     public class Plugin : ToolkitMod
     {
@@ -134,6 +135,7 @@ namespace Gather
 
 What it does, from top to bottom:
 
+- **`[TestedGameVersions]`** names the game version the mod was tried on. [Change it to the ones you've tried](game-versions.md#which-versions-should-your-mod-support).
 - **`Update`** runs once per frame on every PC that has the mod. If a guest has it too and presses J, `Net.IsAuthority` is false there and nothing happens. [`IsFreeRoam`](xref:ModdingToolkit.ModWorld.IsFreeRoam) is true in a loaded world, and [`IsTyping`](xref:ModdingToolkit.ModNotify.IsTyping) while somebody writes in the console.
 - **`CallEverybody`** can wait in the middle, because it's a [coroutine](https://docs.unity3d.com/2022.3/Documentation/Manual/Coroutines.html): `yield return` stops it for three seconds while the game goes on.
 - **[`BannerToAll`](xref:ModdingToolkit.ModNotify.BannerToAll*)** shows the game's own message at the top left, on every PC.
@@ -142,9 +144,6 @@ What it does, from top to bottom:
 - **`Arrived`** writes the result to the log. If the move worked, [`ShakeCamera`](xref:ModdingToolkit.ModPlayer.ShakeCamera*) shakes that player's view.
 
 Change `x_cwan_network` in `Gather.netkan` to `host`. To try it with one PC, start split screen: player 2 comes to player 1.
-
-<!-- WAITS for the two-PC run (tryout-g/run-two-pcs.md, run B): the Gather mod with a guest who has neither the toolkit nor the mod.
-     The template's [TestedGameVersions] line is left out of the listing until that run has passed on 1.2.0.0. -->
 
 ### What players without mods get
 
@@ -158,17 +157,12 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 | The game's own objects and vehicles, the time of day, the weather | The toolkit can [spawn an object](xref:ModdingToolkit.ModWorldObjects.Spawn*). For time and weather you call the game's own classes, as [Host Tools does](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/HostTools/Mono/GameAccess.Mono.cs#L195-L201) |
 | The result of a rule, for example that a car can't be wrecked | A [patch](patching.md) on the host's PC |
 
-<!-- Seen on a joined PC without the toolkit: banner to everyone, teleport, respawn, shake, objects spawned with ModWorldObjects.Spawn,
-     time, weather (WobblyScript 1.0 and 1.1.0 two-PC tests); a banner to one PC (Host Tools). Run B repeats the ones this page uses. -->
-
 | They don't get it | Why |
 |---|---|
 | Text with [`ModNotify.Show`](xref:ModdingToolkit.ModNotify.Show*), questions, windows, map icons | ModdingToolkit draws them, and their PC doesn't have it |
 | Your own pictures, sounds and models | The files aren't on their PC |
 | Objects your code builds, such as a cube | Each PC only shows the objects it knows. Theirs doesn't know about yours, but their character can still bump into it, because the host's PC moves the characters |
 | New keys and console commands | Nothing on their PC listens for them |
-
-<!-- WAITS for run B: "can still bump into it". Read from code (the host simulates every character), not seen. -->
 
 They can still take part. The host's PC knows where each player is, whether they sit in something and whether they're dead: [`Position`](xref:ModdingToolkit.ModPlayer.Position), [`IsSeated`](xref:ModdingToolkit.ModPlayer.IsSeated), [`IsDead`](xref:ModdingToolkit.ModPlayer.IsDead). So a guest can join your race by standing at the start.
 
