@@ -152,32 +152,80 @@ Without the tick the pack still loads. These calls then fail with `not allowed`,
 
 ## Places in the world
 
+A place is three numbers, always in the order `x`, `y`, `z`. Each one counts metres from a point called zero. `x` and `z` say where on the map it is, and `y` says how high.
+
+| Number | Grows when you go | Gets smaller when you go |
+| --- | --- | --- |
+| `x` | east | west |
+| `y` | up | down |
+| `z` | north | south |
+
+Watch the order: the height is the number in the middle. The N on the edge of the round map shows where north is.
+
+<figure class="dia" style="max-width:900px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<svg viewBox="0 0 360 380" role="img" aria-label="The island from above, with north at the top. Zero is on the east edge of the city, by the water between the city and the village. The x line runs from west to east and x grows to the east. The z line runs from south to north and z grows to the north. A marked place in the village has x 300 and z -11: 300 metres east of zero and 11 metres south." style="flex:1 1 300px;width:auto;max-width:440px">
+<text x="8" y="18">From above</text>
+<g transform="translate(0 26)">
+<rect class="b" x="8" y="0" width="344" height="350" rx="10"/>
+<path class="g" d="M32 62 39 90 40 114 35 119 45 123 49 118 72 116 79 108 83 120 79 134 86 146 99 153 87 161 87 171 79 185 81 193 76 196 81 204 77 228 90 240 90 278 100 280 102 255 115 254 117 278 127 280 129 256 159 255 162 246 171 244 175 247 184 242 190 233 188 217 181 189 163 177 165 174 177 174 165 148 141 143 116 154 105 152 142 140 149 131 169 139 184 134 202 137 219 130 227 113 225 95 216 80 187 67 130 64 119 70 101 57 81 53 64 54 50 60 37 54zM238 96 253 144 274 164 296 161 281 169 293 188 302 189 315 184 329 161 326 151 318 151 328 143 331 109 331 86 324 61 310 49 296 42 262 47 241 75zM172 153 186 175 196 233 200 237 214 236 222 250 236 257 249 258 256 252 270 257 274 233 258 210 265 186 251 169 247 157 227 144 207 149 177 144zM219 321 227 337 235 342 274 342 307 329 314 320 317 299 298 245 293 241 286 243 283 252 286 261 283 266 263 270 239 297 221 307zM30 170 38 182 39 197 43 205 52 212 66 212 67 197 78 163 74 137 63 129 44 128 34 149zM197 271 202 282 203 296 209 302 224 299 233 292 237 277 231 263 205 262zM110 39 115 44 114 52 118 57 128 50 138 53 141 50 138 39 128 32 116 32zM186 46 200 52 204 49 199 39 189 40z"/><path class="l" d="M32 62 39 90 40 114 35 119 45 123 49 118 72 116 79 108 83 120 79 134 86 146 99 153 87 161 87 171 79 185 81 193 76 196 81 204 77 228 90 240 90 278 100 280 102 255 115 254 117 278 127 280 129 256 159 255 162 246 171 244 175 247 184 242 190 233 188 217 181 189 163 177 165 174 177 174 165 148 141 143 116 154 105 152 142 140 149 131 169 139 184 134 202 137 219 130 227 113 225 95 216 80 187 67 130 64 119 70 101 57 81 53 64 54 50 60 37 54zM238 96 253 144 274 164 296 161 281 169 293 188 302 189 315 184 329 161 326 151 318 151 328 143 331 109 331 86 324 61 310 49 296 42 262 47 241 75zM172 153 186 175 196 233 200 237 214 236 222 250 236 257 249 258 256 252 270 257 274 233 258 210 265 186 251 169 247 157 227 144 207 149 177 144zM219 321 227 337 235 342 274 342 307 329 314 320 317 299 298 245 293 241 286 243 283 252 286 261 283 266 263 270 239 297 221 307zM30 170 38 182 39 197 43 205 52 212 66 212 67 197 78 163 74 137 63 129 44 128 34 149zM197 271 202 282 203 296 209 302 224 299 233 292 237 277 231 263 205 262zM110 39 115 44 114 52 118 57 128 50 138 53 141 50 138 39 128 32 116 32zM186 46 200 52 204 49 199 39 189 40z" style="stroke-width:1.2;stroke-linejoin:round"/>
+<text class="s" style="font-size:14px" x="126" y="104" text-anchor="middle">Snow</text><text class="s" style="font-size:14px" x="126" y="120" text-anchor="middle">Mountain</text><text class="s" style="font-size:14px" x="285" y="112" text-anchor="middle">Jungle</text>
+<text class="s" style="font-size:14px" x="60" y="312" text-anchor="middle">Sea</text><text class="s" style="font-size:14px" x="128" y="176" text-anchor="middle">City</text><text class="s" style="font-size:14px" x="222" y="168" text-anchor="middle">Village</text>
+<path class="l" d="M14 190H338M180 344V18"/><path class="a" d="M350 190l-14-7v14zM180 6l-7 14h14z"/>
+<path class="l" d="M68 185v10M292 185v10M175 78h10M175 302h10"/>
+<text class="s" style="font-size:14px" x="54" y="178" text-anchor="middle">-1000</text><text class="s" style="font-size:14px" x="292" y="210" text-anchor="middle">1000</text>
+<text class="s" style="font-size:14px" x="170" y="83" text-anchor="end">1000</text><text class="s" style="font-size:14px" x="170" y="307" text-anchor="end">-1000</text>
+<text x="194" y="20">z grows: north</text><text x="348" y="228" text-anchor="end">x grows:</text><text x="348" y="245" text-anchor="end">east</text>
+<path class="l" d="M180 190L150 214M214 191L228 214" style="stroke-width:1.5"/>
+<circle class="a" cx="180" cy="190" r="7"/>
+<circle class="p" cx="214" cy="191" r="6"/>
+<rect class="b" x="80" y="212" width="92" height="42" rx="8"/><text x="126" y="229" text-anchor="middle">Zero</text><text class="m" style="font-size:14px" x="126" y="247" text-anchor="middle">x 0, z 0</text>
+<rect class="b" x="200" y="212" width="60" height="42" rx="8"/><text class="m" style="font-size:14px" x="230" y="229" text-anchor="middle">x 300</text><text class="m" style="font-size:14px" x="230" y="247" text-anchor="middle">z -11</text>
+</g>
+</svg>
+<svg viewBox="0 0 360 256" role="img" aria-label="The same two places from the side, looking north. Height zero is at the bottom of the water, 6.5 metres below the surface of the sea. The ground at x 0 is about 20 metres higher than zero. The marked place is at x 300 and y 32: 32 metres above height zero." style="flex:1 1 300px;width:auto;max-width:440px">
+<text x="8" y="18">From the side, looking north</text>
+<rect class="b" x="70" y="166" width="68" height="23"/>
+<path class="g" d="M8 210V68L9 68L28 68L36 81L44 95L62 98L70 124L78 165L87 185L130 186L138 160L146 122L155 89L164 79L180 70L206 64L232 59L240 62L248 78L257 93L266 76L282 82L308 86L325 90L334 91L352 86V210z"/><path class="l" d="M8 210V68L9 68L28 68L36 81L44 95L62 98L70 124L78 165L87 185L130 186L138 160L146 122L155 89L164 79L180 70L206 64L232 59L240 62L248 78L257 93L266 76L282 82L308 86L325 90L334 91L352 86V210z" style="stroke-width:1.2;stroke-linejoin:round"/>
+<path class="l" d="M79 166H135"/>
+<path class="l" d="M70 186H338M70 186V46"/><path class="a" d="M352 186l-14-7v14zM70 34l-7 14h14z"/>
+<text x="82" y="46">y grows: up</text><text x="350" y="230" text-anchor="end">x grows: east</text>
+<text class="s" style="font-size:14px" x="108" y="140" text-anchor="middle">Sea</text><text class="m" style="font-size:14px" x="108" y="158" text-anchor="middle">y 6.5</text>
+<path class="l" d="M325 183V100" style="stroke-dasharray:5 4"/><path class="a" d="M325 92l-5 10h10z"/>
+<text class="m" style="font-size:14px" x="317" y="146" text-anchor="end">y 32</text>
+<rect class="p" x="317" y="60" width="16" height="28" rx="8"/><circle class="e" cx="322" cy="68" r="1.8"/><circle class="e" cx="328" cy="68" r="1.8"/>
+<path class="l" d="M325 181v10"/><text class="m" style="font-size:14px" x="325" y="204" text-anchor="middle">x 300</text>
+<circle class="a" cx="70" cy="186" r="7"/>
+<text x="70" y="230" text-anchor="middle">Zero</text><text class="m" style="font-size:14px" x="70" y="246" text-anchor="middle">x 0, y 0</text>
+</svg>
+</div>
+<figcaption>The yellow marks (300, 32, -11) show the same place: the street where a new game starts. In the side view, heights are drawn about 3.5 times taller than they are.</figcaption>
+</figure>
+
+**Where zero is.** On the island, `x` 0 and `z` 0 meet on the east edge of the city, on the steep bank above the water between the city and the village. Height 0 is lower than you might expect: it's 6.5 metres under the surface of the sea, so all dry land has a `y` above 6.5. Some places under the ground, such as a few of the sewers, have a `y` below 0. At the zero point the ground is about 20 metres up. The island reaches about 1,400 metres from zero in each direction.
+
+**How to read a place.** Take `(300, 32, -11)`, the yellow mark in the drawings. `x` is 300: go 300 metres east from zero. `z` is -11, and the minus means south: 11 metres south. `y` is 32: that's 32 metres above height 0, and about 25 metres above the sea. If you walk east from there, `x` goes up. If you walk north, `z` goes up. On a ladder, only `y` changes.
+
+Space is a map of its own with its own zero, inside the space station. The same three numbers are a different place there.
+
+<!-- preview: g08-debug-screen.jpg -->
+
+**To find a place's numbers,** stand there and type `pos` in the console (F6). Or press F3: the debug screen shows your position, and F3 held with C copies it. You get a line like `tp 300.0 32.0 -11.0`; the three numbers are `x`, `y` and `z`.
+
 <figure class="dia">
-<svg viewBox="0 0 360 365" role="img" aria-label="Three axes: y points up, x and z lie flat on the ground, one unit is one metre. Below, a player: position() is a point in the body, teleport() takes the point at the feet.">
-<path class="g" d="M90 165H242L320 101H168Z"/>
-<path class="l" d="M90 165V38M90 165H242M90 165L168 101"/>
-<path class="a" d="M90 26l-7 14h14zM254 165l-14-7v14zM178 93l-16 5 8 11z"/>
-<text x="102" y="36">y: up</text><text x="260" y="170">x</text><text x="184" y="92">z</text>
-<text class="s" x="215" y="36">1 unit = 1 metre</text>
-<text class="s" x="106" y="190">x and z: flat on the ground</text>
-<path class="l" d="M30 345H330"/>
+<svg viewBox="66 225 324 130" role="img" aria-label="A player standing on the ground. player:position() is a point in the body. player:teleport() takes the point at the feet.">
+<path class="l" d="M72 345H384"/>
 <rect class="p" x="85" y="312" width="14" height="33"/><rect class="p" x="111" y="312" width="14" height="33"/>
 <rect class="p" x="75" y="235" width="60" height="90" rx="30"/>
 <circle class="e" cx="95" cy="262" r="4"/><circle class="e" cx="115" cy="262" r="4"/>
 <path class="l" d="M135 275.6L168 262M105 345L168 322"/>
 <path class="n" d="M105 288L135 275.6"/>
 <circle class="e" cx="105" cy="288" r="5"/><circle class="a" cx="105" cy="345" r="5"/>
-<text x="174" y="252">Body</text><text class="m" x="174" y="269">player:position()</text>
-<text x="174" y="312">Feet</text><text class="m" x="174" y="329">player:teleport(x, y, z)</text>
+<text x="174" y="252">Body</text><text class="m" style="font-size:13px" x="174" y="269">player:position()</text>
+<text x="174" y="312">Feet</text><text class="m" style="font-size:13px" x="174" y="329">player:teleport(x, y, z)</text>
 </svg>
 <figcaption>In C#, <code>player.Position</code> is the body and <code>Teleport</code> takes the feet.</figcaption>
 </figure>
-
-A place is three numbers: `x`, `y` and `z`. `y` is up. `x` and `z` are flat on the ground. One unit is one metre.
-
-<!-- preview: g08-debug-screen.jpg -->
-
-**To find a place's numbers,** stand there and type `pos` in the console (F6). Or press F3: the debug screen shows your position, and F3 held with C copies it. You get a line like `tp 120.0 14.0 -36.0`; the three numbers are `x`, `y` and `z`.
 
 **Body and feet.** `player:position()` gives the player's body. It can also give nil, when the player has no body right now, so check for that. `player:teleport(x, y, z)` puts the player's feet at the place. The two aren't at the same height, so teleporting someone to their own `position()` doesn't leave them exactly where they were.
 

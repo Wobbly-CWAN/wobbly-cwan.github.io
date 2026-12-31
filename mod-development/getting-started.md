@@ -161,7 +161,7 @@ The template's [AGENTS.md](https://github.com/Wobbly-CWAN/mod-template/blob/main
 
 Three things people look for first:
 
-- **Where a player is, and which way they look.** `player.Position` is the body as three numbers in metres: `x` and `z` say where it is on the ground, and `y` is how high up it is. `player.Yaw` is the way the body faces. For the camera, take the entry of `ModCameras.All` that belongs to that player and read `Camera.transform.forward`.
+- **Where a player is, and which way they look.** `player.Position` is the body as three numbers in metres: `x` grows to the east, `y` grows upwards and `z` grows to the north. [Places in the world](lua-scripts.md#places-in-the-world) shows on a map where zero is. `player.Yaw` is the way the body faces. For the camera, take the entry of `ModCameras.All` that belongs to that player and read `Camera.transform.forward`.
 - **A line of text that stays and changes.** [`ModHints.Set`](xref:ModdingToolkit.ModHints.Set*) with an empty list of hints shows only your title, at the bottom of one player's view on this PC. It's cheap to call every frame. There's one line per player, and the last mod to call it wins.
 - **Messages go to the log.** Every `ModNotify.Show` also writes a line to `BepInEx/LogOutput.log`, so don't use it for text that changes all the time.
 
