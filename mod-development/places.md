@@ -105,3 +105,5 @@ if (ModWorld.Kind == WorldKind.Island)
 ```
 
 The island, with its interiors and missions, is `WorldKind.Island`, and Space is `WorldKind.Space`. It's `WorldKind.None` while a world loads. When your mod saves a place, save the map with it.
+
+To put something at a place, read [Things in the world](world-objects.md).

@@ -280,7 +280,7 @@ Skip the Unity ones, such as `Transform`, `MeshRenderer` and `BoxCollider`. The 
 What the code uses:
 
 - [`Physics.OverlapSphere`](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Physics.OverlapSphere.html) finds colliders around a point. A thing without a collider doesn't show up.
-- [`FindObjectsOfType`](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.FindObjectsOfType.html) finds every loaded object with a component, but not inactive ones. It searches everything, so don't call it every frame.
+- [`FindObjectsOfType`](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.FindObjectsOfType.html) finds every loaded object with a component, but not inactive ones. It searches everything, so don't call it every frame: [Performance](performance.md) shows what that costs.
 - `house.houseCost` is private in the game, and [the project's build](#two-things-your-project-needs) makes it reachable.
 
 If the game destroys an object, your variable still holds something, but using it throws an error. Check `if (house != null)` before you use an object you've kept.
