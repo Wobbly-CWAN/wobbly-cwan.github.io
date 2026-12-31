@@ -98,7 +98,7 @@ The four lines in square brackets come from the template. Each one says somethin
 
 `ModNetwork` is only a label. ModdingToolkit writes it to the log when players connect, and it switches nothing on or off. The catalog shows what the `x_cwan_network` line in `WhereDidIPark.netkan` says, so keep the two the same.
 
-The game calls `Update` once per frame. It looks for the player who has the keyboard and reads where they are. Then it checks four things before it acts:
+The game calls `Update` once per frame. It looks for the player who has the keyboard and reads where they are, as three numbers ([Places in the world](places.md)). Then it checks four things before it acts:
 
 - [`ModWorld.IsFreeRoam`](xref:ModdingToolkit.ModWorld.IsFreeRoam): the player is on the island or in Space, and not in the main menu or an arcade game.
 - `here.HasValue`: there is a character, so there is a place to remember.

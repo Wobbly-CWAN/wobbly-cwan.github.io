@@ -12,7 +12,7 @@ TYPED = re.compile(r"(?:\]\(|\]:\s*|href=[\"'])[^)\s\"']*reference/toolkit/[^)\s
 
 def pages():
     found = {}
-    for path in glob.glob(os.path.join(PAGES, "*.md")):
+    for path in glob.glob(os.path.join(PAGES, "*.md")) + glob.glob(os.path.join(PAGES, "includes", "*.md")):
         with open(path, encoding="utf-8") as f:
             found[os.path.basename(path)] = f.read()
     return found

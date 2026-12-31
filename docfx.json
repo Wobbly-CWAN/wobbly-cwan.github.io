@@ -33,7 +33,7 @@
   "build": {
     "content": [
       { "files": ["toc.yml", "mod-development/toc.yml", "mod-development/**/*.md", "mod-development/reference/**/*.yml"],
-        "exclude": ["mod-development/reference/**/toc.yml"] }
+        "exclude": ["mod-development/reference/**/toc.yml", "mod-development/includes/**"] }
     ],
     "overwrite": [{ "files": ["overwrite/*.md"] }],
     "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg", "mod-development/previews/*.mp4"] }],

@@ -32,6 +32,8 @@
   - name: Build things
     expanded: true
     items:
+    - name: Places in the world
+      href: places.md
     - name: Saving in a C# mod
       href: saving.md
     - name: Your own pictures and sounds

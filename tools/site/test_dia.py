@@ -114,7 +114,7 @@ class Dia(unittest.TestCase):
     def test_drawings_use_the_classes(self):
         known = {name.split(".")[-1] for name in classes(self.css)}
         figures = 0
-        for path in sorted(glob.glob(os.path.join(PAGES, "*.md"))):
+        for path in sorted(glob.glob(os.path.join(PAGES, "*.md")) + glob.glob(os.path.join(PAGES, "includes", "*.md"))):
             for figure in re.findall(r'<figure class="dia".*?</figure>', read(path), re.S):
                 figures += 1
                 svg = "".join(re.findall(r"<svg.*?</svg>", figure, re.S))

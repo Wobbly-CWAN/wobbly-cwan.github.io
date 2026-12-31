@@ -152,61 +152,7 @@ Without the tick the pack still loads. These calls then fail with `not allowed`,
 
 ## Places in the world
 
-A place is three numbers, always in the order `x`, `y`, `z`. Each one counts metres from a point called zero. `x` and `z` say where on the map it is, and `y` says how high.
-
-| Number | Grows when you go | Gets smaller when you go |
-| --- | --- | --- |
-| `x` | east | west |
-| `y` | up | down |
-| `z` | north | south |
-
-Watch the order: the height is the number in the middle. The N on the edge of the round map shows where north is.
-
-<figure class="dia" style="max-width:900px">
-<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
-<svg viewBox="0 0 360 380" role="img" aria-label="The island from above, with north at the top. Zero is on the east edge of the City, by the water between the City and the Village. The x line runs from west to east and x grows to the east. The z line runs from south to north and z grows to the north. A marked place in the Village has x 300 and z -11: 300 metres east of zero and 11 metres south." style="flex:1 1 300px;width:auto;max-width:440px">
-<text x="8" y="18">The island from above</text>
-<g transform="translate(0 26)">
-<rect class="b" x="8" y="0" width="344" height="350" rx="10"/>
-<path class="g" d="M32 62 39 90 40 114 35 119 45 123 49 118 72 116 79 108 83 120 79 134 86 146 99 153 87 161 87 171 79 185 81 193 76 196 81 204 77 228 90 240 90 278 100 280 102 255 115 254 117 278 127 280 129 256 159 255 162 246 171 244 175 247 184 242 190 233 188 217 181 189 163 177 165 174 177 174 165 148 141 143 116 154 105 152 142 140 149 131 169 139 184 134 202 137 219 130 227 113 225 95 216 80 187 67 130 64 119 70 101 57 81 53 64 54 50 60 37 54zM238 96 253 144 274 164 296 161 281 169 293 188 302 189 315 184 329 161 326 151 318 151 328 143 331 109 331 86 324 61 310 49 296 42 262 47 241 75zM172 153 186 175 196 233 200 237 214 236 222 250 236 257 249 258 256 252 270 257 274 233 258 210 265 186 251 169 247 157 227 144 207 149 177 144zM219 321 227 337 235 342 274 342 307 329 314 320 317 299 298 245 293 241 286 243 283 252 286 261 283 266 263 270 239 297 221 307zM30 170 38 182 39 197 43 205 52 212 66 212 67 197 78 163 74 137 63 129 44 128 34 149zM197 271 202 282 203 296 209 302 224 299 233 292 237 277 231 263 205 262zM110 39 115 44 114 52 118 57 128 50 138 53 141 50 138 39 128 32 116 32zM186 46 200 52 204 49 199 39 189 40z"/>
-<text class="s" style="font-size:14px" x="122" y="106" text-anchor="middle">Mountain</text><text class="s" style="font-size:14px" x="285" y="112" text-anchor="middle">Jungle</text>
-<text class="s" style="font-size:14px" x="60" y="312" text-anchor="middle">Sea</text><text class="s" style="font-size:14px" x="128" y="176" text-anchor="middle">City</text><text class="s" style="font-size:14px" x="222" y="168" text-anchor="middle">Village</text>
-<path class="l" d="M14 190H338M180 344V18"/><path class="a" d="M350 190l-14-7v14zM180 6l-7 14h14z"/>
-<path class="l" d="M68 185v10M292 185v10M175 78h10M175 302h10"/>
-<rect class="b" x="31" y="161" width="48" height="21" rx="6"/><text class="s" style="font-size:14px" x="55" y="177" text-anchor="middle">-1000</text><text class="s" style="font-size:14px" x="292" y="210" text-anchor="middle">1000</text>
-<text class="s" style="font-size:14px" x="170" y="83" text-anchor="end">1000</text><text class="s" style="font-size:14px" x="170" y="307" text-anchor="end">-1000</text>
-<text x="194" y="20">z grows: north</text><text x="348" y="228" text-anchor="end">x grows:</text><text x="348" y="245" text-anchor="end">east</text>
-<path class="l" d="M180 190L150 214M214 191L228 214" style="stroke-width:1.5"/>
-<circle class="a" cx="180" cy="190" r="7"/>
-<circle class="p" cx="214" cy="191" r="6"/>
-<rect class="b" x="80" y="212" width="92" height="42" rx="8"/><text x="126" y="229" text-anchor="middle">Zero</text><text class="m" style="font-size:14px" x="126" y="247" text-anchor="middle">x 0, z 0</text>
-<rect class="b" x="200" y="212" width="60" height="42" rx="8"/><text class="m" style="font-size:14px" x="230" y="229" text-anchor="middle">x 300</text><text class="m" style="font-size:14px" x="230" y="247" text-anchor="middle">z -11</text>
-</g>
-</svg>
-<svg viewBox="0 0 360 256" role="img" aria-label="The same two places from the side, looking north. Height zero is at the bottom of the water, 6.5 metres below the surface of the sea. The ground at x 0 is about 20 metres higher than zero. The marked place is at x 300 and y 32: 32 metres above height zero." style="flex:1 1 300px;width:auto;max-width:440px">
-<text x="8" y="18">The island from the side, looking north</text>
-<rect class="b" x="70" y="166" width="68" height="23"/>
-<path class="g" d="M8 210V68L9 68L28 68L36 81L44 95L62 98L70 124L78 165L87 185L130 186L138 160L146 122L155 89L164 79L180 70L206 64L232 59L240 62L248 78L257 93L266 76L282 82L308 86L325 90L334 91L352 86V210z"/>
-<path class="l" d="M79 166H135"/>
-<path class="l" d="M70 186H338M70 186V46"/><path class="a" d="M352 186l-14-7v14zM70 34l-7 14h14z"/>
-<text x="82" y="46">y grows: up</text><text x="350" y="230" text-anchor="end">x grows: east</text>
-<text class="s" style="font-size:14px" x="108" y="140" text-anchor="middle">Sea</text><text class="m" style="font-size:14px" x="108" y="158" text-anchor="middle">y 6.5</text>
-<path class="l" d="M325 183V100" style="stroke-dasharray:5 4"/><path class="a" d="M325 92l-5 10h10z"/>
-<text class="m" style="font-size:14px" x="317" y="146" text-anchor="end">y 32</text>
-<rect class="p" x="317" y="60" width="16" height="28" rx="8"/><circle class="e" cx="322" cy="68" r="1.8"/><circle class="e" cx="328" cy="68" r="1.8"/>
-<path class="l" d="M325 181v10"/><text class="m" style="font-size:14px" x="325" y="204" text-anchor="middle">x 300</text>
-<circle class="a" cx="70" cy="186" r="7"/>
-<text x="70" y="230" text-anchor="middle">Zero</text><text class="m" style="font-size:14px" x="70" y="246" text-anchor="middle">x 0, y 0</text>
-</svg>
-</div>
-<figcaption>The yellow marks (300, 32, -11) show the same place: a street in the Village, next to the house where a new game starts. In the side view, heights are drawn about 3.5 times taller than they are.</figcaption>
-</figure>
-
-**Where zero is.** On the island, `x` 0 and `z` 0 meet on the east edge of the City, on the steep bank above the water between the City and the Village. Height 0 is lower than you might expect: it's 6.5 metres under the surface of the sea, so all dry land has a `y` above 6.5. Some places under the ground, such as a few of the sewers, have a `y` below 0. At the zero point the ground is about 20 metres up. The island reaches about 1,400 metres from zero in each direction.
-
-**How to read a place.** Take `(300, 32, -11)`, the yellow mark in the drawings. `x` is 300: go 300 metres east from zero. `z` is -11, and the minus means south: 11 metres south. `y` is 32: that's 32 metres above height 0, and about 25 metres above the sea. If you walk east from there, `x` goes up. If you walk north, `z` goes up. On a ladder, only `y` changes.
-
-All of this is about the island. [Space has its own zero](#space-has-its-own-zero).
+[!INCLUDE [](includes/places-island.md)]
 
 <!-- preview: g08-debug-screen.jpg -->
 
@@ -233,63 +179,7 @@ All of this is about the island. [Space has its own zero](#space-has-its-own-zer
 
 ### Space has its own zero
 
-Space is a separate map. `x`, `y` and `z` grow the same way as on the island, but they count from another zero, so the same three numbers are a different place. `(300, 32, -11)` is a street on the island. In Space it's empty space next to the Space Station.
-
-<figure class="dia" style="max-width:900px">
-<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
-<svg viewBox="0 0 360 380" role="img" aria-label="Space from above, with north at the top. Zero is in the middle of the Space Station, in the Space Station Park. The x line runs from west to east and x grows to the east. The z line runs from south to north and z grows to the north. The marked place in the Asteroid Village has x -758 and z 641: 758 metres west of zero and 641 metres north." style="flex:1 1 300px;width:auto;max-width:440px">
-<text x="8" y="18">Space from above</text>
-<g transform="translate(0 26)">
-<rect class="b" x="8" y="0" width="344" height="350" rx="10"/>
-<path class="g" d="M215 284 217 267 223 257 239 245 250 241 254 251 257 238 268 236 282 245 286 267 288 279 282 288 286 292 276 306 263 317 247 318 229 310 219 298z"/><ellipse class="g" cx="85" cy="111" rx="21" ry="18"/><rect class="g" x="100" y="78" width="18" height="18" rx="3"/>
-<rect class="g" x="83" y="199" width="12" height="20" rx="2"/><circle class="g" cx="152" cy="269" r="6"/><circle class="g" cx="314" cy="149" r="9"/>
-<path class="g" d="M172 176V166L162 160 165 156 174 159V152H178V159H182V152H186V159L195 156 198 160 188 166V176z"/><path class="g" d="M194 194 209 203 203 213 189 205z"/><path class="g" d="M166 194 171 205 162 212 152 203 153 195z"/><circle class="g" cx="180" cy="190" r="17"/><circle class="b" cx="180" cy="190" r="12"/>
-<path class="l" d="M14 190H338M180 344V18"/><path class="a" d="M350 190l-14-7v14zM180 6l-7 14h14z"/>
-<path class="l" d="M68 185v10M292 185v10M175 78h10M175 302h10"/>
-<text class="s" style="font-size:14px" x="60" y="181" text-anchor="middle">-1000</text><text class="s" style="font-size:14px" x="292" y="210" text-anchor="middle">1000</text>
-<text class="s" style="font-size:14px" x="190" y="83">1000</text><text class="s" style="font-size:14px" x="170" y="312" text-anchor="end">-1000</text>
-<text x="194" y="20">z grows: north</text><text x="348" y="178" text-anchor="end">x grows: east</text>
-<text class="s" style="font-size:14px" x="204" y="144">Space</text><text class="s" style="font-size:14px" x="204" y="160">Station</text>
-<text class="s" style="font-size:14px" x="85" y="148" text-anchor="middle">Asteroid Village</text>
-<text class="s" style="font-size:14px" x="124" y="92">Diner</text>
-<text class="s" style="font-size:14px" x="314" y="134" text-anchor="middle">Garage</text>
-<text class="s" style="font-size:14px" x="52" y="211" text-anchor="middle">Robot</text><text class="s" style="font-size:14px" x="52" y="227" text-anchor="middle">Factory</text>
-<text class="s" style="font-size:14px" x="140" y="290" text-anchor="middle">Museum</text>
-<text class="s" style="font-size:14px" x="250" y="337" text-anchor="middle">Asteroid Mine</text>
-<path class="l" d="M180 190L150 222M95 118L62 92" style="stroke-width:1.5"/>
-<circle class="a" cx="180" cy="190" r="6"/><circle class="p" cx="95" cy="118" r="6"/>
-<rect class="b" x="92" y="216" width="80" height="42" rx="8"/><text x="132" y="233" text-anchor="middle">Zero</text><text class="m" style="font-size:14px" x="132" y="251" text-anchor="middle">x 0, z 0</text>
-<rect class="b" x="14" y="52" width="68" height="42" rx="8"/><text class="m" style="font-size:14px" x="48" y="69" text-anchor="middle">x -758</text><text class="m" style="font-size:14px" x="48" y="87" text-anchor="middle">z 641</text>
-</g>
-</svg>
-<svg viewBox="0 0 360 256" role="img" aria-label="Space from the side, looking north. Three places float at different heights. The floor of the Space Station Park is at height zero, the Robot Factory is at y 376 and the marked place in the Asteroid Village is at y -168, below zero." style="flex:1 1 300px;width:auto;max-width:440px">
-<text x="8" y="18">Space from the side, looking north</text>
-<path class="g" d="M152 170H209L203 179H158z"/><path class="b" d="M168 170a12 12 0 0 1 24 0z"/>
-<rect class="g" x="82" y="76" width="14" height="10" rx="2"/>
-<path class="g" d="M64 212H106L98 224H72z"/>
-<path class="l" d="M14 170H338M180 242V46"/><path class="a" d="M352 170l-14-7v14zM180 34l-7 14h14z"/>
-<text x="192" y="46">y grows: up</text><text x="350" y="195" text-anchor="end">x grows: east</text>
-<text class="s" style="font-size:14px" x="204" y="156">Space Station</text>
-<text class="s" style="font-size:14px" x="102" y="76" text-anchor="start">Robot</text><text class="s" style="font-size:14px" x="102" y="92">Factory</text><text class="m" style="font-size:14px" x="76" y="86" text-anchor="end">y 376</text>
-<text class="s" style="font-size:14px" x="85" y="242" text-anchor="middle">Asteroid Village</text>
-<rect class="p" x="78" y="184" width="16" height="28" rx="8"/><circle class="e" cx="83" cy="192" r="1.8"/><circle class="e" cx="89" cy="192" r="1.8"/>
-<path class="l" d="M114 173V202" style="stroke-dasharray:5 4"/><path class="a" d="M114 212l-5-10h10z"/>
-<text class="m" style="font-size:14px" x="121" y="200">y -168</text>
-<path class="l" d="M95 165v10"/><text class="m" style="font-size:14px" x="95" y="160" text-anchor="middle">x -758</text>
-<circle class="a" cx="180" cy="170" r="6"/>
-<text x="192" y="218">Zero</text><text class="m" style="font-size:14px" x="192" y="236">x 0, y 0</text>
-</svg>
-</div>
-<figcaption>The yellow marks (-758, -168, 641) show the same place: a bus stop in the Asteroid Village. Only the larger places are drawn, and the side view shows three of them. There, heights are drawn about twice as tall as they are.</figcaption>
-</figure>
-
-**Where zero is.** `x` 0 and `z` 0 meet in the middle of the Space Station, in the Space Station Park. Space has no sea and no common ground, so `y` counts from the station: height 0 is about 1 metre under the floor of the park. Many places in Space are lower than that and have a `y` below 0.
-
-**How to read a place.** Take `(-758, -168, 641)`, the yellow mark: 758 metres west of zero, 641 metres north, and 168 metres lower than height 0. It's a bus stop in the Asteroid Village.
-
-**Which way is down.** The places in Space are separate platforms at different heights, and down is the same direction on all of them: someone who falls gets a smaller `y`. Outside, things fall more slowly than indoors.
-
-**How large it is.** Space reaches about 1,400 metres from zero to each side, and about 700 metres up and down. Spaceships are turned round there. The rooms of a few missions lie far above or below that.
+[!INCLUDE [](includes/places-space.md)]
 
 **Know which map you're on.** A place you wrote down on the island is wrong in Space, and the other way round. WobblyScript has no call that tells a script which map it's on, so write in your pack's description which map its places are for. A C# mod can read [`ModWorld.Kind`](xref:ModdingToolkit.ModWorld.Kind).
 
