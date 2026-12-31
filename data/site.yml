@@ -55,6 +55,7 @@ taglines:
   PlayableAreaExpansion: "Fly far out over the sea. The invisible wall is much further away."
   VehicleHandling: "Cars that tip over less, and planes that glide."
   LostAndFound: "Dropped an artifact in the sea? It floats, and finds its way back."
+  WhereDidIPark: "Press K where you park. A line of text then shows how far away it is and which way."
   HostTools: "Host bigger online games: up to 16 players, with kick and ban."
 
 # Interim, until the catalog has x_cwan_howto: each mod page's "How to use it". Text between backticks is typed.
@@ -125,6 +126,11 @@ howto:
     - "It works by itself. Artifacts and mission items float when you drop them in the sea."
     - "If you leave one behind, it goes back to where you found it."
     - "Pizza and other job items still sink."
+  WhereDidIPark:
+    - "Press K where you want to come back to."
+    - "The line at the bottom shows how far away the spot is and which way. Press K again to move it."
+    - "To change the key or hide the line, pause and choose Mods, then All worlds."
+    - "In a friend's world, the spot is kept until you leave."
 
 # Interim, until the catalog has x_cwan_keywords: more words the Mods page's search finds a mod by.
 keywords:
