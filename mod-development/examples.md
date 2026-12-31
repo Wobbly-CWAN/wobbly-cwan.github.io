@@ -154,12 +154,12 @@ From [HostTools/Cap.cs](https://github.com/Wobbly-CWAN/HostTools/blob/v0.2.0/Hos
 
 ## Lua scripts
 
-The Lua examples have a page of their own: [Lua examples](lua-examples.md).
+The Lua examples are on the pages about [Lua scripts](lua-scripts.md).
 
 | Example | Page |
 |---|---|
-| <a id="say-hello-to-everyone-who-joins"></a>Say hello to everyone who joins | [Lua examples](lua-examples.md#say-hello-to-everyone-who-joins) |
-| <a id="a-countdown"></a>A countdown | [Lua examples](lua-examples.md#a-countdown) |
-| <a id="a-whole-game-tag"></a>A whole game: Tag | [Lua examples](lua-examples.md#a-whole-game-tag) |
+| <a id="say-hello-to-everyone-who-joins"></a>Say hello to everyone who joins | [Your first Lua script](lua-first-script.md#say-something) |
+| <a id="a-countdown"></a>A countdown | [Events, timers and waiting](lua-events-and-tasks.md#wait) |
+| <a id="a-whole-game-tag"></a>A whole game: Tag | [A whole game: Tag](lua-mode-tag.md) |
 
 Have an example worth showing? [Tell us in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).

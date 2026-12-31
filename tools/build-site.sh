@@ -150,7 +150,8 @@ done <<< "$sources"
 # The Lua calls pages (lua.md and lua/), from docs/script-calls.md and docs/lua-builtins.md at the same tag as the C# set.
 for ((i = 0; i < ${#versions[@]}; i += 4)); do
   [ "${versions[i]}" != wobblyscript ] || python3 -I -B "$tools/lua_calls.py" --source "_src/${versions[i + 1]}" \
-    --tag "${versions[i + 2]}" --out mod-development/reference/wobblyscript --manuals _manuals --previews
+    --tag "${versions[i + 2]}" --out mod-development/reference/wobblyscript --manuals _manuals --previews \
+    --article data/lua/from-1.1.md
 done
 
 # The pictures and clips taken in the game (data/previews.json): checks them and puts the C# ones on their members.

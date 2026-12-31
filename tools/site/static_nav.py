@@ -20,6 +20,8 @@ FILTER = ('<form class="filter"><i class="bi bi-filter"></i><input class="form-c
 SCROLL = ('<script>(function(){if(!matchMedia("(min-width:768px)").matches)return;'
           'var a=document.querySelectorAll(".cwan-toc0 li.active");a=a[a.length-1];'
           'if(a)a.scrollIntoView({block:"nearest"})})()</script>')
+# Notes in a page's source for whoever writes it (what a page waits for, the pictures still to take). No reader gets them.
+NOTES = re.compile(r"<!--\s*(?:WAITS|picture:|Take this warning).*?-->\n?", re.S)
 TOCREL = re.compile(r'<meta name="docfx:tocrel" content="([^"]*)"')
 # Where DocFX's script lets a long name wrap (its break-text helper).
 BREAK = re.compile(r'([a-z0-9])([A-Z]+[a-z])|([a-zA-Z0-9][.,/<>_])')
@@ -115,6 +117,10 @@ def run(root):
     for path in sorted(paths):
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()
+        text, notes = NOTES.subn("", text)
+        if notes:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
         if EMPTY_TOC not in text:
             continue
         if "cwan-toc0" in text:

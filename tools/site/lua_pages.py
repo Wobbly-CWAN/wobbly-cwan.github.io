@@ -27,6 +27,8 @@ import manual
 import script_calls
 
 GLOBALS, BUILTINS = "global-calls", "lua-builtins"
+# The address of the hand-written page on updating a pack. WobblyScript's log names it.
+ARTICLE = "from-1.1"
 # The one line of each table of core. A table that isn't here gets no line, and files() says so in its notes.
 CORE_PAGES = {
     GLOBALS: ("Global calls", "The calls you write with no table name in front."),
@@ -58,7 +60,7 @@ CHEATS = '<span class="cwan-mark cwan-mark-cheats">Needs cheats</span>'
 # the page of calls with other names. None: the page goes without it.
 Words = collections.namedtuple("Words", "events example tables changes")
 WORDS = {1: Words("Give an event's name to {on}. Your function gets the parameters listed here.", None, {}, None),
-         2: Words(None, None, {}, None)}
+         2: Words(None, None, {}, ("from-1.1", "Update a script pack from 1.1 to 1.2"))}
 # In a type: a quoted word and "..." are never linked; a name can be.
 TOKEN = re.compile(r'"[^"]*"|\.\.\.|(?<![A-Za-z0-9_])[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)*')
 # Words of script_calls.TYPE_WORDS that are never linked.
@@ -701,6 +703,25 @@ def builtins_md(doc, text, names, site):
             + f'<div class="cwan-lua">\n{one_block(head + body)}\n</div>\n'), names, missing
 
 
+def article_md(doc, article, rows, site):
+    """The hand-written page on updating a pack (data/lua/), in place of the list of other names. It is Markdown of
+    this site, so DocFX reads it as it is. With rows, they follow under a heading of their own."""
+    slug, title = article_of(article)
+    out = front(f"{site.uid}-{slug}", title) + article.strip() + "\n"
+    if rows:
+        tables = "".join(from_table(table, mine) for table, mine in rows.items())
+        out += f'\n## Every old name\n\n<div class="cwan-lua">\n{one_block(tables)}\n</div>\n'
+    return out
+
+
+def article_of(article):
+    """(slug, title) of the hand-written page: its title is its first heading."""
+    found = re.match(r"\s*# (.+)", article)
+    if not found:
+        raise ValueError("the page on updating a pack doesn't start with a heading")
+    return ARTICLE, found[1].strip()
+
+
 def toc_yml(all_pages, with_builtins, changes=None):
     rows = ["### YamlMime:TableOfContent", "items:"]
     for page in sorted(all_pages, key=lambda p: p.old):  # the pages of an older major come last
@@ -712,7 +733,7 @@ def toc_yml(all_pages, with_builtins, changes=None):
     return "\n".join(rows) + "\n"
 
 
-def files(doc, builtins, names, site, gone=(), previews=None):
+def files(doc, builtins, names, site, gone=(), previews=None, article=None):
     """({path: text}, [notes for the build's log]). builtins and names are None for a mod without Lua of its own:
     names are the dotted names of Lua's own functions that aren't entries of doc. gone: [(old key, new form)], the
     calls of older versions that have other names now."""
@@ -737,7 +758,10 @@ def files(doc, builtins, names, site, gone=(), previews=None):
             notes.append(f"{len(missing)} not described: {', '.join(missing)}")
     out["lua.md"] = overview_md(doc, all_pages, ids, site, listed, rows)
     changes = WORDS[doc.format].changes if rows else None
-    if changes:
+    if article:
+        changes = article_of(article)
+        out[f"lua/{changes[0]}.md"] = article_md(doc, article, rows, site)
+    elif changes:
         out[f"lua/{changes[0]}.md"] = changes_md(doc, rows, site)
     out["lua/toc.yml"] = toc_yml(all_pages, builtins is not None, changes)
     return out, notes

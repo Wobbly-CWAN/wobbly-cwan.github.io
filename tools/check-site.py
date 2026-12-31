@@ -48,7 +48,12 @@ for p in ("index.html", "install/index.html", "help/index.html", "mod-developmen
           "mod-development/examples.html", "mod-development/reference/wobblyscript/lua.html",
           "mod-development/steam-and-game-pass.html", "mod-development/roadmap.html",
           "mod-development/csharp.html", "mod-development/saving.html", "mod-development/publishing.html",
-          "mod-development/lua-examples.html", "mod-development/inspecting.html", "mod-development/patching.html",
+          "mod-development/lua-examples.html", "mod-development/lua-scripts.html",
+          *(f"mod-development/lua-{n}.html" for n in ("first-script", "events-and-tasks", "players", "places",
+            "things-and-goals", "vehicles-and-camera", "saving", "mode-tag", "map-things", "testing")),
+          "mod-development/reference/wobblyscript/lua/from-1.1.html",
+          # The address WobblyScript 1.2.0 writes into its log.
+          "reference/wobblyscript/lua/from-1.1.html", "mod-development/inspecting.html", "mod-development/patching.html",
           "mod-development/debugging.html", "mod-development/testing.html",
           "mod-development/pictures-and-sounds.html", "mod-development/shaders.html"):
     if not os.path.isfile(os.path.join(site, p)):
@@ -210,6 +215,24 @@ for path in moved:
             if f'id="{heading}"' not in f.read():
                 errors.append(f"{path}: {where} has no {heading!r}")
 
+# Addresses kept for links from elsewhere (forward/): no navigation. Each id of the old examples page leads to the
+# heading that has its text now.
+section = os.path.join(site, "mod-development")
+forwards = {os.path.join(section, "lua-examples.html")}
+path = os.path.join(section, "lua-examples.html")
+if os.path.isfile(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    for ident in ("say-hello-to-everyone-who-joins", "a-countdown", "a-whole-game-tag", "example-packs"):
+        found = re.search(rf'id="{ident}"><a href="([^"#]*)(?:#([^"]*))?"', text)
+        target = os.path.join(section, found[1]) if found else ""
+        if not os.path.isfile(target):
+            errors.append(f"{path}: {ident!r} leads to no page")
+        elif found[2]:
+            with open(target, encoding="utf-8") as f:
+                if f'id="{found[2]}"' not in f.read():
+                    errors.append(f"{path}: {found[1]} has no {found[2]!r}")
+
 # One navigation for Mod Development: a single list, on every page of the section, each page in it exactly once.
 section = os.path.join(site, "mod-development")
 tocs = sorted(os.path.relpath(os.path.join(r, f), site).replace(os.sep, "/")
@@ -247,7 +270,7 @@ else:
             if not f.endswith(".html") or f == "toc.html" or f.startswith("_") or old_line.match(root):
                 continue
             path = os.path.join(root, f)
-            if path in moved:
+            if path in moved or path in forwards:
                 continue
             nav_pages += 1
             rel = os.path.relpath(path, section).replace(os.sep, "/")

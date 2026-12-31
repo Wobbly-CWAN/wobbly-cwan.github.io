@@ -297,7 +297,22 @@ class Gone(unittest.TestCase):
         before = made(self.doc())
         with words(changes=("other", "Other names")):
             self.assertEqual(made(self.doc()), before)
-        self.assertEqual(lua_pages.files(self.doc(), None, None, site, gone=self.rows)[0], before)
+        with words(changes=None):
+            self.assertEqual(lua_pages.files(self.doc(), None, None, site, gone=self.rows)[0], before)
+
+    def test_article(self):
+        article = "# Update a pack\n\nSee [the first script](../../../lua-first-script.md).\n"
+        for doc in (self.doc(), small(entry("a.b(x number)"))):  # both formats, and no list of old names
+            found = lua_pages.files(doc, None, None, site, article=article)[0]
+            self.assertIn('title: "Update a pack"', found["lua/from-1.1.md"])
+            self.assertIn(article, found["lua/from-1.1.md"])
+            self.assertNotIn("Every old name", found["lua/from-1.1.md"])
+            self.assertIn("  href: from-1.1.md", found["lua/toc.yml"])
+        found = lua_pages.files(self.doc(), None, None, site, gone=self.rows, article=article)[0]
+        page = found["lua/from-1.1.md"]
+        self.assertLess(page.index(article), page.index("## Every old name"))
+        self.assertEqual(ids(page), ["from-clock", "from-events", "from-horn"])
+        self.assertIn('<a href="lua/from-1.1.md#from-horn">', found["lua.md"])
 
 
 class Signature(unittest.TestCase):

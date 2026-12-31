@@ -72,10 +72,40 @@
 - name: Lua scripts
   href: lua-scripts.md
   items:
-  - name: Lua examples
-    href: lua-examples.md
-  - name: WobblyScript Lua calls
-    href: reference/wobblyscript/lua/toc.yml
-    topicHref: reference/wobblyscript/lua.md
+  - name: Learn it step by step
+    expanded: true
+    items:
+    - name: "Your first Lua script"
+      href: lua-first-script.md
+    - name: "Events, timers and waiting"
+      href: lua-events-and-tasks.md
+    - name: "Players and teams"
+      href: lua-players.md
+    - name: "Places and areas"
+      href: lua-places.md
+  - name: Build a game
+    expanded: true
+    items:
+    - name: "A ball, two goals and a score"
+      href: lua-things-and-goals.md
+    - name: "Vehicles and the camera: a race"
+      href: lua-vehicles-and-camera.md
+    - name: "A game that remembers its players"
+      href: lua-saving.md
+    - name: "A whole game: Tag"
+      href: lua-mode-tag.md
+    - name: "Doors, lamps and buttons: a clubhouse"
+      href: lua-map-things.md
+  - name: Find out and fix
+    expanded: true
+    items:
+    - name: "When a Lua script doesn't work"
+      href: lua-testing.md
+  - name: Reference
+    expanded: true
+    items:
+    - name: WobblyScript Lua calls
+      href: reference/wobblyscript/lua/toc.yml
+      topicHref: reference/wobblyscript/lua.md
 - name: Roadmap
   href: roadmap.md

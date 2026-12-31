@@ -137,7 +137,7 @@ def players_page(manuals, tag):
     return f"https://github.com/{owner}/{name}/blob/{tag}/{DOCS}/players-without-mods.md"
 
 
-def build(source, tag, kept, manuals, shown_previews=False):
+def build(source, tag, kept, manuals, shown_previews=False, article=None):
     """({path under reference/wobblyscript/: text}, [notes], the tag shown, None or why that isn't the tag asked for)."""
     doc, builtins, shown, why = load(source, tag, kept)
     site = lua_pages.Site(REPO, shown, DOCS, "Lua calls", "WobblyScript's own calls", "wobblyscript-lua",
@@ -145,7 +145,8 @@ def build(source, tag, kept, manuals, shown_previews=False):
     # The list is the release's own: with the kept copy shown there is none.
     gone, old_notes = old_names(source) if not why else ([], [])
     found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site, gone=gone,
-                                   previews=preview_figures() if shown_previews else None)
+                                   previews=preview_figures() if shown_previews else None,
+                                   article=article)
     return found, notes + old_notes, shown, why
 
 
@@ -174,13 +175,18 @@ def main(argv=None):
                                                   "data", "script-calls", "WobblyScript"))
     p.add_argument("--manuals", default="", help="what fetch_manuals.py wrote, for the link to the manual")
     p.add_argument("--previews", action="store_true", help="put the pictures of data/previews.json on the calls")
+    p.add_argument("--article", help="the hand-written page on updating a pack, shown beside the calls")
     p.add_argument("--keep", action="store_true", help="copy this tag's two files into --kept and stop")
     args = p.parse_args(argv)
     if args.keep:
         return keep(args.source, args.tag, args.kept)
     if not args.out:
         p.error("--out is needed")
-    found, notes, shown, why = build(args.source, args.tag, args.kept, args.manuals, args.previews)
+    article = None
+    if args.article:
+        with open(args.article, encoding="utf-8") as f:
+            article = f.read()
+    found, notes, shown, why = build(args.source, args.tag, args.kept, args.manuals, args.previews, article)
     if why:
         print(f"warning: WobblyScript: script calls left out: {why}; the pages show {shown}")
     else:

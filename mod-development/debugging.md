@@ -276,7 +276,7 @@ dotnet build HelloWobbly/HelloWobbly.csproj -c Debug -t:Deploy -p:Edition=GamePa
 
 According to Doorstop's documentation this works for any game of this kind. You can step through your own code only: the game's is machine code, and dnSpyEx can't stop in it either. To see what the game does there, patch the method and [log the values](#write-to-the-log).
 
-For a Lua script, see [When something goes wrong](lua-scripts.md#when-something-goes-wrong) on the Lua page.
+For a Lua script, see [When something goes wrong](lua-testing.md) on the Lua page.
 
 ## What to put in a bug report
 

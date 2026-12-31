@@ -36,7 +36,8 @@
         "exclude": ["mod-development/reference/**/toc.yml", "mod-development/includes/**"] }
     ],
     "overwrite": [{ "files": ["overwrite/*.md"] }],
-    "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg", "mod-development/previews/*.mp4"] }],
+    "resource": [{ "files": ["mod-development/**/*.png", "mod-development/**/*.jpg", "mod-development/previews/*.mp4"] },
+                 { "src": "forward", "files": ["**/*.html"] }],
     "output": "_site",
     "template": ["default", "modern", "templates/cwan"],
     "fileMetadata": {

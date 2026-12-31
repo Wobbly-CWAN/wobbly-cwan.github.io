@@ -1245,6 +1245,10 @@ def sitemap(out, root_url):
     nor the reference's older versions and the pages that only send the reader on, which ask not to be indexed."""
     calls = versions.set_path("wobblyscript") + "/"
     moved = {calls + name for name in versions.moved(out, calls)}
+    # The pages of forward/ keep an old address: they only send the reader on too.
+    forward = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "forward")
+    moved |= {os.path.relpath(os.path.join(folder, f), forward).replace(os.sep, "/")
+              for folder, _, files in os.walk(forward) for f in files}
     found = []
     for folder, _, files in os.walk(out):
         for name in files:

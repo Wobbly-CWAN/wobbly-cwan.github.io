@@ -4,11 +4,56 @@ title: Lua scripts
 
 # Lua scripts
 
-**WobblyScript 1.1 is out.** Install it with CWAN: find [WobblyScript](../mods/wobblyscript/) in the list, press Install, then Apply changes. Its page says which editions of the game it's listed for. It needs game version 1.2.
+You have an idea for a game to play in Wobbly Life: a race, a football match, a town where everybody has a job. With [WobblyScript](../mods/wobblyscript/) you write its rules in a text file, and the game follows them while you play.
 
-WobblyScript is a mod that runs small Lua programs inside Wobbly Life. A program and its files are called a **script pack**. A pack can add a game mode, such as a race or a round of tag, or something that runs all the time, such as a greeting for everyone who joins.
+Such a file and what belongs to it are called a **script pack**. It is written in Lua, a small programming language that many games use. A pack can have a **game mode**, which the host starts and stops, or something that runs all the time, such as a greeting for everyone who joins.
 
-Only the host needs WobblyScript and the pack. Friends can join with the plain game, because the host's PC runs the world for everybody. So far that has been tested with a second PC on the same network, which had neither WobblyScript nor ModdingToolkit. Joining through a Steam or Xbox invite hasn't been tried yet.
+These pages are for WobblyScript 1.2.0. A pack made for 1.0 or 1.1 has to be [updated](reference/wobblyscript/lua/from-1.1.md) first.
+
+## What a script looks like
+
+```lua
+players.respawned:connect(function(player)
+  players.banner(player.name .. " is back!")
+  player:hide_outfit()
+  player:tint(color.yellow)
+  task.wait(10)
+  player:tint(nil)
+  player:show_outfit()
+end)
+```
+
+<!-- picture: lua12-start-comeback | still | A yellow character without an outfit, just back after an accident, with the banner "(name) is back!" readable. -->
+
+Each time a player comes back after an accident, everybody sees a banner. The player is yellow for 10 seconds, and then gets their own colour and their outfit back.
+
+The whole pack is this file and a second one with the pack's name and version. [Your first Lua script](lua-first-script.md) shows where both go, and explains a script line by line. You don't need to have programmed before.
+
+## What do you want to build?
+
+The first four articles explain the basics, and each uses what the ones before it explain. After them, take the one that is closest to your idea.
+
+| I want to ... | Article |
+|---|---|
+| <a id="a-small-pack"></a>make a first script and see it run | [Your first Lua script](lua-first-script.md) |
+| <a id="banners-what-to-watch-for"></a>react when something happens, wait, count down, show messages | [Events, timers and waiting](lua-events-and-tasks.md) |
+| make teams, colour players, keep a score | [Players and teams](lua-players.md) |
+| <a id="places-in-the-world"></a><a id="space-has-its-own-zero"></a>use places on the map, notice who is in an area, move or hold players | [Places and areas](lua-places.md) |
+| put things into the world, make goals, show a score on a board | [A ball, two goals and a score](lua-things-and-goals.md) |
+| put players into vehicles, make checkpoints, move the camera | [Vehicles and the camera: a race](lua-vehicles-and-camera.md) |
+| keep jobs, coins or records for the next time | [A game that remembers its players](lua-saving.md) |
+| <a id="a-full-example-tag"></a>read a finished game and change it | [A whole game: Tag](lua-mode-tag.md) |
+| open doors, switch lamps and use buttons that I placed in Build Mode | [Doors, lamps and buttons: a clubhouse](lua-map-things.md) |
+| <a id="when-something-goes-wrong"></a>find out why a script doesn't work | [When a Lua script doesn't work](lua-testing.md) |
+| repair a pack that was made for 1.0 or 1.1 | [Update a script pack from 1.1 to 1.2](reference/wobblyscript/lua/from-1.1.md) |
+| look up a call | [WobblyScript Lua calls](reference/wobblyscript/lua.md) |
+
+<!-- WAITS: Map Overlay 0.4.0. If it isn't out with WobblyScript 1.2.0, take out the row with the clubhouse. -->
+<!-- WAITS: the page from-1.1 at its final address (plan.md, section 2). Change the two links to lua-from-1.1.md on this page. -->
+
+## Only the host needs the mod
+
+Scripts run on the PC of the host, the one who opened the game. That PC runs the world for everybody, so your friends can join without any mods.
 
 <figure class="dia" id="what-runs-where">
 <svg viewBox="0 0 360 335" role="img" aria-label="The host's PC runs WobblyScript, your script pack and the world. Friends with the plain game and friends with mods both see the result. A C# mod runs on each PC that installed it.">
@@ -25,233 +70,158 @@ Only the host needs WobblyScript and the pack. Friends can join with the plain g
 <figcaption>A friend can type your pack's commands only if you made them for everyone, and only with ModdingToolkit installed.</figcaption>
 </figure>
 
-## Who it's for
+**Friends without mods** see the banners, the colours, the things and vehicles that the script puts into the world, and the time and weather it sets. They can be moved, sit in the race's go-karts, join a team and win.
 
-It's a good fit if you want to make up games for your friends and would rather not set up a C# project. If you've scripted in another game, much of this will look familiar. The language is Lua 5.2.
+**They don't have** the console or the menu with your pack's settings, so the host starts the game and chooses the settings. Don't build a game around typed commands. The few calls that need a mod on the friend's PC are marked **modkit-only** in these pages. [Players without mods](../mods/wobblyscript/manual/players-without-mods/index.html) goes through the calls one by one.
 
-## A small pack
+This was tried with a second PC that joined over the local network, without WobblyScript and ModdingToolkit. Joining through a Steam or Xbox invite hasn't been tried yet.
 
-A pack is a folder inside `CWAN/scripts/`, in the folder of the game you play with mods. The smallest useful one has two files:
+## What you need
 
-```
-CWAN/scripts/party/
-  wobblyscript.json
-  server/main.lua
-```
+- **Wobbly Life on a PC,** from Steam or PC Game Pass, in game version 1.2.
+- **WobblyScript 1.2.0.** Find [WobblyScript](../mods/wobblyscript/) in CWAN, press Install, then Apply changes. CWAN also installs the mods that it needs.
+- **A program that edits plain text,** such as Notepad.
 
-How to find the game's folder:
+The same pack runs on both editions. What differs is the folder it goes into:
 
-- **Steam:** in CWAN, press **Manage instances...**, right-click your modded instance (a separate copy of the game for mods) and choose **Open folder**. That's the modded instance. The folder Steam opens is the plain game, and a pack there never loads.
-- **PC Game Pass:** mods go into the game itself, so there's no copy. Use the folder named `Content` inside the game's folder in `XboxGames`, for example `C:\XboxGames\Wobbly Life\Content`.
+- **Steam:** the folder of your modded instance, the separate copy of the game that CWAN made for mods.
+- **PC Game Pass:** the game's own folder. There is no copy, because mods go into the game itself.
 
-If there's no `scripts` folder inside `CWAN` yet, make it. The names have to match exactly.
+[Make the folder](lua-first-script.md#make-the-folder) shows how to find it. On PC Game Pass, hosting and Tag were tried with an earlier version. The calls that are new in 1.2 haven't been tried there yet.
+<!-- WAITS: the Game Pass run of the examples (run-handoff.md). Change the last two sentences to what it shows. -->
 
-> [!WARNING]
-> On PC Game Pass, update CWAN to 1.36.5-cwan.13 or newer before you use **File > Remove all mods...**. From that version on, your packs stay. Older versions also delete the packs in `CWAN/scripts`. A repair or a reinstall in the Xbox app can still delete everything in the game's folder, so keep a copy of your packs somewhere else.
+## What it can't do
 
-`wobblyscript.json` says what the pack is:
+- **Reach your files or the internet.** A script is shut off from the rest of the PC. That makes it safer to try a pack from someone you don't know.
+- **Run on your friends' PCs.** It can't add a menu, a key, a sound or a new model to anybody's game. It can use the props and vehicles that the game already has.
+- **Call the game's own code.** It has the calls that WobblyScript gives it, and those that [other mods](#calls-from-other-mods) add.
+- **Freeze your game with an endless loop.** A script that takes too long at once is stopped.
+- **Run in a game that was started with the game's own Host button.** Host from the **Custom Multiplayer Game** window instead: **Play World** on the main menu, then **Custom Game**.
+
+When a game update changes the game's code, WobblyScript is what has to be updated. A script that uses only its calls should keep working after that.
+
+WobblyScript's calls can still change until version 2.0. From 2.0 on they stay the same.
+
+## When C# is the better choice
+
+<a id="who-its-for"></a>A script is a good fit for the rules of a game: who is in which team, what counts as a point, when the round is over. Write a C# mod when you want to
+
+- add a model, a sound, a menu or a window of your own
+- change how something in the game works, for example how a vehicle drives
+- change the graphics
+- have something that also works when you join somebody else's game
+
+A C# mod takes more to set up: you build a program, and depending on the mod, every player has to install it. [Make your first mod](getting-started.md) begins from nothing, and [C# or Lua?](index.md#c-or-lua) compares the two.
+
+You can also use both. A C# mod can [give scripts new calls](#adding-calls-of-your-own), and the rules stay in a script.
+
+## What goes in wobblyscript.json
+
+Each pack has this file. It tells WobblyScript what the pack is before any script runs. Here is one with most of the fields:
 
 ```json
 {
   "id": "party",
-  "name": "Party Pack",
+  "name": "Party games",
   "version": "0.1.0",
-  "wobblyscript": "1.0",
-  "modes": [ { "id": "round", "name": "Round" } ]
+  "wobblyscript": "1.2",
+  "permissions": [ "world.spawn" ],
+  "modes": [
+    { "id": "hill", "name": "King of the hill" },
+    { "id": "hunt", "name": "Treasure hunt" }
+  ],
+  "settings": [
+    { "id": "points", "name": "Points to win", "type": "number", "min": 5, "max": 50, "step": 5, "default": 20 },
+    { "id": "gather", "name": "Gather everyone first", "type": "toggle", "default": true },
+    { "id": "size", "name": "Size of the hill", "type": "choice", "values": ["5", "10"], "labels": ["Small", "Large"], "default": "5" }
+  ]
 }
 ```
-
-The `id` has to be the folder's name. `modes` lists the game modes the host can choose, with the same `id` as in the program below.
-
-When something is wrong in this file, the pack doesn't load, and `ws errors` doesn't mention it. Type `ws list` in the console (F6). It shows the reason, for example `party Refused: version must have 2 to 4 numbers`. Fix the file, then load the world again.
-
-`server/main.lua` is the program:
-
-```lua
-modes.register{
-  id = "round",
-  name = "Round",
-  on_start = function()
-    local seconds = 0
-    local ticker
-    ticker = timer.every(1, function()
-      seconds = seconds + 1
-      if seconds == 3 then
-        notify.banner(nil, "Three seconds in")
-        timer.cancel(ticker)
-      end
-    end)
-  end,
-  on_stop = function() log.info("round over") end,
-}
-```
-
-`"wobblyscript": "1.0"` is the oldest version that can run the pack. A pack that uses calls added in 1.1.0 says `"1.1"`.
-
-When the host starts the mode, `on_start` runs. It counts once a second, and after three seconds everyone sees a banner. The `nil` means "all players"; put a player there and only they see it.
-
-<figure class="cwan-preview"><img src="previews/g04-lua-banner.jpg" alt="A banner reading Three seconds in, with a large yellow exclamation mark." width="683" height="360" loading="lazy"></figure>
-
-You don't have to tidy up after a mode. Its timers and events stop when it does.
-
-There are two ways to play it. On your own, switch the pack on for a world under **Mods** in the pause menu, then load that world again. With friends, open **Play World** on the main menu, press **Custom Game**, and tick the pack in the **Custom Multiplayer Game** window before you start hosting. In both, `mode round` in the console (F6) starts the round and `mode none` stops it. You can also pick the game mode under **Mods** in the pause menu.
-
-The [WobblyScript README](https://github.com/Wobbly-CWAN/WobblyScript#writing-a-pack) has the rest: players, events, commands, and code shared between files.
-
-What friends without mods see and can't do is on [its own page](../mods/wobblyscript/manual/players-without-mods/index.html).
-
-## When something goes wrong
-
-- `ws errors` in the console (F6) shows the last errors of each pack, typing mistakes in the Lua included. `ws list` shows every pack and whether it runs. If a pack was refused, the reason is there.
-- The log is `BepInEx/LogOutput.log` in the same game folder. `log.info` writes there.
-- Dev mode loads your packs again when you save a script. The running mode stops, so start it again with `mode round`. To switch dev mode on, close the game, set `DevMode = true` under `[Dev]` in `BepInEx/config/cwan.wobblyscript.cfg`, and start the game. The file is there after the game has started once with WobblyScript.
-- You can't run a pack without the game. A Lua 5.2 compiler finds typing mistakes, `luac -p server/main.lua`, but not a wrong call or a wrong name.
-- With dev mode on, `ws run <pack> <lua>` tries one line in a running pack. Every `"` on that line needs its partner.
-- Timers and `wait` keep running while the pause menu is open.
-- A known problem: on one Windows PC with the Steam version, loading a pack took about 2.4 seconds now and then instead of a few milliseconds, and the game waits while packs load.
-
-## What goes in wobblyscript.json
 
 | Field | Needed | What it is |
 |---|---|---|
-| `id` | yes | The folder's name. Small letters, digits, `_`, `.` and `-`, starting with a letter or digit, up to 64 |
+| `id` | yes | The name of the folder. Small letters, digits, `_`, `.` and `-`, beginning with a letter or digit, up to 64 characters |
 | `name` | yes | What the host sees, up to 64 characters |
 | `version` | yes | Your pack's version, 2 to 4 numbers: `0.1.0` |
-| `wobblyscript` | yes | The oldest WobblyScript version that can run it |
-| `modes` | no | The game modes, each with an `id` and a `name` |
-| `settings` | no | Up to 12 settings for the host, each a `toggle` or a `choice` |
-| `uses` | no | Modules from other mods, with the major version |
-| `optional` | no | Modules the pack can do without. Needs `"wobblyscript": "1.1"` or newer |
-| `grants` | no | [Permissions](#permissions) the host has to allow |
+| `wobblyscript` | yes | The oldest WobblyScript version that can run it. The calls in these pages need `"1.2"` |
+| `modes` | no | The game modes, up to 16, each with an `id` and a `name` |
+| `settings` | no | Up to 12 settings for the host: a `number`, a `toggle` or a `choice`. [Let the host choose a number](lua-first-script.md#let-the-host-choose-a-number) explains them |
+| `permissions` | no | What the host has to allow, see [Permissions](#permissions) |
+| `uses` | no | Modules from other mods, with their major version |
+| `optional` | no | The same, for modules that the pack can do without |
 
-Settings look like this. `settings.get("gather")` gives `true` or `false` for a `toggle`, and `settings.get("minutes")` gives the text of the chosen value for a `choice`:
-
-```json
-"settings": [
-  { "id": "minutes", "name": "Round length", "type": "choice", "values": ["2", "5"], "labels": ["2 min", "5 min"], "default": "2" },
-  { "id": "gather", "name": "Gather everyone", "type": "toggle", "default": true }
-]
-```
+A pack with more than one mode names the one it means in the script: `modes.register{ id = "hill", on_start = ... }`.
 
 ## Permissions
 
-A pack that spawns things, respawns players or changes the weather lists a permission for it in `grants`:
+Some calls change the world or the players so much that the host has to agree. The pack lists them in `permissions`, and the host gets a tick box for each one, in the **Custom Multiplayer Game** window and with the pack under **Mods** in the pause menu.
 
-```json
-"grants": [ "spawn", "players.control", "world.weather" ]
-```
-
-The host sees a checkbox for each one, "Allow (pack name): (what it covers)", in the **Custom Multiplayer Game** window and on the world's page under pause > Mods. The answer is remembered on that PC, and the host can take it back while the pack runs.
-
-| Permission | What the checkbox says | Calls |
+| Permission | What the tick box says | Calls that need it |
 |---|---|---|
-| `spawn` | spawn props and vehicles (some, like potions, affect players) | `world.spawn`, `object:move`, `object:fix`, `object:loosen` |
-| `players.control` | respawn players and shake their cameras | `player:respawn`, `player:shake` |
+| `world.spawn` | spawn props and vehicles (some, like potions, affect players) | `world.spawn`, `object:teleport`, `object:anchor`, `object:release`, `player:drive` |
+| `players.control` | move, hold and respawn players, put them in vehicles, and change their view | `player:drive`, `player:anchor`, `player:respawn`, `player:set_camera`, `player:shake` |
 | `world.weather` | change the time of day and the weather, and start new days | `world.set_hour`, `world.set_weather` |
 
-Without the tick the pack still loads. These calls then fail with `not allowed`, and the log says whether the manifest or the host is missing the permission. Modules from other mods can have permissions of their own.
+`player:drive` needs the first two. The PC remembers the host's answers, and the host can take one back while the pack runs.
 
-[Kinds you can spawn](../mods/wobblyscript/manual/spawn-ids/index.html) lists the 209 things `world.spawn` knows, and `ws spawnables` in the console (F6) shows what your game version has.
+Without the tick the pack still loads. The call then does nothing and gives back `not allowed`, and the log says whether the line in `wobblyscript.json` or the host's tick is missing.
 
-## Places in the world
-
-[!INCLUDE [](includes/places-island.md)]
-
-<!-- preview: g08-debug-screen.jpg -->
-
-**To find a place's numbers,** stand there and type `pos` in the console (F6). Or press F3: the debug screen shows your position, and F3 held with C copies it. You get a line like `tp 300.0 32.0 -11.0`; the three numbers are `x`, `y` and `z`.
-
-<figure class="dia">
-<svg viewBox="66 225 324 130" role="img" aria-label="A player standing on the ground. player:position() is a point in the body. player:teleport() takes the point at the feet.">
-<path class="l" d="M72 345H384"/>
-<rect class="p" x="85" y="312" width="14" height="33"/><rect class="p" x="111" y="312" width="14" height="33"/>
-<rect class="p" x="75" y="235" width="60" height="90" rx="30"/>
-<circle class="e" cx="95" cy="262" r="4"/><circle class="e" cx="115" cy="262" r="4"/>
-<path class="l" d="M135 275.6L168 262M105 345L111 342.8M125 337.7L168 322"/>
-<path class="n" d="M105 288L135 275.6M111 342.8L125 337.7"/>
-<circle class="e" cx="105" cy="288" r="5"/><circle class="a" cx="105" cy="345" r="5"/>
-<text x="174" y="252">Body</text><text class="m" style="font-size:13px" x="174" y="269">player:position()</text>
-<text x="174" y="312">Feet</text><text class="m" style="font-size:13px" x="174" y="329">player:teleport(x, y, z)</text>
-</svg>
-<figcaption>In C#, <code>player.Position</code> is the body and <code>Teleport</code> takes the feet.</figcaption>
-</figure>
-
-**Body and feet.** `player:position()` gives the player's body. It can also give nil, when the player has no body right now, so check for that. `player:teleport(x, y, z)` puts the player's feet at the place. The two aren't at the same height, so teleporting someone to their own `position()` doesn't leave them exactly where they were.
-
-**To check whether someone is near a spot,** compare `x` and `z` for the distance on the ground, and `y` separately.
-
-### Space has its own zero
-
-[!INCLUDE [](includes/places-space.md)]
-
-**Know which map you're on.** A place you wrote down on the island is wrong in Space, and the other way round. WobblyScript has no call that tells a script which map it's on, so write in your pack's description which map its places are for. A C# mod can read [`ModWorld.Kind`](xref:ModdingToolkit.ModWorld.Kind).
-
-## Banners: what to watch for
-
-- The same text within 10 seconds is refused, unless you give it a key: `notify.banner(nil, "Ann has the hill", { replace = "hill" })`. [All the limits](reference/wobblyscript/lua/notify.md#notify.banner).
-- Banners read rich text, so a name with `<` or `>` in it can change how the banner looks. Take them out first: `local name = string.gsub(player.name, "[<>]", "")`
-- In `on_stop`, show one banner at most. If another banner went out in the last 4 seconds, it has to wait, and waiting banners are dropped when the mode ends. So don't put anything there that players must see.
-
-## A key for your command
-
-A pack can add console commands with [`commands.register`](reference/wobblyscript/lua/commands.md#commands.register). The host can put one on a key. Type this once in the console (F6):
-
-```
-bind K cmd hill
-```
-
-Now K runs your pack's `hill` command. The key is saved. [More about `bind`](examples.md#a-key-for-a-command).
-
-## A full example: Tag
-
-Tag comes with WobblyScript, and it's an ordinary script pack. One player turns green, loses their outfit for the time being and is "it". Touch someone and they're "it" instead. When the round ends, whoever was free the longest wins.
-
-It's a good one to read once you've got the small pack working, because it uses calls most party games need:
-
-- **Colour a player.** [`player:tint(0, 1, 0)`](reference/wobblyscript/lua/player.md#player:tint) turns their body green, and `player:tint(nil)` takes it back. Clothes keep their own colours, so a full outfit can hide most of it. That's why Tag also calls [`player:outfit(false)`](reference/wobblyscript/lua/player.md#player:outfit), which takes the outfit off until you give it back.
-- **Move a player.** [`player:teleport(x, y, z)`](reference/wobblyscript/lua/player.md#player:teleport) puts them somewhere else. [`player:free_spots(4)`](reference/wobblyscript/lua/player.md#player:free_spots) finds open places next to them first.
-- **Check on a player.** [`player.is_dead`](reference/wobblyscript/lua/player.md#player.is_dead), [`player.is_seated`](reference/wobblyscript/lua/player.md#player.is_seated) and a few more tell you what state the player is in. They have no brackets, and they can be `nil` when the game can't say, so write `if player.is_dead == true then`.
-- **Give the host settings.** List them in `wobblyscript.json`, and read them with [`settings.get`](reference/wobblyscript/lua/settings.md#settings.get). An on/off setting gives you `true` or `false`; a choice gives you text, so for a number write `tonumber(settings.get("minutes"))`. Tag has four, among them how long a round lasts and how big the play area is.
-
-All of them are in the [Lua calls reference](reference/wobblyscript/lua.md).
-
-Friends without mods see the green body and the messages too. The files are in [Packs/tag](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.1.0/Packs/tag).
-
-## What it can't do
-
-- **Reach your files or the internet.** Scripts run shut off from the rest of the PC. That's what makes it safer to try a pack from someone you don't know.
-- **Run on your friends' PCs.** Everything happens on the host. A script can't add a menu, a key or a new model to anybody's game. It can spawn props and vehicles the game already has.
-- **Call the game's own code.** A script can only use the calls WobblyScript gives it. Other mods can add more: [see below](#calls-from-other-mods). For anything deeper, write a C# mod. This also means that when a game update changes the game's code, WobblyScript is what has to be updated, and a script that uses only its calls should keep working once it is.
-- **Freeze your game with an endless loop.** A script that takes too long at once is stopped. A pack that keeps failing stays off until you go back to the main menu.
-- **Work from the game's own Host button.** A game started that way runs no packs.
-
-One tip: friends without mods have no console, so don't build a game around typed commands.
-
-WobblyScript's calls can still change until version 2.0. From 2.0 on they stay the same, and a script that works then keeps working.
-
-Scripts change once more in 1.2.0. What you write for 1.0 or 1.1 will need changes then.
+[Kinds you can spawn](../mods/wobblyscript/manual/spawn-ids/index.html) lists what `world.spawn` knows.
 
 ## Calls from other mods
 
-A mod can give scripts more calls. [Host Tools](../mods/hosttools/) does. Its modules are `hosttools.info`, `hosttools.emotes`, `hosttools.kick` and `hosttools.ban`, and its [list of script calls](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/docs/script-calls.md) says what each one does. List a module under `uses` in your manifest and get it with `use(name, major)`. The host needs that mod too.
+A mod can give scripts more calls. They come in a **module**. List it under `uses` with its major version, for example `"uses": { "mapoverlay.things": 1 }`, and get it in the script with `use("mapoverlay.things")`. The host needs that mod too, and some modules have a permission of their own.
+
+- **Map Overlay** has calls for the doors, lamps and buttons that you placed. [The clubhouse](lua-map-things.md) uses them.
+- **[Host Tools](../mods/hosttools/)** has calls for looking after a game with many players.
+
+<!-- WAITS: Host Tools 0.4.0. Name what its module `hosttools` does and link to its list of calls. Map Overlay 0.4.0: without it, take out its line and use another module in the example. -->
+
+## A key for your command
+
+A pack can add console commands with [`commands.register`](reference/wobblyscript/lua/commands.md#commands.register). [A game that remembers its players](lua-saving.md#let-the-host-place-the-town) has one. The host can put a command on a key. For a command with the `id` `hill`, type this once in the console (F6):
+
+```text
+bind K cmd hill
+```
+
+From then on, K runs it. The key is saved. [More about `bind`](examples.md#a-key-for-a-command).
+
+## Example packs
+
+Besides Tag, which comes with WobblyScript, there are four small packs to read and copy. Comments in each file explain it. They pass their tests outside the game. None of them has been run in a game yet.
+
+| Pack | What it shows | The host has to allow |
+|---|---|---|
+| [King of the hill](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/king-of-the-hill) | Points for whoever stands alone in an area. The area and its flag move every minute | `world.spawn` |
+| [Checkpoint dash](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/checkpoint-dash) | A race. The host places the checkpoints with a command, and a player who respawns is taken back to their last one | `world.spawn` |
+| [Podium](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/podium) | The end of a game: the first three on blocks, with their points on number boards and the camera on them | `world.spawn`, `players.control` |
+| [Prop storm](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/prop-storm) | Beach balls fall around the players and the cameras shake while the weather is a storm. It has no mode and doesn't start the storm | `world.spawn`, `players.control` |
+
+To try one, copy its whole folder into `CWAN/scripts/`, switch the pack on, and tick what it asks for.
+
+<!-- WAITS: the tag v1.2.0, for the four links. If refs/archive/120-modes (football, race, hide-and-seek, roleplaying) is in the release, add its packs; they need Map Overlay. Change "None of them has been run" when one has. -->
+
+Do you have an example worth showing? [Tell us in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
 ## Sharing a pack
 
-A pack is one folder. To share it, zip the folder and send it. Whoever hosts unzips it into `CWAN/scripts/` in their game folder, so that the files end up in `CWAN/scripts/<id>/`. Then they switch it on like any other pack. Friends who only join don't need the pack at all.
+A pack is one folder. To share it, zip the folder and send it. Whoever hosts unzips it into `CWAN/scripts/` in the folder of the game they play with mods, so that `wobblyscript.json` ends up in `CWAN/scripts/<id>/`. Then they switch it on like any other pack. Friends who only join don't need it.
 
-A few things to get right before you send it:
+Before you send it:
 
-- The folder's name is the pack's `id`. Keep them the same, or it won't load.
-- Give it a `version` in `wobblyscript.json`, and raise it when you change something.
-- A pack can be up to 64 files and 1 MB.
-- If your pack uses a module from another mod, say so. The host needs that mod too.
+- Go through [the list of things to try](lua-testing.md#before-you-give-it-to-somebody).
+- Raise `version` when you changed something. Keep the `id`: the folder has to have the same name, and what the pack has saved belongs to that `id`.
+- Say which other mods the host needs, if the pack has something under `uses`.
+- Check the size. A pack can have up to 64 files and 1 MB, and one file up to 256 KB.
 
-A public GitHub repo with a zip in its releases is a good place to publish a pack. People can see what changed, and you can link it in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
+A public GitHub repository with the zip in its releases is a good place for a pack. People can see what changed, and you can link to it in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
-**In the catalog?** Not yet. We want packs to be listed like mods, so that a host installs one with a click in CWAN. The catalog's format already allows it, but the mod manager can't put files in the scripts folder yet. Until then, share the pack as a zip.
-
-Writing a C# mod instead? [Publish your mod](publishing.md) shows how a mod gets listed.
+CWAN can't install script packs yet, so they aren't in its catalog. For now, the zip is the way to share one.
+<!-- WAITS: D175, each game mode as a mod of its own in the CWAN catalog. When it is built, replace the paragraph above: how a host installs a game mode with CWAN, and how an author gets one listed. Then add a row "find games to play" to the first table too. -->
 
 ## Adding calls of your own
 
-If you write C# mods, yours can offer a module that scripts use. A vehicle mod could let scripts hand out cars, for example. See [Offering a module](https://github.com/Wobbly-CWAN/WobblyScript#offering-a-module-for-mod-authors).
+If you write C# mods, yours can offer a module to scripts. A mod with a new vehicle could let scripts hand it out, for example. See [Offering a module](https://github.com/Wobbly-CWAN/WobblyScript#offering-a-module-for-mod-authors).
+
+Next: [Your first Lua script](lua-first-script.md)

@@ -353,4 +353,4 @@ Copy `ModdingToolkit.Testing.dll` and `HelloWobblySelfTest.dll`, both from their
 
 The ModdingToolkit repo also has the runner that starts our own tests, for Linux and the Steam edition. It's made for our setup, and its clean-up can close a game you're playing, so read [its documentation](https://github.com/Wobbly-CWAN/ModdingToolkit/tree/main/tools#readme) before you use it.
 
-For a Lua script, see [When something goes wrong](lua-scripts.md#when-something-goes-wrong) on the Lua page.
+For a Lua script, see [When something goes wrong](lua-testing.md) on the Lua page.
