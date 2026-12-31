@@ -6,12 +6,12 @@ title: How our mods work
 
 # How our mods work
 
-Every mod of ours is open for you to read. A mod gets a page here when it has something surprising to say.
+Every mod of ours is open for you to read.
 
 | Mod | What it is | Page | Source | Reference |
 |---|---|---|---|---|
 | [ModdingToolkit](../../mods/moddingtoolkit/) | Our library for C# mods | | [GitHub](https://github.com/Wobbly-CWAN/ModdingToolkit) | [Classes and methods](../reference/toolkit/index.md) |
-| [Disasters](../../mods/disasters/) | Tornados, floods, tsunamis and a power plant that erupts in green goo: run for it, then grab a mop and help clean up the island. | [How it works](disasters.md) | [GitHub](https://github.com/Wobbly-CWAN/Disasters) | |
+| [Disasters](../../mods/disasters/) | Tornados, floods, tsunamis and a power plant that erupts in green goo: run for it, then grab a mop and help clean up the island. | | [GitHub](https://github.com/Wobbly-CWAN/Disasters) | |
 | [Host Tools](../../mods/hosttools/) | Host bigger online games: up to 16 players, with kick and ban. | | [GitHub](https://github.com/Wobbly-CWAN/HostTools) | [Calls for other mods](https://github.com/Wobbly-CWAN/HostTools#for-other-mods) |
 | [WobblyScript](https://github.com/Wobbly-CWAN/WobblyScript) | Runs Lua scripts | [Lua scripts](../lua-scripts.md) | [GitHub](https://github.com/Wobbly-CWAN/WobblyScript) | [The scripting calls](https://github.com/Wobbly-CWAN/WobblyScript#the-core-api) |
 | [Build Mode](../../mods/buildmode/) | Fly around the island and build: walls, roofs, furniture, vehicles. | | [GitHub](https://github.com/Wobbly-CWAN/WorldEditor) | |

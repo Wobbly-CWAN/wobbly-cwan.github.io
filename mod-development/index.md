@@ -157,7 +157,7 @@ Want to help, or to see what's being built? [Read the roadmap](roadmap.md).
 - [Examples](examples.md): real code from our mods, with links to the files.
 - [Reference](reference/index.md), generated from the code: the [Modding Toolkit](reference/toolkit/index.md) for C# mods, the [Lua calls](reference/wobblyscript/lua.md) for scripts.
 - [Steam and Game Pass](steam-and-game-pass.md): what differs for a C# mod.
-- [How our mods work](mods/index.md): the choices behind them.
+- [How our mods work](mods/index.md): every mod of ours, with links to the source.
 - [What to use for what](https://github.com/Wobbly-CWAN/mod-template/blob/main/AGENTS.md#what-to-use-for-what): a table from task to toolkit call.
 
 Stuck? [Ask the people who make mods](https://github.com/orgs/Wobbly-CWAN/discussions).

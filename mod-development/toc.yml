@@ -49,9 +49,6 @@
       href: for-authors.md
   - name: How our mods work
     href: mods/index.md
-    items:
-    - name: Disasters
-      href: mods/disasters.md
   - name: Reference
     href: reference/index.md
     expanded: true
