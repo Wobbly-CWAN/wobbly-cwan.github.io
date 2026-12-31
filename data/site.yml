@@ -158,7 +158,7 @@ mod_sections:
         - text: "**Online.** Build Mode is made for your own local games. Split screen is local."
         - bullets:
             - "You can't build or paint while someone from another PC is in your game, and you can't build in someone else's game."
-            - "From the code, not tried: friends without the mods don't see the walls, floors, roofs and ramps you built, but they can bump into them."
+            - "From the code, not tried: friends without the mods don't see the walls, floors, roofs and ramps you built, and they don't see the game's own house walls that you placed. They can still bump into the ones you built."
             - "\"Friends only\" hides your game from the server list, but anyone with the invite code can still join."
         - text: "Build Mode is an early version. It works on game version 1.2 only, and only on the island, not in Space or the Arcade."
 

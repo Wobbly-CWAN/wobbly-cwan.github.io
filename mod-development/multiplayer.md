@@ -154,7 +154,7 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 | A message on their screen | [`BannerToAll`](xref:ModdingToolkit.ModNotify.BannerToAll*), or [`Banner`](xref:ModdingToolkit.ModNotify.Banner*) for one player |
 | Being moved, or starting again at a respawn point | [`Teleport`](xref:ModdingToolkit.ModPlayer.Teleport*) and [`Respawn`](xref:ModdingToolkit.ModPlayer.Respawn*) |
 | A shaking camera | [`ShakeCamera`](xref:ModdingToolkit.ModPlayer.ShakeCamera*) |
-| The game's own objects and vehicles, the time of day, the weather | The toolkit can [spawn an object](xref:ModdingToolkit.ModWorldObjects.Spawn*). For time and weather you call the game's own classes, as [Host Tools does](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/HostTools/Mono/GameAccess.Mono.cs#L195-L201) |
+| The game's own vehicles and networked objects, such as fences and props, the time of day, the weather | The toolkit can [spawn an object](xref:ModdingToolkit.ModWorldObjects.Spawn*). For time and weather you call the game's own classes, as [Host Tools does](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/HostTools/Mono/GameAccess.Mono.cs#L195-L201) |
 | The result of a rule, for example that a car can't be wrecked | A [patch](patching.md) on the host's PC |
 
 | They don't get it | Why |
@@ -162,6 +162,7 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 | Text with [`ModNotify.Show`](xref:ModdingToolkit.ModNotify.Show*), questions, windows, map icons | ModdingToolkit draws them, and their PC doesn't have it |
 | Your own pictures, sounds and models | The files aren't on their PC |
 | Objects your code builds, such as a cube | Each PC only shows the objects it knows. Theirs doesn't know about yours, but their character can still bump into it, because the host's PC moves the characters |
+| Parts of the game that your code copies on the host's PC, such as a wall of a house | The game only sends networked objects to other PCs. Being part of the game isn't enough |
 | New keys and console commands | Nothing on their PC listens for them |
 
 They can still take part. The host's PC knows where each player is, whether they sit in something and whether they're dead: [`Position`](xref:ModdingToolkit.ModPlayer.Position), [`IsSeated`](xref:ModdingToolkit.ModPlayer.IsSeated), [`IsDead`](xref:ModdingToolkit.ModPlayer.IsDead). So a guest can join your race by standing at the start.

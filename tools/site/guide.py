@@ -199,6 +199,7 @@ SECTIONS = [
 <p>The game Steam installed was never changed, so there's nothing to undo there. Worlds you made in the modded instance are saved in a different place and stay on the computer.</p>
 <h4>On the Xbox app (PC Game Pass)</h4>
 <ol>
+<li>If you made or added Lua script packs yourself, copy the folder <code>CWAN\\scripts</code> from the game's folder to another place first. The next step deletes it.</li>
 <li>In CWAN, choose File, then "Remove all mods...".{pic:gp-remove-all}</li>
 <li>Say yes when CWAN asks.</li>
 <li>Delete the CWAN file if you don't want it any more.</li>

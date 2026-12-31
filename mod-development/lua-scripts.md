@@ -46,6 +46,9 @@ How to find the game's folder:
 
 If there's no `scripts` folder inside `CWAN` yet, make it. The names have to match exactly.
 
+> [!WARNING]
+> On PC Game Pass, **File > Remove all mods...** in CWAN also deletes the packs you put in `CWAN/scripts`. Copy them to another folder first. We're working on a fix.
+
 `wobblyscript.json` says what the pack is:
 
 ```json
