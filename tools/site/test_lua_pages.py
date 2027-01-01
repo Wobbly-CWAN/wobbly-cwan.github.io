@@ -15,6 +15,8 @@ SITE_DIR = os.path.join(HERE, "..", "..")
 SOURCE = os.path.join(SITE_DIR, "_src", "WobblyScript")
 KEPT = os.path.join(SITE_DIR, "data", "script-calls", "WobblyScript")
 FIXTURES = os.path.join(HERE, "fixtures", "script-calls")
+# The copy of 1.1.0, frozen: what the tests below say about it. data/script-calls/ moves on with each release.
+OLD = os.path.join(HERE, "fixtures", "kept-1.1.0")
 # A folder outside the repo with more files (test_script_calls.py).
 HANDED = os.environ.get("SCRIPT_CALLS_FIXTURES")
 site = lua_pages.Site(("Own", "Mod"), "v1.0.1", "docs", "Lua calls", "Core", "x-lua", "p/", None, None)
@@ -31,9 +33,9 @@ def fixture(folder, name):
 
 def kept():
     """(Doc, the text of lua-builtins.md, the names of Lua's own functions)."""
-    doc = script_calls.parse(read(KEPT, "script-calls.md"))
+    doc = script_calls.parse(read(OLD, "script-calls.md"))
     names = lua_calls.own_names(lua_calls.allowlist(SOURCE), doc) if os.path.isdir(SOURCE) else []
-    return doc, read(KEPT, "lua-builtins.md"), names
+    return doc, read(OLD, "lua-builtins.md"), names
 
 
 def made(doc, builtins=None, names=None):

@@ -48,7 +48,7 @@
     - {type: "`lock time 12`, `lock weather <name>`, `lock time off`", what: "Locks the time or weather, or unlocks it", cheats: "no", who: "everyone"}
 - id: WobblyScript
   title: "WobblyScript"
-  version: "1.1.0"
+  version: "1.2.0"
   rows:
     - {type: "`mode`, `mode tag`, `mode none`", what: "Shows, starts or stops a game mode (host)", cheats: "no", who: "everyone"}
     - {type: "`cmd`", what: "Lists the commands of your script packs", cheats: "no", who: "you"}
@@ -56,6 +56,9 @@
     - {type: "`ws list`", what: "Lists your script packs and whether they run (host)", cheats: "no", who: "you"}
     - {type: "`ws errors`, `ws errors <pack>`", what: "Shows the last errors of your script packs (host)", cheats: "no", who: "you"}
     - {type: "`ws spawnables`, `ws spawnables <word>`", what: "Lists what a script can spawn (host)", cheats: "no", who: "you"}
+    - {type: "`ws data <pack>`", what: "Shows what a script pack saved in this world (host)", cheats: "no", who: "you"}
+    - {type: "`ws data <pack> reset world`, `reset all`, `reset <code>`, `ws data <pack> prune <days>`", what: "Removes saved values and keeps a copy first. Type `confirm` at the end to do it (host)", cheats: "no", who: "everyone"}
+    - {type: "`ws data <pack> copy-to <new id>`", what: "Copies a pack's saved values to another pack id. Both packs have to be off. Type `confirm` at the end to do it (host)", cheats: "no", who: "you"}
     - {type: "`ws budget <pack>`", what: "Shows how much time and memory a pack uses (host)", cheats: "no", who: "you"}
     - {type: "`ws modules`", what: "Lists what scripts can use from mods, and the permissions needed (host)", cheats: "no", who: "you"}
     - {type: "`ws reload`, `ws run <pack> <lua>`", what: "Loads the packs again, or runs a line of Lua in one. Needs dev mode (host)", cheats: "no", who: "everyone"}

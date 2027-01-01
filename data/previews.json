@@ -28,7 +28,7 @@
   "file": "g04-lua-banner.jpg",
   "on": [
    "ModdingToolkit.ModNotify.Banner",
-   "notify.banner"
+   "players.banner"
   ],
   "alt": "A banner reading Three seconds in, with a large yellow exclamation mark.",
   "taken": "WobblyScript 1.0.1"
@@ -147,7 +147,7 @@
   ],
   "alt": "The same player twice, yellow on the left and green on the right. The clothes keep their colours.",
   "taken": "WobblyScript 1.0.1",
-  "caption": "Before and after player:tint(0, 1, 0)."
+  "caption": "Before and after player:tint(color.green)."
  },
  {
   "file": "g19-highlight.jpg",

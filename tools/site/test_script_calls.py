@@ -10,7 +10,8 @@ import script_calls
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures", "script-calls")
-KEPT = os.path.join(HERE, "..", "..", "data", "script-calls", "WobblyScript")
+# The copy of 1.1.0, frozen: what the tests below say about it. data/script-calls/ moves on with each release.
+OLD = os.path.join(HERE, "fixtures", "kept-1.1.0")
 # gate: WobblyScript's own fixtures. site and site2: ours, site2 for the files with a Format line.
 FOLDERS = ("gate", "site", "site2")
 # A folder outside the repo with more files, checked when the variable names one.
@@ -126,7 +127,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(script_calls.parts(fixture("site2", "good-core.md").sections[0]), {})
 
     def test_old_files(self):
-        docs = [script_calls.parse(data(KEPT, "script-calls.md"))]
+        docs = [script_calls.parse(data(OLD, "script-calls.md"))]
         docs += [fixture(folder, name) for folder in ("gate", "site") for name, verdict, _ in expected(folder)
                  if verdict == "accept"]
         for doc in docs:
@@ -254,10 +255,10 @@ class Limits(unittest.TestCase):
 
 
 class Kept(unittest.TestCase):
-    """The kept copy is the unit tests' real file."""
+    """The copy of 1.1.0 is the unit tests' real file."""
 
     def setUp(self):
-        self.doc = script_calls.parse(data(KEPT, "script-calls.md"))
+        self.doc = script_calls.parse(data(OLD, "script-calls.md"))
 
     def test_file(self):
         self.assertEqual((self.doc.mod, self.doc.version), ("WobblyScript", "1.1.0"))

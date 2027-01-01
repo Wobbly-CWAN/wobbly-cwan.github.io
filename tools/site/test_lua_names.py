@@ -1,5 +1,6 @@
 """Every script call the hand-written pages name exists in the WobblyScript release the reference is built from,
 and the generated Lua calls overview has an anchor for it. And the anchors lua_pages.py adds on a small page."""
+import json
 import os
 import re
 import tempfile
@@ -18,6 +19,12 @@ PAGES = tuple(f"lua-{n}.md" for n in (
 KEPT = os.path.join(SITE, "data", "script-calls", "WobblyScript")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[`~]* *$", re.M | re.S)
 LUA_BLOCK = re.compile(r"^ {0,3}```lua[^\n]*\n(.*?)^ {0,3}```", re.M | re.S)
+JSON_BLOCK = re.compile(r"^ {0,3}```json[^\n]*\n(.*?)^ {0,3}```", re.M | re.S)
+# Names written like a call that are none, on the one page that writes them.
+NOT_CALLS = {
+    ("lua-places.md", "player.anchor"): "the start of a line of the log, quoted in the table of problems",
+    ("lua-testing.md", "color.rde"): "a typo on purpose, to show what an error looks like",
+}
 
 
 def read(*path):
@@ -49,6 +56,37 @@ def permissions(source):
         return set()
 
 
+def colours(doc):
+    """The ready-made colours, as the reference lists them in an entry's text: "... ready to use: `color.red`, ..."."""
+    found = set()
+    for section in doc.sections:
+        for entry in section.entries:
+            for sentence in re.findall(r"colours are ready to use:([^\n]*(?:\n(?!\n)[^\n]*)*)", entry.text):
+                found |= set(re.findall(r"`(color\.[a-z]+)`", sentence.split(". ")[0]))
+    return found
+
+
+def own_settings(text):
+    """settings.<id> for each setting of the wobblyscript.json shown on a page, whole or one setting's line: an
+    object with an "id" and a setting's "type"."""
+    found = set()
+    for block in JSON_BLOCK.findall(text):
+        for at in re.finditer(r"\{", block):
+            try:
+                value = json.JSONDecoder().raw_decode(block, at.start())[0]
+            except ValueError:
+                continue  # not a whole object
+            if value.get("type") in ("toggle", "choice", "number") and isinstance(value.get("id"), str):
+                found.add(f"settings.{value['id']}")
+    return found
+
+
+def calls_on(page, text, modules, ready, grants):
+    """The names on a page that have to be calls of the reference."""
+    skip = ready | grants | own_settings(text) | {name for where, name in NOT_CALLS if where == page}
+    return sorted(set(named(text, modules)) - skip)
+
+
 def dotted_events(keys):
     """The events whose name has a dot: a guide can name one like a call."""
     return [k[6:] for k in keys if k.startswith("event ") and "." in k]
@@ -58,7 +96,8 @@ class StaleCalls(unittest.TestCase):
     def test_named_calls_exist(self):
         if not os.path.isdir(SOURCE):
             self.skipTest("no _src/WobblyScript: build the site first")
-        keys = [e.key for section in shown_doc().sections for e in section.entries]
+        doc = shown_doc()
+        keys = [e.key for section in doc.sections for e in section.entries]
         allowed = lua_calls.allowlist(SOURCE)
         events = dotted_events(keys)
         names = allowed + keys + events
@@ -67,9 +106,13 @@ class StaleCalls(unittest.TestCase):
         methods |= {n.split(".", 1)[1] for n in allowed if n.startswith("string.")}
         generated = read(PAGE, "lua.md")
         grants = permissions(SOURCE) - set(names)
+        ready = colours(doc)
+        for page, name in NOT_CALLS:
+            with self.subTest(page=page, excepted=name):
+                self.assertIn(name, read(SITE, "mod-development", page), "no longer there: take it out of NOT_CALLS")
         for page in PAGES:
             text = read(SITE, "mod-development", page)
-            for call in sorted(set(named(text, modules)) - grants):
+            for call in calls_on(page, text, modules, ready, grants):
                 with self.subTest(page=page, call=call):
                     self.assertIn(call, names)
                     self.assertIn(f'id="event-{call}"' if call in events else f'id="{call}"', generated)
@@ -87,6 +130,27 @@ class Page(unittest.TestCase):
     def test_named(self):
         text = "Use `string.startsWith` or `mine.thing`.\n\n```lua\nlog.info(x.time.real)\n```\n"
         self.assertEqual(named(text, {"string", "log", "time"}), ["log.info", "string.startsWith"])
+
+    def test_colours(self):
+        doc = script_calls.parse("# Script calls: T 1.0.0\n\nFormat: 2\n\n## core 1\n\n### color.rgb(r: number) -> color\n"
+                                 "- since: 1.0.0\n- works for: host\n\nMakes a colour.\n\nTwo colours are ready to use: "
+                                 "`color.red` and\n`color.blue`. Not `color.teal`.\n")
+        self.assertEqual(colours(doc), {"color.red", "color.blue"})
+
+    def test_own_settings(self):
+        text = ('```json\n{ "id": "pack",\n  "settings": [ { "id": "laps", "type": "number" } ] }\n```\n'
+                '```json\n    { "id": "minutes", "type": "choice", "values": ["1"] },\n```\n'
+                '```lua\nlocal x = { "id": "no", "type": "toggle" }\n```\n')
+        self.assertEqual(own_settings(text), {"settings.laps", "settings.minutes"})
+
+    def test_mistakes_stay(self):
+        text = ('`color.red` `color.rde` `player.anchor` `settings.laps` `settings.lasp`\n\n'
+                '```json\n{ "id": "laps", "type": "number" }\n```\n')
+        modules = {"color", "player", "settings"}
+        self.assertEqual(calls_on("examples.md", text, modules, {"color.red"}, set()),
+                         ["color.rde", "player.anchor", "settings.lasp"])
+        self.assertEqual(calls_on("lua-testing.md", text, modules, {"color.red"}, set()),
+                         ["player.anchor", "settings.lasp"])
 
     def test_dotted_events(self):
         self.assertEqual(dotted_events(["event lamps.lit", "event lamp_lit", "lamp.name"]), ["lamps.lit"])

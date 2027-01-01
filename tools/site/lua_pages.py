@@ -33,6 +33,8 @@ ARTICLE = "from-1.1"
 CORE_PAGES = {
     GLOBALS: ("Global calls", "The calls you write with no table name in front."),
     "addons": ("addons", "Add-ons: parts of your pack that start once the pack has loaded."),
+    "areas": ("areas", "Parts of the map that notice players and things."),
+    "color": ("color", "Colours for players and texts."),
     "commands": ("commands", "Console commands your pack adds."),
     "events": ("events", "Hear when something happens in the game."),
     "log": ("log", "Lines in the game's log on the host's PC."),
@@ -40,10 +42,13 @@ CORE_PAGES = {
     "notify": ("notify", "Messages on the players' screens."),
     "player": ("player", "One player: what you can read about them and do to them."),
     "players": ("players", "The players in the world."),
+    "position": ("position", "A place in the world, and the direction it faces."),
     "settings": ("settings", "The host's values of the settings your pack declares."),
+    "storage": ("storage", "Values your pack saves with the world."),
     "task": ("task", "Functions that can pause themselves."),
     "time": ("time", "The clock, and the game's own time."),
     "timer": ("timer", "Run a function later, or again and again."),
+    "world": ("world", "The weather, the time of day and the things you spawn."),
 }
 # In the order a page shows them. A method is a call written with ":".
 KINDS = (("field", "all-fields", "Fields"), ("function", "all-functions", "Functions"),
