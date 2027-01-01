@@ -65,11 +65,11 @@ end)
 
 This is a whole script. Line by line:
 
-1. `players.joined` is something that happens in the game: a player joined, or was here already when the script started. `connect` says what to do each time it happens. What to do is written between `function(player)` and `end`. The word `player` in the brackets stands for the one who joined.
+1. `players.joined` is something that happens in the game: a player has appeared in the world, or was there already when the script started. `connect` says what to do each time it happens. What to do is written between `function(player)` and `end`. The word `player` in the brackets stands for the one who joined.
 2. `player:banner(...)` shows a banner, a large line of text, to that player only. The text is put together from three pieces, and `..` joins them. Words in quotes are shown as they are. `player.name` is replaced by the player's name.
 3. `end)` closes what line 1 opened: `end` closes `function`, and `)` closes the bracket after `connect`.
 
-`players.joined` runs for everyone who is there, and then for each player who joins. So you see the banner yourself, also when you play alone.
+`players.joined` runs for everyone who is there, and then for each player who joins. So you see the banner yourself, also when you play alone. Friends who join get theirs when they have finished loading and appear in the world.
 
 ## Try it
 
@@ -158,7 +158,7 @@ end
 
 `local` makes a name for something you want to use later. It is Lua's own word, and it means that only this part of the script knows the name. It has nothing to do with online play: a script with `local` works for everybody in the game.
 
-`{}` is an empty **table**, a place to keep many things. `players.all()` is the list of all players, and the `for` line goes through it: the lines up to `end` run once for each player. `ipairs` and the `_` belong to that line. You can copy them as they are. Each time, the table gets one more entry, the player's position. `player.id` is different for each player, so nobody's entry replaces another's.
+`{}` is an empty **table**, a place to keep many things. `players.all()` is the list of all players, without anyone who is still loading. The `for` line goes through it: the lines up to `end` run once for each player. `ipairs` and the `_` belong to that line. You can copy them as they are. Each time, the table gets one more entry, the player's position. `player.id` is different for each player, so nobody's entry replaces another's.
 
 **Wait.** `task.wait(20)` pauses your function for 20 seconds. The game goes on meanwhile.
 

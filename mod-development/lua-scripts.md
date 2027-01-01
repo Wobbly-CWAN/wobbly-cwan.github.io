@@ -25,7 +25,7 @@ end)
 
 <!-- picture: lua12-start-comeback | still | A yellow character without an outfit, just back after an accident, with the banner "(name) is back!" readable. -->
 
-Each time a player comes back after an accident, everybody sees a banner. The player is yellow for 10 seconds, and then gets their own colour and their outfit back.
+Each time a player gets a new body, everybody sees a banner. That happens after an accident, after a respawn from the menu, and when a door or a job moves them. The player is yellow for 10 seconds, and then gets their own colour and their outfit back.
 
 The whole pack is this file and a second one with the pack's name and version. [Your first Lua script](lua-first-script.md) shows where both go, and explains a script line by line. You don't need to have programmed before.
 

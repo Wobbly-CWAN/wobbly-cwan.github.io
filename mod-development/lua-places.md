@@ -196,7 +196,7 @@ end }
 
 The box begins 5 metres below the middle and is 40 metres high. The script waits 3 seconds before it listens to `left`, so that everybody has arrived.
 
-`left` also runs for a player who dies in the area or leaves the game in it. For somebody who left, `teleport` does nothing and answers `false` and a reason. For somebody who died, the game refuses the move. Either way the script goes on.
+`left` also runs for a player who dies in the area or leaves the game in it. For somebody who left, `teleport` does nothing and answers `false` and a reason. For somebody who is dead, the game refuses the move. After some deaths the new body is there at once, and then they are moved. The script goes on in all these cases.
 
 ## Hold players at the start
 

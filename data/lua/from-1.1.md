@@ -200,6 +200,10 @@ Most of these changes give no error, so look for them in your script.
 
 **`players.joined` also runs for everyone who is there already.** In 1.1 many scripts went through `players.all()` first and connected `player_joined` after it. In 1.2 that greets each player twice. Take the loop out.
 
+**Somebody who is still loading isn't counted yet.** `players.joined` runs when they have appeared in the world, and `players.all()` leaves them out until then. If your script waits for a joining player's position or for their loading picture to go away, take that wait out.
+
+**`players.died` runs for more deaths.** After some of them the new body is there at once, for example when somebody falls out of the map. 1.1 reported only `player_respawned` then. Now `players.died` runs first, and `players.respawned` right after it. Check scripts that count deaths.
+
 **Positions are at the feet.** `player:position()` was the body, which is higher. When you compare heights or put something above a player, look at the numbers again. `player:teleport(player.position)` now leaves a player where they stand.
 
 **A box stands on its position.** An `areas.box` with the old middle would hang half its height too high. Take half the height off `y`.

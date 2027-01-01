@@ -47,11 +47,13 @@ These events are about players:
 
 | Event | When |
 |---|---|
-| `players.joined` | A player joined, or was here already when the script started listening |
+| `players.joined` | A player has appeared in the world, or was there already when the script started listening |
 | `players.left` | A player left the game |
 | `players.died` | A player died |
-| `players.respawned` | A player is back, after dying or after `player:respawn()` |
+| `players.respawned` | A player has a new body: after they died, after a respawn from the menu or with `player:respawn()`, or when a door or a job moves them |
 | `players.seated`, `players.unseated` | A player sat down in something, or got out |
+
+After some deaths the new body is there at once, for example when somebody falls out of the map. `players.died` runs first then, and `players.respawned` right after it.
 
 Areas and spawned things have events too, and `modes.ended` runs when a game mode is over. [One game after the other](lua-vehicles-and-camera.md#one-game-after-the-other) uses that one. Areas are on the page [Places and areas](lua-places.md#areas), things on [A ball, two goals and a score](lua-things-and-goals.md).
 
@@ -60,6 +62,8 @@ To listen to one player only, use the same names on that player: `player.died:co
 ## joined also runs for players who are already here
 
 `players.joined` runs for everyone who is there, and then for each player who joins. So you write the set-up for a player once, and it covers the first player and the last.
+
+Somebody who joins has to load the world first, often for 7 to 15 seconds. The event runs when they have appeared, after 45 seconds at the latest, so the handler can move them or show them a banner right away. Until then they aren't in `players.all()` either. If they leave while they are still loading, neither `players.joined` nor `players.left` runs. A player who dies and comes back hasn't joined again.
 
 It doesn't happen inside the line with `connect`. The handler runs once your function pauses or ends. `task.wait(1)` gives it time. This script shows it:
 

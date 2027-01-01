@@ -94,7 +94,7 @@ You make things happen with a `:`, as in `player:banner("Hi")`. `player:anchor()
 
 ## All players
 
-`players.all()` gives a list of everyone who is there at that moment. `#` in front of a list is how many there are:
+`players.all()` gives a list of everyone who is there at that moment. Somebody who is still loading isn't in it yet. `#` in front of a list is how many there are:
 
 ```lua
 local alive = 0
@@ -133,7 +133,7 @@ end
 
 `new_team("Red", color.red)` gives you a table with a name, a colour, an empty list of players and no points.
 
-The handler of `players.joined` puts each player into the smaller team. `#red.players` is how many are in the red one, and `table.insert` adds the player at the end of a list. `players.joined` runs for everyone who is there, and then for each player who joins, so a friend who comes later gets a team as well.
+The handler of `players.joined` puts each player into the smaller team. `#red.players` is how many are in the red one, and `table.insert` adds the player at the end of a list. `players.joined` runs for everyone who is there, and then for each player who joins, so a friend who comes later gets a team as well, as soon as they have appeared in the world.
 
 `team_of` looks for a player in the red list. `member == player` asks whether the two are the same. (`==` compares, and a single `=` gives a name its value.) If they aren't in the list, they must be blue. It gives back two things, the player's team and the other one, and `local team, other = team_of(player)` takes both.
 
