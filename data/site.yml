@@ -158,7 +158,9 @@ mod_sections:
         - text: "**Online.** Build Mode is made for your own local games. Split screen is local."
         - bullets:
             - "You can't build or paint while someone from another PC is in your game, and you can't build in someone else's game."
-            - "From the code, not tried: friends without mods see many of the game's own things, but not everything. They don't see walls, floors, roofs and ramps you build. They can still bump into them. They don't see the game's own house walls that you place, either."
+            - "Friends without mods see the game's own things that you place, if they stay put and work or are loose: most furniture, most doors and vehicles you can drive. From Build Mode 0.4.0 on, they also see the game's ten House walls and the foam blocks."
+            - "They don't see what Build Mode builds itself: walls, windows, doorways, floors, roofs, ramps, steps, stairs, the building set's own fence, ceiling lamps and the spawn point. Walls, floors, roofs and ramps are still solid, so friends can bump into them and stand on them."
+            - "Things that are for looks only mostly show on the host's PC alone, such as trains, many shops and machines, and some TVs and kitchen machines. Marker rings and beams show only on the host's PC."
             - "\"Friends only\" hides your game from the server list, but anyone with the invite code can still join."
         - text: "Build Mode is an early version. It works on game version 1.2 only, and only on the island, not in Space or the Arcade."
 
