@@ -19,7 +19,7 @@ For props and number boards too, see [everything that can be spawned](https://gi
 
 ## Land vehicles
 
-| Name to type | In the game's Sandbox list |
+| Name to type | The game's own name |
 |---|---|
 | `ambulance` | Ambulance |
 | `bus` | Bus |
@@ -81,7 +81,7 @@ For props and number boards too, see [everything that can be spawned](https://gi
 
 ## Air vehicles
 
-| Name to type | In the game's Sandbox list |
+| Name to type | The game's own name |
 |---|---|
 | `fighter_jet` | Fighter jet |
 | `fighter_plane` | Fighter Plane |
@@ -101,7 +101,7 @@ For props and number boards too, see [everything that can be spawned](https://gi
 
 ## Sea vehicles
 
-| Name to type | In the game's Sandbox list |
+| Name to type | The game's own name |
 |---|---|
 | `bumper_boat_1` | BumberBoat1 |
 | `bumper_boat_2` | BumberBoat2 |
