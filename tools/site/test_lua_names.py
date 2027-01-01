@@ -15,7 +15,7 @@ SOURCE = os.path.join(SITE, "_src", "WobblyScript")
 PAGE = os.path.join(SITE, "mod-development", "reference", "wobblyscript")
 PAGES = tuple(f"lua-{n}.md" for n in (
     "scripts", "first-script", "events-and-tasks", "players", "places", "things-and-goals", "vehicles-and-camera",
-    "saving", "mode-tag", "testing")) + ("examples.md",)
+    "saving", "mode-tag", "testing", "vehicle-names")) + ("examples.md",)
 KEPT = os.path.join(SITE, "data", "script-calls", "WobblyScript")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[`~]* *$", re.M | re.S)
 LUA_BLOCK = re.compile(r"^ {0,3}```lua[^\n]*\n(.*?)^ {0,3}```", re.M | re.S)
@@ -124,6 +124,29 @@ class StaleCalls(unittest.TestCase):
             for method in re.findall(r"[\w\]\)]:([a-z_]\w*)\(", lua):
                 with self.subTest(page=page, method=method):
                     self.assertIn(method, methods)
+
+
+def vehicles_on(text):
+    """(name, group, the game's name) for each row of the three tables of lua-vehicle-names.md."""
+    found, group = [], None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            group = line[3:].lower()
+        row = re.match(r"\| `(\w+)` \| (.*?) \|$", line)
+        if row:
+            found.append((row[1], group, row[2]))
+    return sorted(found)
+
+
+class VehicleNames(unittest.TestCase):
+    def test_page_lists_the_releases_vehicles(self):
+        if not os.path.isdir(SOURCE):
+            self.skipTest("no _src/WobblyScript: build the site first")
+        rows = [line.split("\t") for line in read(SOURCE, "WobblyScript", "Data", "spawnables.tsv").splitlines()
+                if not line.startswith("#")]
+        there = sorted({(r[0], r[2], r[4]) for r in rows if r[1] == "vehicle"})
+        self.assertTrue(there, "no vehicles in spawnables.tsv")
+        self.assertEqual(vehicles_on(read(SITE, "mod-development", "lua-vehicle-names.md")), there)
 
 
 class Page(unittest.TestCase):

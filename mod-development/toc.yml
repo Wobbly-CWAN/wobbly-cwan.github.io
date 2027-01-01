@@ -102,6 +102,8 @@
   - name: Reference
     expanded: true
     items:
+    - name: "Vehicle names for Lua scripts"
+      href: lua-vehicle-names.md
     - name: WobblyScript Lua calls
       href: reference/wobblyscript/lua/toc.yml
       topicHref: reference/wobblyscript/lua.md

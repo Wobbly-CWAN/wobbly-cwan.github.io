@@ -52,7 +52,7 @@ end
 
 `players.all()[1]` is the first player in the list. What stands after `else` runs when the answer to the `if` above it is no. The log also says that no `modes.register` is for the mode in `wobblyscript.json`. That's right for now, because the mode comes with the whole game below.
 
-`world.spawn` takes three things in its brackets. The first is the **kind** of thing. Type `ws spawnables` in the console (F6) for the names in your version of the game, or `ws spawnables ball` for the ones with "ball" in them. The second is the place, and the third is a table with options:
+`world.spawn` takes three things in its brackets. The first is the **kind** of thing. Type `ws spawnables` in the console (F6) for the names in your version of the game, or `ws spawnables ball` for the ones with "ball" in them. A vehicle is spawned the same way, and [Vehicle names for Lua scripts](lua-vehicle-names.md) lists their names. The second is the place, and the third is a table with options:
 
 | Option | What it does |
 |---|---|

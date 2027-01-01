@@ -46,7 +46,7 @@ local ok, why = player:drive("go_kart", place)
 
 This asks the game for a new go-kart at the place, with the player at the wheel. It works from far away, on foot or from another vehicle. A vehicle that they got from your pack before is removed. If you leave out the place, the vehicle appears where the player is.
 
-The kinds are the vehicles in `ws spawnables`, for example `golf_cart` or `speed_boat`. A boat needs a place on the water.
+The kinds are the vehicles in `ws spawnables`, for example `golf_cart` or `speed_boat`. [Vehicle names for Lua scripts](lua-vehicle-names.md) lists them all. A boat needs a place on the water.
 
 Friends without mods see the vehicle and can drive it. That has been tried with a joined player, on land, on water and in the air.
 

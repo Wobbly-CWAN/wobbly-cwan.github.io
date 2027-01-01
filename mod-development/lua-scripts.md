@@ -47,6 +47,7 @@ The first four articles explain the basics, and each uses what the ones before i
 | <a id="a-full-example-tag"></a>read a finished game and change it | [A whole game: Tag](lua-mode-tag.md) |
 | <a id="when-something-goes-wrong"></a>find out why a script doesn't work | [When a Lua script doesn't work](lua-testing.md) |
 | repair a pack that was made for 1.0 or 1.1 | [Update a script pack from 1.1 to 1.2](reference/wobblyscript/lua/from-1.1.md) |
+| look up the name of a vehicle | [Vehicle names for Lua scripts](lua-vehicle-names.md) |
 | look up a call | [WobblyScript Lua calls](reference/wobblyscript/lua.md) |
 
 ## Games you can play now
