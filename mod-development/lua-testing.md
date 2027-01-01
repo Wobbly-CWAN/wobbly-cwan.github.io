@@ -60,6 +60,8 @@ The log is the file `BepInEx/LogOutput.log` in the folder of the game you play w
 
 Good places for a `print` are the first line of a handler (does it run at all?) and the line before an `if` (what are the values?). `warn` does the same as `print` and marks the line as a warning, which stands out.
 
+To see whether an event runs at all, connect `print` itself: `players.joined:connect(print)` writes a line such as `player#1` for each player. Write it without `()` after `print`.
+
 ## Load the script each time you save
 
 Loading the world for each change takes long. With **dev mode**, WobblyScript notices that you saved a file, and loads your packs again by itself:

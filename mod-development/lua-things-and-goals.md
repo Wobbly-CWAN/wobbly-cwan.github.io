@@ -57,6 +57,7 @@ end
 | Option | What it does |
 |---|---|
 | `anchored = true` | The thing stays where it is, and nobody can push it. Good for flags. Vehicles can't be anchored |
+| `respawn = true` | The thing comes back to its place when the game takes it away. If it can't appear yet, it waits |
 | `done = function(object, ok, why)` | Runs when the thing has arrived, or when it couldn't |
 
 ## Why does the ball arrive later?
@@ -67,7 +68,19 @@ There are two ways to go on. Put what depends on the ball into `done`, or ask `i
 
 There are also two kinds of "no". If the call itself is refused, there is no object: you get `nil` and the reason. If the game tries and fails, `done` runs with `ok` set to `false`. The most common reason there is `blocked`: a player or a vehicle is in the way.
 
-**Somebody has to be near.** The game loads only the parts of the map that have players near them. A thing can't arrive in the other parts. So bring the players to the field first, and then spawn the ball.
+**Somebody has to be near.** The game loads only the parts of the map that have players near them. A thing can't arrive in the other parts.
+
+## Let the game bring it back
+
+With `respawn = true` your script doesn't have to look after a thing:
+
+- When somebody stands at the place, or that part of the map isn't loaded, the thing waits and tries again every second.
+- When the game takes it away, for example in deep water or because everybody went far away, it comes back to the place where you spawned it.
+- It stays the same object, so the name `ball` in your script goes on working. While it's away, `ball.is_valid` is `false`.
+
+`done` then runs once, when the thing arrives for the first time. The call itself can still be refused, for example without the host's permission, so look at the second value, `why`. The football game uses `respawn` for the ball, the flags and the boards.
+
+This option is new in 1.2.0 and hasn't been tried in a game yet.
 
 ## Put the ball back
 
@@ -105,6 +118,7 @@ Some cases that are good to know:
 | A player carries the ball in and out again without letting go | Nothing |
 | The ball lies inside, and somebody picks it up and carries it out | `object_left`, at the moment it leaves the area |
 | The ball is removed while it's inside | No `object_left`. `ball.gone` runs instead |
+| The ball has `respawn = true` and disappears while it's inside | Nothing. If it comes back inside the area, `object_entered` runs again |
 | The ball was inside before you connected the function | Nothing, until it goes out and comes in again |
 
 A rolling ball, a fast one and a teleported one have been tried in the game. Carrying hasn't been tried with a joined player yet.
@@ -130,7 +144,7 @@ The game has boards with a number on them. You spawn one like a ball, and set it
 board.number = 3
 ```
 
-There are four: `number_board_red`, `number_board_blue`, `number_board_green` and `number_board_yellow`. The number has to be whole. A board shows numbers from -128 to 127, and stays at the end of that range when the script sets more. You can set the number before the board has arrived. It appears as soon as the board is there.
+There are four: `number_board_red`, `number_board_blue`, `number_board_green` and `number_board_yellow`. The number has to be whole. A board shows numbers from -128 to 127, and stays at the end of that range when the script sets more. You can set the number before the board has arrived. It appears as soon as the board is there, and a board with `respawn = true` keeps its number when it comes back.
 
 Friends without mods see the board and its number. A board is a thing like the others and needs the same permission.
 
@@ -142,15 +156,8 @@ The field lies on flat ground in the Village, north of the street from [Places a
 local middle = position.new(286, 29.4, 44)
 local GOALS_TO_WIN = 3
 
-local function somebody_is_near()
-  for _, player in ipairs(players.all()) do
-    if player:distance_to(middle) < 30 then return true end
-  end
-  return false
-end
-
 local function spawn_fixed(kind, place)
-  local object, why = world.spawn(kind, place, { anchored = true })
+  local object, why = world.spawn(kind, place, { anchored = true, respawn = true })
   if not object then print("no " .. kind .. ": " .. why) end
   return object
 end
@@ -158,12 +165,14 @@ end
 modes.register{ on_start = function()
   if world.map ~= "island" then return false, "this game is for the island" end
 
+  local ball, why = world.spawn("beach_ball", middle:offset(0, 1, 0), { respawn = true })
+  if not ball then return false, "no ball: " .. why end
+
   local field = areas.box(middle:offset(0, -4, 0), 30, 20, 22)
   local teams = {
     { name = "Red", color = color.red, side = -1, points = 0, board_kind = "number_board_red" },
     { name = "Blue", color = color.blue, side = 1, points = 0, board_kind = "number_board_blue" },
   }
-  local ball
   local kickoff = false
   local joined = 0
 
@@ -178,8 +187,6 @@ modes.register{ on_start = function()
     player:banner("You are " .. team.name .. ". Keep the ball out of the goal behind you")
   end)
 
-  while not somebody_is_near() do task.wait(1) end
-
   for number, team in ipairs(teams) do
     spawn_fixed("flag", middle:offset(team.side * 10, 0, -3))
     spawn_fixed("flag", middle:offset(team.side * 10, 0, 3))
@@ -191,31 +198,15 @@ modes.register{ on_start = function()
       kickoff = true
       local scorers = teams[3 - number]
       scorers.points = scorers.points + 1
-      if scorers.board and scorers.board.is_valid then
-        scorers.board.number = scorers.points
-      end
+      if scorers.board then scorers.board.number = scorers.points end
       local text = "Goal for " .. scorers.name .. "! " .. teams[1].points .. " : " .. teams[2].points
       if by then text = text .. " Last held by " .. by.name end
       players.banner(text)
     end)
   end
 
-  local function new_ball()
-    ball = world.spawn("beach_ball", middle:offset(0, 1, 0), {
-      done = function(object, ok, why)
-        if not ok then ball = nil end
-      end,
-    })
-    if ball then
-      ball.gone:connect(function(why) ball = nil end)
-    end
-    kickoff = false
-  end
-
   while teams[1].points < GOALS_TO_WIN and teams[2].points < GOALS_TO_WIN do
-    if not ball then
-      new_ball()
-    elseif ball.is_valid and (kickoff or not field:contains(ball)) then
+    if ball.is_valid and (kickoff or not field:contains(ball)) then
       kickoff = not ball:teleport(middle:offset(0, 1, 0))
     end
     task.wait(1)
@@ -238,13 +229,13 @@ Load the world again and start it with `mode football` in the console (F6). Two 
 
 **Who plays where.** `joined` counts the players. `joined % 2` is what is left over when you divide by 2, so it's 0 for every second player. In the line with `player:teleport`, `(joined % 5) * 2 - 4` gives a number from -4 to 4, so that the players of a team arrive beside each other and not on one spot.
 
-**Refusing a map.** The numbers in line 1 belong to the island. On another map the first line of `on_start` refuses to start, and the host reads the reason. [Places and areas](lua-places.md#which-map-is-the-script-on) says more about this.
+**Refusing a map.** The numbers in line 1 belong to the island. On another map the first line of `on_start` refuses to start, and the host reads the reason. The same happens when the ball is refused, for example because the host hasn't allowed `world.spawn`. [Places and areas](lua-places.md#which-map-is-the-script-on) says more about this.
 
 **Which thing is it?** The flags and boards come from this pack too. `~=` means "is not": when the object isn't the ball, `return` ends the function, and nobody scores.
 
 **One goal at a time.** After a goal, `kickoff` is `true` until the ball is back. In that time the ball can roll out of the goal and in again, and it isn't counted a second time.
 
-**A ball that is lost.** A loose thing can disappear, for example in deep water or when everybody goes far away. `ball.gone` runs then, the script sets `ball` to `nil`, and the loop spawns a new one. A ball outside the field comes back to the middle.
+**A ball that is lost.** When the ball disappears, `respawn = true` brings it back to the middle. When it only rolls off the field, the last loop notices that and teleports it. The loop asks `ball.is_valid` first, because a ball that is away can't be moved.
 
 ## When a thing is gone
 
@@ -254,7 +245,7 @@ Load the world again and start it with `mode football` in the console (F6). Two 
 |---|---|
 | `removed` | Your script removed it |
 | `stopped` | The mode or the pack that spawned it ended |
-| `lost` | The game took it away |
+| `lost` | The game took it away. With `respawn = true` it comes back, and `gone` doesn't run for this |
 | `replaced` | It was a vehicle, and `player:drive` gave its driver another one |
 
 You don't have to tidy up. Everything a mode spawned is removed when the mode ends, whether your script or the host ended it.
@@ -275,7 +266,7 @@ A pack can have 150 things in the world at once, and all packs together 300. It 
 |---|---|
 | `not allowed` | The line with `permissions` is missing in `wobblyscript.json`, or the host hasn't allowed it |
 | `no kind 'beachball'` and more text | The name of the kind is wrong. `ws spawnables ball` lists the right ones |
-| The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. The script tries again each second |
+| The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. The game tries again each second |
 | The ball goes through a goal and nothing happens | The box sits too high or too low, or the ball isn't one that your script spawned |
 | `attempt to index a nil value (reading 'name')` | `by` was `nil`. Ask `if by then` first |
 | `board.number: a whole number, got 2.5` and more text | Use `math.floor` on the number first |

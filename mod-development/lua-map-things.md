@@ -15,10 +15,10 @@ You need WobblyScript 1.2.0, and [Build Mode](../mods/buildmode/), which brings 
 1. In the game, press **Tab** or **F2** and pick **Build mode**. Your character stays where it is while you fly.
 2. Choose a place for the clubhouse. It needs walls that your friends can see too, and one way in. There are two ways to get them:
    - **A place that's part of the island,** such as a house or a yard that was there before you built anything. Everyone sees its walls.
-   - **Fences or foam blocks** from the Build window, put up as walls round a flat place. They are things that the game shows to everyone in the game.
+   - **Fences** from the Build window, put up as walls round a flat place. The game shows them to everyone.
 
-   Two kinds of walls don't work for this, because only the host's PC shows them: the walls you build with Build Mode's own parts, and the pieces of the game called **House walls** in the Build window. Friends without mods see nothing there, and can still bump into them.
-3. Open the Build window with **Tab** or **C**, pick a door, and put it into the way in. It has to be one of the doors in the list below, because a script can't open every door. **Orange Gravity Door** is a little over 3 metres wide and goes straight up, so it needs no room beside it.
+   Two kinds of walls don't work for this, because only the host's PC shows them: the walls you build with Build Mode's own parts, and the pieces of the game called **House walls** in the Build window. Friends without mods see nothing there, and can still bump into them. House walls that a script puts down with [`world.spawn`](lua-things-and-goals.md#put-a-ball-into-the-world) are different: everyone sees those.
+3. Open the Build window with **Tab** or **C**, pick a door, and put it into the way in. It has to be one of the doors in the list below, because a script can't open every door. **Posh Gate** is a good choice, above all between fences, because your friends see the gates too.
    <!-- WAITS: the clubhouse run. Name one place on the island and one door that fits its way in; check the door beside a row of Hard Hat Fence (sizes from scratch/world-editor/plan-test-maps.md, not seen in a picture). -->
 4. If the place has a ceiling, put one of the three ceiling lamps under it: **Dome Lamp**, **Round Lamp** or **Long Lamp**. A script can change the light of these three. Without a ceiling, leave the lamp out. [Try three changes](#try-three-changes) says what to do in the script then.
 
@@ -31,14 +31,16 @@ Build before your friends join. Build Mode doesn't open while somebody on anothe
 | What | What they get |
 |---|---|
 | Houses, yards and walls that are part of the island | They see them |
-| Fences, foam blocks, props, vehicles, and the doors in the list above | They see them |
+| Fences, gates, ordinary vehicles, and nearly all furniture | They see them |
+| Doors | They see most house, shop and garage doors. For the other doors in the list above, ask a friend what they see before you build on it |
+| **Pull Lever**, **Hot Engine Button** and **Cold Engine Button** | They see them |
+| **Lever**, and the temple, banana and stone floor buttons | They don't see them |
 | Walls, floors, roofs and ramps from Build Mode's own parts | They don't see them, but they bump into them |
 | The game's **House walls**, put down from the Build window | They don't see them either, and can bump into them |
-| Things that are only for looks, such as shops and cash machines | They don't see them |
 | Ceiling lamps, and the colour of their light | They don't see them. Only the host's PC shows them |
 | Markers, rings and start places | They don't see them |
 
-This is what the code of the mods says. A clubhouse hasn't been tried with a friend without mods yet.
+The game has many more things than this table, and friends don't see all of them. The table comes from the code of the game and the mods. A clubhouse hasn't been tried with a friend without mods yet.
 <!-- WAITS: the clubhouse run with a joined player: the walls, the door in its place, the door moving. Then change the two sentences on what hasn't been tried. -->
 
 Whether they see a script open and shut the door has to be tried as well. The clubhouse works without the lamp, because the door shows the same thing. Do it that way in your own game: a lamp can be an extra, but nobody should have to see it to play.
@@ -143,7 +145,9 @@ A door doesn't shut on somebody who stands in it. It waits until they're gone.
 
 ## Let somebody press a button
 
-Build Mode has step-on buttons, a pull lever and laser beams. A script can listen to them. Put down a step-on button, give it the name `Clubhouse button`, and add these lines to the script, above `modes.register`:
+Build Mode has step-on buttons, a lever and laser beams. A script can listen to them. Use the ones that your friends see too: **Hot Engine Button** or **Cold Engine Button** to step on, and **Pull Lever**. The one that is only called **Lever** isn't shown to friends without mods.
+
+Put down a **Hot Engine Button**, give it the name `Clubhouse button`, and add these lines to the script, above `modes.register`:
 
 ```lua
 local button = things.need("Clubhouse button").button
@@ -156,7 +160,7 @@ end)
 
 `pressed` runs once for each press. **`player` can be `nil`,** because the game can't always say who it was. That happens when two people stand on the button. So ask `if not player then return end` before you use the name.
 
-A lever and a laser beam never know who it was. Write their function without the player:
+A lever and a laser beam never know who it was. Put down a **Pull Lever**, name it `Clubhouse lever`, and write their function without the player:
 
 ```lua
 local lever = things.need("Clubhouse lever").button

@@ -149,6 +149,7 @@ Both teams are made inside `on_start`, so each round starts at 0 : 0. The line `
 | `player:hide_outfit()`, `player:show_outfit()` | The clothes coming off and going back on |
 | `players.banner(...)` | The banner |
 | `player:banner(...)` | The banner, if it's meant for them |
+| `players.status(...)`, `player:status(...)` | A banner each time the text changes. Only players with ModdingToolkit have the [line that stays](lua-vehicles-and-camera.md#keep-the-lap-on-the-screen) |
 
 They're in a team and score like everybody else. They have no console, so don't make your game wait for a typed command.
 

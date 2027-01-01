@@ -145,19 +145,14 @@ An area can't be seen by anybody, with or without mods. That's why the town has 
 ## Put up signs
 
 ```lua
-task.every(10, function()
-  for name, kind in pairs(signs) do
-    local thing = things[name]
-    if not (thing and thing.is_valid) then
-      things[name] = world.spawn(kind, places[name], { anchored = true })
-    end
-  end
-end)
+for name, kind in pairs(signs) do
+  world.spawn(kind, places[name], { anchored = true, respawn = true })
+end
 ```
 
 `world.spawn` puts a thing of the game into the world: a wagon at the farm, an anchor at the harbour and a treasure chest at the market. `anchored = true` holds it in place, so nobody can drag it away.
 
-A thing can only appear when a player is near its place and nobody stands on the spot. It can also go away when everybody has left that part of the map. So the script looks every 10 seconds and puts up each sign that is missing. [A ball, two goals and a score](lua-things-and-goals.md) has more about spawned things. When you have placed the market and stay on the spot, take a few steps to the side.
+A thing can only appear when a player is near its place and nobody stands on the spot. It can also go away when everybody has left that part of the map. With `respawn = true` the game takes care of both: the sign waits until it can appear, and comes back when it was taken away. [A ball, two goals and a score](lua-things-and-goals.md) has more about spawned things. When you have placed the market and stay on the spot, take a few steps to the side.
 
 The end of the mode takes the signs away again.
 
@@ -227,7 +222,6 @@ modes.register{ on_start = function()
   end
 
   local carrying = {}  -- the job a player has goods from, by player.id
-  local things = {}    -- the signs that stand in the world
 
   players.joined:connect(function(player)
     local job, coins = player.data:get("job"), player.data:get("coins", 0)
@@ -268,14 +262,9 @@ modes.register{ on_start = function()
     end
   end)
 
-  task.every(10, function()
-    for name, kind in pairs(signs) do
-      local thing = things[name]
-      if not (thing and thing.is_valid) then
-        things[name] = world.spawn(kind, places[name], { anchored = true })
-      end
-    end
-  end)
+  for name, kind in pairs(signs) do
+    world.spawn(kind, places[name], { anchored = true, respawn = true })
+  end
 end }
 ```
 
@@ -287,7 +276,7 @@ end }
 
 1. Load the world again, so that the game reads the new script.
 2. Walk to the place for the farm, open the console with F6 and type `cmd place farm`. Do the same with `cmd place harbour` and `cmd place market`. Leave at least 15 metres between them.
-3. Type `mode town`. The signs appear within about 10 seconds, each one when somebody is near.
+3. Type `mode town`. Each sign appears when somebody is near and nobody stands on its spot.
 4. Walk to the wagon, and then to the treasure chest. You have 10 coins.
 5. Go to the main menu, open the world again and type `mode town`. The banner says "Welcome back, farmer! You have 10 coins".
 
@@ -368,6 +357,7 @@ town, the world: 157 B: "deliveries", "places_island"
 ```
 
 Only the first one works at once. The others tell you what they would do. To do it, type the same line again with `confirm` at the end, for example `ws data town reset world confirm`. `reset` and `prune` first write a copy of the values into the world's `Mods` folder, and the answer tells you its name.
+<!-- WAITS: with WobblyScript 32da6fb and the toolkit of the first game run, the console takes the trailing "confirm" for itself and ws data never sees it. Check this command again before the release. -->
 
 `copy-to` is for the day you rename your pack. The values belong to the `id` in `wobblyscript.json`, so a pack with a new `id` starts empty.
 

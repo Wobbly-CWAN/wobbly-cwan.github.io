@@ -207,5 +207,6 @@ A loop that never pauses is stopped by the game, and so is a function that uses 
 | `aborted: budget` | A loop ran on and on without a pause. A loop that should go on for long needs a `task.wait` in it. Three times within a minute, and the pack is stopped |
 | `attempt to concatenate a nil value` | One of the pieces between `..` isn't there. Often it's a name that is spelled differently further up |
 | Some banners are missing | Banners are shown one after the other, about 4 seconds each. Three can wait. When your script sends another one, the oldest of the three is left out. The same text isn't shown again within 10 seconds either, so in the first script a player who dies twice in that time gets one banner |
+| A banner has lost its colours | It's longer than 200 characters, and the colour tags count too. WobblyScript then shows the text without colours. Shorten it |
 
 Next: [Players and teams in Lua](lua-players.md)

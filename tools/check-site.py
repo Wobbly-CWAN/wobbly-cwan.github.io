@@ -51,9 +51,9 @@ for p in ("index.html", "install/index.html", "help/index.html", "mod-developmen
           "mod-development/lua-examples.html", "mod-development/lua-scripts.html",
           *(f"mod-development/lua-{n}.html" for n in ("first-script", "events-and-tasks", "players", "places",
             "things-and-goals", "vehicles-and-camera", "saving", "mode-tag", "map-things", "testing")),
-          "mod-development/reference/wobblyscript/lua/from-1.1.html",
           # The address WobblyScript 1.2.0 writes into its log.
-          "reference/wobblyscript/lua/from-1.1.html", "mod-development/inspecting.html", "mod-development/patching.html",
+          "mod-development/reference/wobblyscript/lua/from-1.1.html",
+          "mod-development/inspecting.html", "mod-development/patching.html",
           "mod-development/debugging.html", "mod-development/testing.html",
           "mod-development/pictures-and-sounds.html", "mod-development/shaders.html"):
     if not os.path.isfile(os.path.join(site, p)):

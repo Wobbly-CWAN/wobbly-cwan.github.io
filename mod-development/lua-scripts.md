@@ -187,20 +187,7 @@ bind K cmd hill
 
 From then on, K runs it. The key is saved. [More about `bind`](examples.md#a-key-for-a-command).
 
-## Example packs
-
-Besides Tag, which comes with WobblyScript, there are four small packs to read and copy. Comments in each file explain it. They pass their tests outside the game. None of them has been run in a game yet.
-
-| Pack | What it shows | The host has to allow |
-|---|---|---|
-| [King of the hill](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/king-of-the-hill) | Points for whoever stands alone in an area. The area and its flag move every minute | `world.spawn` |
-| [Checkpoint dash](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/checkpoint-dash) | A race. The host places the checkpoints with a command, and a player who respawns is taken back to their last one | `world.spawn` |
-| [Podium](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/podium) | The end of a game: the first three on blocks, with their points on number boards and the camera on them | `world.spawn`, `players.control` |
-| [Prop storm](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/docs/examples/prop-storm) | Beach balls fall around the players and the cameras shake while the weather is a storm. It has no mode and doesn't start the storm | `world.spawn`, `players.control` |
-
-To try one, copy its whole folder into `CWAN/scripts/`, switch the pack on, and tick what it asks for.
-
-<!-- WAITS: the tag v1.2.0, for the four links. If refs/archive/120-modes (football, race, hide-and-seek, roleplaying) is in the release, add its packs; they need Map Overlay. Change "None of them has been run" when one has. -->
+## Show us yours
 
 Do you have an example worth showing? [Tell us in Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
