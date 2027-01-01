@@ -204,7 +204,7 @@ If a player opens or shuts the door by hand, their choice counts, until the scri
 | `door has no member 'open'` | There is no `door:open()`. Write `door.is_open = true` |
 | `light.brightness: 0 to 2, got 5` | The number is too large |
 | `needs mapoverlay.things 1, which isn't installed` in `ws list` | Map Overlay is missing in this copy of the game. Install Build Mode |
-| `needs your OK: mapoverlay.things` in `ws list` | The host hasn't allowed "Switch doors and lights you built" yet |
+| `needs your OK: Switch doors and lights you built` in `ws list` | The host hasn't allowed "Switch doors and lights you built" yet |
 | `uses mapoverlay.things but doesn't ask for mapoverlay.things` | The line with `permissions` is missing in `wobblyscript.json` |
 | `mapoverlay.things isn't in this pack's "uses"` | The line with `uses` is missing in `wobblyscript.json` |
 | `attempt to index a nil value (reading 'name')` | `player` was `nil` in a button's function. Ask `if not player then return end` first |
