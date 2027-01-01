@@ -167,11 +167,11 @@ modes.register{ on_start = function()
   -- 4. Go!
   task.wait(3)
   running = true
+  players.banner("Go! North to the second flag, and back")
   for _, racer in pairs(racers) do
     racer.player:release()
     racer.player:status("Lap 1 of " .. settings.laps)
   end
-  players.banner("Go! North to the second flag, and back")
 
   while not winner do
     local left = 0
@@ -206,7 +206,7 @@ end }
 
 Switch **Village race** on under **Mods** in the pause menu, tick both permissions, and load the world again. Start it with `mode race` in the console (F6). You can drive it alone.
 
-**What we tried:** three players on two PCs, the second PC without mods. All of them sat in their go-karts about a second after the start, were held until "Go!", and saw the winner at the end. A test program put the go-karts at the checkpoints. Nobody has driven the whole way in a real race yet.
+**What we tried:** three players on two PCs, the second PC without mods. All of them sat in their go-karts about a second after the start and were held there, and both PCs showed the winner at the end. We haven't checked yet when "Go!" appears on the second PC. A test program put the go-karts at the checkpoints. Nobody has driven the whole way in a real race yet.
 
 `racers` holds an entry for each driver, under the player's `id`: the player, the checkpoint they need next, and their laps. `pairs` goes through a table with keys like these, as `ipairs` does through a list. Who got no go-kart has no entry, so the checkpoints ignore them.
 
@@ -296,7 +296,7 @@ Switch on all three packs under **Mods** in the pause menu, and tick their permi
 - `modes.all()` is the list of all modes. The script looks through it for one that is running, in case the host has started a game in those 10 seconds.
 - `modes.start` starts a mode, and would end one that is running. It answers `false` and a reason when it can't.
 
-Friends without mods see the banner, and then the next game. Starting a mode from a script hasn't been tried in the game yet, only in our tests outside it.
+Friends without mods see the banner, and then the next game. Starting a mode from a script has been tried in the game, with a joined player without mods.
 
 ## Try three changes
 
