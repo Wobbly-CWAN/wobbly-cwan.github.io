@@ -15,17 +15,17 @@ You need WobblyScript 1.2.0, and [Build Mode](../mods/buildmode/) 0.4.0 or newer
 1. In the game, press **Tab** or **F2** and pick **Build mode**. Your character stays where it is while you fly.
 2. Choose a flat place, and give the clubhouse walls that your friends can see too, with one way in. There are three ways to get them:
    - **The game's House walls.** Open the Build window with **Tab** or **C** and look for the group **House walls**. Friends without mods see all ten of them, and the walls stop them too: **Brick Wall**, **Brick Wall Corner**, **Brick Wall with Door**, **Brick Wall with Window**, **Yellow Outline Wall**, **Yellow Outline Corner**, **Yellow Outline Wall with Door**, **Yellow Outline Wall with Window**, **Yellow Outline Wood Frame** and **Wood Frame Wall**. This needs Build Mode 0.4.0.
-   - **Fences** from the Build window, put up as walls.
+   - **The game's fences** from the Build window, such as **Wire Fence** or **Hard Hat Fence**, put up as walls.
    - **A place that's part of the island,** such as a house or a yard that was there before you built anything.
 
-   Don't use Build Mode's own parts here: **Floor**, **Ramp**, **Wall** and the roof parts. Friends without mods can stand on them and bump into them, but they don't see them. That's also why the ground should be flat: your friends wouldn't see a floor that you build over a slope.
+   Don't use Build Mode's own parts here: **Floor**, **Ramp**, **Wall**, **Fence** and the roof parts. Friends without mods don't see them, but they can stand on the floors, ramps and roofs, and bump into the walls. That's also why the ground should be flat: your friends wouldn't see a floor that you build over a slope.
 3. Pick a door in the Build window and put it into the way in. It has to be one of the doors in the list below, because a script can't open every door. **Posh Gate** is one that your friends see too. It's large, about 9 metres wide and higher than the walls, so leave a gap as long as two House walls for it. Any other door needs a gap that fits its own size. The doorway in **Brick Wall with Door** is 2.1 metres wide and 2.8 metres high, and the one in **Yellow Outline Wall with Door** is 1.6 metres wide and 2.6 metres high.
    <!-- WAITS: the clubhouse run. Which door from the list fits a gap between House walls, or the doorway of a wall with Door, and whether one of the three ceiling lamps can hang there; check the door beside a row of Hard Hat Fence too. -->
 4. If the place has a ceiling, put one of the three ceiling lamps under it: **Dome Lamp**, **Round Lamp** or **Long Lamp**. A script can change the light of these three. Without a ceiling, leave the lamp out. [Try three changes](#try-three-changes) says what to do in the script then.
 
 Build before your friends join. Build Mode doesn't open while somebody on another PC is in your game.
 
-**Doors a script can open:** Automatic Doors, Hospital Doors, Iron Doors, Orange, Red and Yellow Gravity Door, Posh Gate, Posh Gate 2, White, Red, Blue and Yellow Garage, Double Garage, Fire Station Door and Force Field Door. The ordinary house and shop doors on hinges aren't among them. Some of these doors open by themselves for anyone who comes near. While a script sets such a door, only the script opens it.
+**Doors a script can open:** Automatic Doors, Hospital Doors, Iron Doors, Orange, Red and Yellow Gravity Door, Posh Gate, Posh Gate 2, White, Red, Blue and Yellow Garage, Double Garage, Fire Station Door, Force Field Door and Sewer Trapdoor. The ordinary house and shop doors on hinges aren't among them. Some of these doors open by themselves for anyone who comes near. While a script sets such a door, only the script opens it.
 
 **What friends without mods see.** This table is for friends who join without any mods:
 
@@ -33,11 +33,12 @@ Build before your friends join. Build Mode doesn't open while somebody on anothe
 |---|---|
 | Houses, yards and walls that are part of the island | They see them |
 | The game's ten **House walls** | They see them, and get through only where there's a doorway |
-| Fences, gates, foam blocks, ordinary vehicles, and nearly all furniture | They see them |
+| The game's fences, gates, foam blocks, ordinary vehicles, and nearly all furniture | They see them |
 | Doors | They see most house, shop and garage doors. For the other doors in the list above, ask a friend what they see before you build on it |
 | **Pull Lever**, **Hot Engine Button** and **Cold Engine Button** | They see them |
 | **Fallen Lever** and **Monkey Banana Button** | They don't see them |
 | Build Mode's own parts: **Floor**, **Ramp**, **Wall** (also with a door or window) and the roof parts | They don't see them, but they stand on them and bump into them |
+| Build Mode's own **Fence** | They don't see it |
 | Ceiling lamps, and the colour of their light | They don't see them. Only the host's PC shows them |
 | Markers, rings and start places | They don't see them |
 
