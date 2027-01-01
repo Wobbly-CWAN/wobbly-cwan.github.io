@@ -27,9 +27,8 @@ First find the folder of the game you play with mods:
 
 In it, open `CWAN`, then `scripts`. If `scripts` isn't there, make it. Make the folder `hello` inside it, and the folder `server` inside `hello`.
 
-<!-- Take this warning out once CWAN's fix (cwan.13) is released. -->
 > [!WARNING]
-> On PC Game Pass, **File > Remove all mods...** in CWAN also deletes the packs you put in `CWAN/scripts`. Copy them to another folder first. We're working on a fix.
+> On PC Game Pass, update CWAN to 1.36.5-cwan.13 or newer before you use **File > Remove all mods...**. From that version on, your packs stay. Older versions also delete the packs in `CWAN/scripts`. A repair or a reinstall in the Xbox app can still delete everything in the game's folder, so keep a copy of your packs somewhere else.
 
 <!-- picture: lua12-first-folder | still | The file manager with CWAN/scripts/hello open: wobblyscript.json and the folder server, with the whole path readable in the address bar. File name endings are shown. -->
 
