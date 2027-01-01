@@ -25,6 +25,7 @@ import guide  # noqa: E402
 import manual  # noqa: E402
 import previews  # noqa: E402
 import versions  # noqa: E402
+import twopcs  # noqa: E402
 import worlds  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -1066,6 +1067,12 @@ Each folder in there belongs to one modded instance. The backups are inside. The
                              "Back up your modded Wobbly Life worlds, restore them, copy them and move them to another computer.",
                              main)
 
+    def two_pcs_page(self):
+        main = f'<section class="guide"><div class="wrap mbody">\n{twopcs.BODY}\n</div></section>'
+        return self.document("../", "two-pcs", f"{twopcs.TITLE}: CWAN for Wobbly Life",
+                             "Play Football and Hide and seek in Wobbly Life on two PCs at home, with one Steam account.",
+                             main)
+
     def friends_picture(self, slot, alt):
         """A picture slot of /friends/: the Custom Game window from the catalog, the others from data/site.yml. Empty
         slots show nothing."""
@@ -1090,6 +1097,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
         main = f"""<section class="guide"><div class="wrap mbody">
 <h1>Play with friends</h1>
 <p class="intro">You host the game on your PC and your friends join you. With most mods, only you need to install anything.</p>
+<p>Two PCs in one home and one Steam account? See <a href="../two-pcs/">Play on two PCs at home</a>.</p>
 <h2>Who can join?</h2>
 <div class="mtable"><table>
 <tr><th>Your friend plays on</th><th>Can they join your modded game?</th></tr>
@@ -1129,6 +1137,8 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p><b>On PC Game Pass,</b> CWAN has Host Tools too, from version 0.4.0 on. One thing hasn't been tried there yet: a script that kicks or bans a player on another PC.</p>
 <h2>Play Tag</h2>
 <p>Install <a href="../mods/wobblyscript/">WobblyScript</a>. In the Custom Game window, choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
+<h2>Play Football or Hide and seek</h2>
+<p>These games work with WobblyScript too, and you can vote on which one comes next. <a href="../two-pcs/">Play on two PCs at home</a> shows how to install and start them. So far we've only tried them with two PCs in one home, where the second one joined by the address of the first.</p>
 <h2>Kick or ban a player</h2>
 <p>With Host Tools, press <b>F8</b> to open the Server window.</p>
 <ul>
@@ -1333,6 +1343,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     site.write("contact/index.html", pages.contact_page())
     site.write("console/index.html", pages.console_page())
     site.write("friends/index.html", pages.friends_page())
+    site.write("two-pcs/index.html", pages.two_pcs_page())
     site.write("steam-cloud/index.html", pages.steam_cloud_page())
     site.write("worlds/index.html", pages.worlds_page())
     base = f"/{base.strip('/')}/".replace("//", "/")

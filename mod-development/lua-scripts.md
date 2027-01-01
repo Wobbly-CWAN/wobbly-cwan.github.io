@@ -63,7 +63,9 @@ These packs are finished. You can play them, or open their files and see how the
 
 Only the host installs them. Each page says how: install WobblyScript with CWAN, and WobblyScript-Utilities if the pack needs it. Then download the pack's zip from [the releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases) and unzip it into `CWAN/scripts/`. CWAN can't install packs itself yet.
 
-They were tried with a second PC that joined by IP address over the local network. Joining through Steam, Crossplay or PC Game Pass hasn't been tried with them yet.
+[Play on two PCs at home](../two-pcs/) goes through all the steps for Football and Hide and seek, from the download to the vote. One Steam account is enough.
+
+All four packs were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
 
 ## Only the host needs the mod
 

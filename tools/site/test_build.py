@@ -396,7 +396,8 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('<li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. '
                       'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("help/index.html"))
         self.assertIn("<loc>https://wobbly-cwan.github.io/help/</loc>", read("sitemap.xml"))
-        self.assertIn('<a href="../friends/">Play with friends</a><a href="../steam-cloud/">Steam Cloud and your worlds</a>',
+        self.assertIn('<a href="../friends/">Play with friends</a><a href="../two-pcs/">Play on two PCs at home</a>'
+                      '<a href="../steam-cloud/">Steam Cloud and your worlds</a>',
                       read("parents/index.html"))
 
     def test_missing_media_index_fails(self):
@@ -642,6 +643,20 @@ class WorldsPageTest(unittest.TestCase):
         self.assertEqual(re.findall(r'href="#([^"]+)"', contents), re.findall(r'<h2 id="([^"]+)"', page))
         for anchor in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(f'id="{anchor}"', page)
+
+
+class TwoPcsPageTest(unittest.TestCase):
+    def test_page(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        pages = build.Pages(build.Site(tmp), {}, {}, "", {}, "1")
+        page = pages.two_pcs_page()
+        self.assertIn("<title>Play on two PCs at home: CWAN for Wobbly Life</title>", page)
+        contents = page.split('<nav aria-label="Contents">')[1].split("</nav>")[0]
+        self.assertEqual(re.findall(r'href="#([^"]+)"', contents), re.findall(r'<h2 id="([^"]+)"', page))
+        for anchor in re.findall(r'href="#([^"]+)"', page):
+            self.assertIn(f'id="{anchor}"', page)
+        self.assertIn('<a href="../two-pcs/">Play on two PCs at home</a>', pages.friends_page())
 
 
 class SectionPartTest(unittest.TestCase):
