@@ -7,7 +7,7 @@ the app is unsigned. {next} marks a sentence to read again when the next client
 ships; it never reaches the page.
 """
 
-WRITTEN_FOR = "1.36.5-cwan.12"
+WRITTEN_FOR = "1.36.5-cwan.13"
 
 def version_warning(client_version):
     """The guide quotes one client's buttons. A warning only: the nightly build mustn't stop on a release."""
@@ -199,7 +199,7 @@ SECTIONS = [
 <p>The game Steam installed was never changed, so there's nothing to undo there. Worlds you made in the modded instance are saved in a different place and stay on the computer.</p>
 <h4>On the Xbox app (PC Game Pass)</h4>
 <ol>
-<li>If you made or added Lua script packs yourself, copy the folder <code>CWAN\\scripts</code> from the game's folder to another place first. The next step deletes it.</li>
+<li>If you made or added Lua script packs yourself, update CWAN to 1.36.5-cwan.13 or newer first. From that version on, the next step keeps your packs. Older versions delete them. A repair or a reinstall in the Xbox app can still delete everything in the game's folder, so keep a copy of your packs somewhere else.</li>
 <li>In CWAN, choose File, then "Remove all mods...".{pic:gp-remove-all}</li>
 <li>Say yes when CWAN asks.</li>
 <li>Delete the CWAN file if you don't want it any more.</li>
