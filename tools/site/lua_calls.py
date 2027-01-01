@@ -35,23 +35,46 @@ def read(source, path):
         return f.read().replace("\r\n", "\n")
 
 
-def allowlist(source):
-    """Allowlist.Names, as the tag's C# source writes it."""
-    block = re.search(r"\bNames\s*=\s*\{(.*?)\};", read(source, f"{CORE}/Allowlist.cs"), re.S)
-    names = re.findall(r'"([^"\\]*)"', block[1]) if block else []
+def lists(source):
+    """(Allowlist.Names, its Lua list or None), as the tag's C# source writes them: one list "Names = { ... };", or
+    the lists "Lua" and "Core" with "Names = Lua.Concat(Core).ToArray();"."""
+    # Comments go first, so that nothing in them is read. A "//" inside a string stays.
+    code = re.sub(r'("(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', lambda m: m[1] or " ",
+                  read(source, f"{CORE}/Allowlist.cs"), flags=re.S)
+
+    def listed(field):
+        block = re.search(rf'\b{field}\s*=\s*\{{((?:"[^"\n]*"|[^"{{}}])*)\}}\s*;', code)
+        return re.findall(r'"([^"\\]*)"', block[1]) if block else []
+
+    names, lua = listed("Names"), None
+    if not names and re.search(r"\bNames\s*=\s*Lua\s*\.\s*Concat\(\s*Core\s*\)\s*\.\s*ToArray\(\s*\)\s*;", code):
+        lua, core = listed("Lua"), listed("Core")
+        names = lua + core if lua and core else []
     if len(names) < 100:
-        sys.exit(f"lua calls: only {len(names)} names read from Allowlist.cs")
-    return names
+        sys.exit(f"lua calls: {len(names)} names read from Allowlist.cs, at least 100 expected. Read are one list "
+                 '"Names = { ... };", or the lists "Lua" and "Core" with "Names = Lua.Concat(Core).ToArray();"')
+    return names, lua
+
+
+def allowlist(source):
+    """Allowlist.Names."""
+    return lists(source)[0]
+
+
+def lua_list(source):
+    """Lua's own names where the source lists them apart, else None."""
+    return lists(source)[1]
 
 
 def calls(names):
     return [n for n in names if ("." in n and not n.startswith("<")) or n in BARE]
 
 
-def own_names(names, doc):
-    """The names of Lua's own functions: what a pack can call that isn't an entry of the file."""
+def own_names(names, doc, lua=None):
+    """The names of Lua's own functions: what a pack can call that isn't an entry of the file. lua: the source's
+    own list of them; without one, every other name counts as Lua's."""
     keys = {e.key for s in doc.sections for e in s.entries}
-    return [n for n in calls(names) if n not in keys]
+    return [n for n in calls(names if lua is None else lua) if n not in keys]
 
 
 def old_names(source):
@@ -144,7 +167,8 @@ def build(source, tag, kept, manuals, shown_previews=False, article=None):
                           players_page(manuals or os.devnull, shown), why, tag.removeprefix("v"))
     # The list is the release's own: with the kept copy shown there is none.
     gone, old_notes = old_names(source) if not why else ([], [])
-    found, notes = lua_pages.files(doc, builtins, own_names(allowlist(source), doc), site, gone=gone,
+    names, lua = lists(source)
+    found, notes = lua_pages.files(doc, builtins, own_names(names, doc, lua), site, gone=gone,
                                    previews=preview_figures() if shown_previews else None,
                                    article=article)
     return found, notes + old_notes, shown, why

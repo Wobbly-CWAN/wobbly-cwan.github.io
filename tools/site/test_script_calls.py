@@ -170,6 +170,28 @@ class Handed(unittest.TestCase):
                 self.assertEqual(",".join(x for s in doc.sections for x in parts_of(s)), wanted)
 
 
+class ModkitOnly(unittest.TestCase):
+    """In format 2, "modkit-only" is another word for "modded-only". The tools know one value."""
+
+    def parse(self, works_for, setting=None, form="Format: 2\n\n"):
+        lines = f"- works for: {works_for}\n" + (f"- set: {setting}\n" if setting else "")
+        return entries(script_calls.parse(f"# Script calls: T 1.0.0\n\n{form}## core 1\n\n"
+                                          f"### clock.now -> number\n- since: 1.0.0\n{lines}\nText.\n"))[0]
+
+    def test_both_words(self):
+        for word in ("modkit-only", "modded-only"):
+            with self.subTest(word=word):
+                entry = self.parse(word, word)
+                self.assertEqual((entry.works_for, entry.set_for), ("modded-only", "modded-only"))
+        self.assertEqual(self.parse("everyone", "modkit-only").set_for, "modded-only")
+
+    def test_old_format(self):
+        with self.assertRaises(script_calls.Refused) as caught:
+            self.parse("modkit-only", form="")
+        self.assertEqual(caught.exception.rule, "mark")
+        self.assertEqual(self.parse("modded-only", form="").works_for, "modded-only")
+
+
 class Anchors(unittest.TestCase):
     def test_two_majors(self):
         doc = fixture("gate", "good-two-majors.md")

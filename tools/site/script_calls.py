@@ -15,6 +15,8 @@ import collections
 import re
 
 MARKS = ("host", "modded-only", "everyone-less", "everyone")  # lowest first
+# Format 2 only: another word for a mark. Entries carry the mark, never the other word.
+ALSO = {"modkit-only": "modded-only"}
 CORE = "core"
 MAX_FIRST_LINE = 120
 # Limits of this reader alone (the gate has none): a file over one of them is refused like any broken rule.
@@ -248,7 +250,8 @@ def parse(data, name="docs/script-calls.md"):
                 if not item:
                     refuse(at, "list-line", 'only these lines go here: ' + ", ".join(ORDERS[form]))
                 seen.append(item[1])
-                values[item[1]] = item[2]
+                values[item[1]] = ALSO.get(item[2], item[2]) \
+                    if form >= 2 and item[1] in ("works for", "set") else item[2]
                 at += 1
             if not THREE.match(values.get("since", "")):
                 refuse(i, "since", '"- since: <major.minor.patch>" is required')
