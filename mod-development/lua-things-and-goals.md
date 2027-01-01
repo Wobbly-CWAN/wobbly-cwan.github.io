@@ -290,6 +290,7 @@ A pack can have 150 things in the world at once, and all packs together 300. It 
 | `no kind 'beachball'` and more text | The name of the kind is wrong. `ws spawnables ball` lists the right ones |
 | The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. Step aside and wait up to 10 seconds. In the log, `something is in its place` means the first of the two |
 | The ball goes through a goal and nothing happens | The ball's centre is above or below the box, `BALL` doesn't fit the ball, or the ball isn't one that your script spawned |
+| A friend sees the same thing twice | This is a known limit. It can happen when everybody has left the place, comes back, and the script spawns something there right away. The second copy is gone when that friend leaves the game and joins again |
 | The ball rolls away from the middle | The ground isn't level. Check the heights with `pos` |
 | A board shows no number from the field | You see its back. Turn it with `:facing(...)` |
 | `attempt to index a nil value (reading 'name')` | `by` was `nil`. Ask `if by then` first |
