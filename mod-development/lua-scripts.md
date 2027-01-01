@@ -35,6 +35,7 @@ The first four articles explain the basics, and each uses what the ones before i
 
 | I want to ... | Article |
 |---|---|
+| play a finished game with friends | [Games you can play now](#games-you-can-play-now) |
 | <a id="a-small-pack"></a>make a first script and see it run | [Your first Lua script](lua-first-script.md) |
 | <a id="banners-what-to-watch-for"></a>react when something happens, wait, count down, show messages | [Events, timers and waiting](lua-events-and-tasks.md) |
 | make teams, colour players, keep a score | [Players and teams](lua-players.md) |
@@ -47,6 +48,21 @@ The first four articles explain the basics, and each uses what the ones before i
 | <a id="when-something-goes-wrong"></a>find out why a script doesn't work | [When a Lua script doesn't work](lua-testing.md) |
 | repair a pack that was made for 1.0 or 1.1 | [Update a script pack from 1.1 to 1.2](reference/wobblyscript/lua/from-1.1.md) |
 | look up a call | [WobblyScript Lua calls](reference/wobblyscript/lua.md) |
+
+## Games you can play now
+
+These packs are finished. You can play them, or open their files and see how they work.
+
+| Pack | What it is |
+|---|---|
+| [Football](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/football/README.md) | Red against Blue with a big ball, five goals win |
+| [Hide and seek](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/hide-and-seek/README.md) | Whoever is found seeks too |
+| [Roleplaying](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/roleplaying/README.md) | A small town with coins, burgers and police |
+| [Game manager](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/game-manager/README.md) | The players vote on the next game |
+
+Only the host installs them. Each page says how: install WobblyScript with CWAN, and WobblyScript-Utilities if the pack needs it. Then download the pack's zip from [the releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases) and unzip it into `CWAN/scripts/`. CWAN can't install packs itself yet.
+
+They were tried with a second PC that joined by IP address over the local network. Joining through Steam, Crossplay or PC Game Pass hasn't been tried with them yet.
 
 ## Only the host needs the mod
 
