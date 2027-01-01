@@ -140,7 +140,7 @@ What it does, from top to bottom:
 - **`CallEverybody`** can wait in the middle, because it's a [coroutine](https://docs.unity3d.com/2022.3/Documentation/Manual/Coroutines.html): `yield return` stops it for three seconds while the game goes on.
 - **[`BannerToAll`](xref:ModdingToolkit.ModNotify.BannerToAll*)** shows the game's own message at the top left, on every PC.
 - **[`Net.Players`](xref:ModdingToolkit.Net.Players)** lists everybody in the game, with and without mods. The host is skipped, and each of the others gets a place in the circle. [`Ground`](xref:ModdingToolkit.ModWorldObjects.Ground*) finds the height of the ground there.
-- **[`Teleport`](xref:ModdingToolkit.ModPlayer.Teleport*)** moves a player. It takes a moment, because the place may have to load first. When it's over, it calls `Arrived` with the result.
+- **[`Teleport`](xref:ModdingToolkit.ModPlayer.Teleport*)** moves a player. It takes a moment, because the place may have to load first. When it's over, it calls `Arrived` with the result. A player who is lying stays lying; [`landOnFeet`](places.md#move-a-player) stands them up.
 - **`Arrived`** writes the result to the log. If the move worked, [`ShakeCamera`](xref:ModdingToolkit.ModPlayer.ShakeCamera*) shakes that player's view.
 
 Change `x_cwan_network` in `Gather.netkan` to `host`. To try it with one PC, start split screen: player 2 comes to player 1.
@@ -153,6 +153,7 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 |---|---|
 | A message on their screen | [`BannerToAll`](xref:ModdingToolkit.ModNotify.BannerToAll*), or [`Banner`](xref:ModdingToolkit.ModNotify.Banner*) for one player |
 | Being moved, or starting again at a respawn point | [`Teleport`](xref:ModdingToolkit.ModPlayer.Teleport*) and [`Respawn`](xref:ModdingToolkit.ModPlayer.Respawn*) |
+| Sitting in a vehicle, or changing to another one | [`EnterVehicle`](world-objects.md#put-a-player-into-a-vehicle) and [`MovePlayers`](world-objects.md#swap-one-vehicle-for-another), with toolkit 0.8.0 or newer on the host's PC |
 | A shaking camera | [`ShakeCamera`](xref:ModdingToolkit.ModPlayer.ShakeCamera*) |
 | The game's own vehicles and networked objects, such as fences and props, the time of day, the weather | The toolkit can [spawn an object](xref:ModdingToolkit.ModWorldObjects.Spawn*). For time and weather you call the game's own classes, as [Host Tools does](https://github.com/Wobbly-CWAN/HostTools/blob/v0.3.0/HostTools/Mono/GameAccess.Mono.cs#L195-L201) |
 | The result of a rule, for example that a car can't be wrecked | A [patch](patching.md) on the host's PC |
@@ -164,6 +165,7 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 | Objects your code builds, such as a cube | Each PC only shows the objects it knows. Theirs doesn't know about yours, but their character can still bump into it, because the host's PC moves the characters |
 | Parts of the game that your code copies on the host's PC, such as a wall of a house | The game only sends networked objects to other PCs. Being part of the game isn't enough |
 | New keys and console commands | Nothing on their PC listens for them |
+| Paying for something with their money | Their own PC keeps it. See [Let players pay](#let-players-pay) |
 
 They can still take part. The host's PC knows where each player is, whether they sit in something and whether they're dead: [`Position`](xref:ModdingToolkit.ModPlayer.Position), [`IsSeated`](xref:ModdingToolkit.ModPlayer.IsSeated), [`IsDead`](xref:ModdingToolkit.ModPlayer.IsDead). So a guest can join your race by standing at the start.
 
@@ -171,6 +173,34 @@ Two `Host` mods to look at:
 
 - [Host Tools](https://github.com/Wobbly-CWAN/HostTools) gives the host bigger games, kicks, announcements, and locks for time and weather.
 - [Multiple Houses](https://github.com/Wobbly-CWAN/MultipleHouses) has a limit for houses that the host sets for all. A guest who wants more than one house needs the mod as well. A `Host` mod can have such extras, as long as the game works for guests without it.
+
+### Let players pay
+
+A player's money is kept on their own PC, and the host's PC only has a copy that can be behind. So a shop that looks at `player.Money` and then takes the price can be wrong. [`TakeMoney`](xref:ModdingToolkit.ModPlayer.TakeMoney*) asks the player's PC, and takes the whole amount or nothing:
+
+```csharp
+// The host's PC.
+private void SellTicket(ModPlayer player)
+{
+    if (!player.CanTakeMoney)
+    {
+        ModNotify.Banner(this, player, "Tickets need ModdingToolkit 0.8.0 or newer on your PC.");
+        return;
+    }
+    player.TakeMoney(this, 50, result =>
+    {
+        if (result.Status == ModMoneyStatus.Done) ModNotify.Banner(this, player, "Here's your ticket!");
+        else if (result.Status == ModMoneyStatus.NotEnough) ModNotify.Banner(this, player, "A ticket costs 50.");
+        else Log.LogWarning($"{player.Name} got no ticket: {result.Reason}");
+    });
+}
+```
+
+- **The player's PC needs toolkit 0.8.0 or newer,** and so does the host's. From a friend with an older one, or without mods, nothing can be taken. [`CanTakeMoney`](xref:ModdingToolkit.ModPlayer.CanTakeMoney) tells you before you offer something. Right after a friend joins, it can be false for a moment.
+- **Only `Done` means paid.** Give nothing for any other answer.
+- **Nobody is asked first.** The player sees a line that says who took how much, so name the price before they buy.
+- **The money is gone.** It doesn't go to the host or to another player.
+- **If the connection drops in between,** `Outcome` is `TimedOut` or `TargetLeft`, and your mod can't know whether the money was taken.
 
 ## A mod that everybody installs
 

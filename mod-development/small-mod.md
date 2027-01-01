@@ -169,7 +169,7 @@ Press **Play** in CWAN, load a world and press K. "Parked here." shows at the le
 
 A `Vector3` holds a place as three numbers, and the question mark in `Vector3?` means it can also be empty. An empty `_spot` means nothing is parked.
 
-[`ModHints.Set`](xref:ModdingToolkit.ModHints.Set*) is made for showing buttons with a title above them. With an empty list of buttons (`new ModHint[0]`) only the title is left, and that's our line. The mod calls it every frame because the distance changes all the time. `_textShown` makes sure that the mod clears the line once, and only when it had put one there.
+[`ModHints.Set`](xref:ModdingToolkit.ModHints.Set*) is made for [showing keys and buttons](examples.md#keys-on-the-screen) with a title above them. With an empty list of buttons (`new ModHint[0]`) only the title is left, and that's our line. The mod calls it every frame because the distance changes all the time. `_textShown` makes sure that the mod clears the line once, and only when it had put one there.
 
 `spot - here` is the way from the player to the spot. Its length is the distance in metres. With `y`, the height, set to 0 it's the distance over the ground.
 

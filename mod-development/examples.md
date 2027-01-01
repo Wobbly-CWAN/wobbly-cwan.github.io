@@ -6,7 +6,7 @@ title: C# examples
 
 # C# examples
 
-Real code from mods you can install today. Each piece that names its source is a few lines out of a public repo, with a link to the whole file at the release it came from. The section on putting a command on a key is a short example of its own.
+Real code from mods you can install today. Each piece that names its source is a few lines out of a public repo, with a link to the whole file at the release it came from. The ones that name no source are short examples of their own.
 
 New to this? Do [Make your first mod](getting-started.md) first. It ends with a mod of your own.
 
@@ -88,6 +88,66 @@ bind K hello
 - In split screen it acts for player 1, unless the line ends with `p2`, `p3` or `p4`.
 
 **Handle the key yourself,** as the template does, when the key is a main part of your mod and has to work for someone who never opens the console, when you need to know how long it's held, or when it should have a row on your settings page.
+
+### Keys on the screen
+
+Show which keys work right now, at the bottom of one player's view:
+
+```csharp
+private static readonly ModHint[] Hints =
+{
+    new ModHint(KeyCode.G, "Drop"),
+    new ModHint(KeyCode.T, ModFlyButton.Use, "Throw"),
+};
+
+private void Update()
+{
+    foreach (ModPlayer player in Net.LocalPlayers)
+    {
+        if (ModWorld.IsFreeRoam) ModHints.Set(this, player, "Carrying a crate", Hints, false);
+        else ModHints.Clear(this, player);
+    }
+}
+```
+
+- **The picture** is the game's own for that key. A key the game has no picture of shows as a square with its name.
+- **On a controller,** the first hint is left out, because a controller has no G. The second names a controller button as well and shows that one instead.
+- **It only shows them.** Your mod still has to react to the key and the button itself.
+- There's one line per player, and the last mod to call `Set` wins. Call [`Clear`](xref:ModdingToolkit.ModHints.Clear*) when the keys stop working.
+
+Hints for any key need toolkit 0.8.0 or newer. Reference: [ModHint](xref:ModdingToolkit.ModHint), [ModHints](xref:ModdingToolkit.ModHints).
+
+### A window full of pictures
+
+For a long list of things to pick from, such as paints or furniture, open a window of your own. This one is nearly as high as the screen, with a grid of pictures, buttons beside it, and a strip below it where the game stays in view:
+
+```csharp
+private string _paint = "Red";
+
+private void OpenPaints(ModPlayer player)
+{
+    var paints = new List<MenuListItem>();
+    foreach (string name in new[] { "Red", "Green", "Blue" })
+        paints.Add(new MenuListItem(name) { Icon = ModIcon.FromFile(typeof(Plugin).Assembly, name + ".png") });
+
+    ModUI.OpenWindow(this, player, "Paints", page =>
+    {
+        page.AddIconGrid(paints, item => _paint = item.Label, new MenuIconGridOptions { MostColumns = 8, RestText = "Pick a paint" });
+        page.AddSide(new MenuSideOptions { Label = "More", Name = _paint }, side =>
+        {
+            side.AddHeader("This paint");
+            side.AddButton("Paint the car", () => Log.LogInfo("Painting it " + _paint));
+        });
+    }, null, new ModWindowOptions { Size = ModWindowSize.ExtraWide, FreeBottom = 0.2f });
+}
+```
+
+- **[`AddSide`](xref:ModdingToolkit.MenuPage.AddSide*)** puts rows in a panel beside the grid. In split screen there's no room for it, so they get a page of their own, and the row that opens it is called `Label`. Buttons, headers, notes, colour squares and small buttons (`AddChips`) can go there. Sliders and switches can't.
+- **[`FreeBottom`](xref:ModdingToolkit.ModWindowOptions.FreeBottom)** is the part of the screen's height that stays free below the window, here a fifth. The most is 0.35.
+- **[`MostColumns`](xref:ModdingToolkit.MenuIconGridOptions.MostColumns)** lets the grid make its pictures smaller to fit more on a line.
+- The window works with a mouse, keys and a controller. It opens for one player on this PC, and only in a loaded world.
+
+These three need toolkit 0.8.0 or newer. `FreeBottom` and `MostColumns` only count in an `ExtraWide` window. For a short list, leave the options out: you get a normal window with the same rows as the in-game menu. Reference: [ModUI.OpenWindow](xref:ModdingToolkit.ModUI.OpenWindow*), [ModWindowOptions](xref:ModdingToolkit.ModWindowOptions), [MenuPage](xref:ModdingToolkit.MenuPage).
 
 ### A message from one PC to another
 

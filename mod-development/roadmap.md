@@ -12,7 +12,7 @@ This page is for you if you'd like to help, or just want to know where things ar
 
 1. **Keeping up with the game.** When Wobbly Life gets an update, the mod manager, the Modding Toolkit and the listed mods are brought up to date first. Everything else waits.<br>
    *Why first:* a mod that doesn't start helps nobody.
-2. **A stable Modding Toolkit.** The toolkit is at 0.7 and its calls can still change. We're reviewing all of them, and then 1.0 freezes them, so a mod you write keeps working when the toolkit updates.<br>
+2. **A stable Modding Toolkit.** The toolkit is at 0.8 and its calls can still change. We're reviewing all of them, and then 1.0 freezes them, so a mod you write keeps working when the toolkit updates.<br>
    *Why before the rest:* every C# mod depends on it, ours and yours.
 3. **Stable infrastructure.** The mod manager (a simpler window with pictures and an update queue is being built), the catalog, both editions of the game, a signed Windows app, and this site with its docs.<br>
    *Why before new mods:* players have to be able to install a mod before a new one is worth making.

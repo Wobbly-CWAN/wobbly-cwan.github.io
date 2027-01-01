@@ -40,12 +40,14 @@ Settings pages, menus, messages on screen, map icons, saving and network message
 |---|---|---|---|---|---|
 | Trips to Space and back, [`ModWorld.Travel`](xref:ModdingToolkit.ModWorld.Travel*) | No | Yes | Yes | Yes | Yes |
 | What a player plays on, [`ReportedPlatform`](xref:ModdingToolkit.ModPlayer.ReportedPlatform) | No | Yes | Yes | Yes | Yes |
+| Who is in a cutscene, [`InCutscene`](xref:ModdingToolkit.ModPlayer.InCutscene) | No | Yes | Yes | Yes | Yes |
+| Shaders from a bundle made with Unity 2022.3, [`ModAssets`](xref:ModdingToolkit.ModAssets) | No | No | Yes | Yes | Yes |
 | An on-screen keyboard for each split-screen player | No | No | No | Yes | Yes |
 | `host` and `connect` in the console | Yes | Yes | Yes | Yes | No |
 
 </div>
 
-Where a part is missing, the call answers "not available" or gives you an empty value. It doesn't stop your mod.
+Where a part is missing, the call answers "not available" or gives you an empty value. It doesn't stop your mod. Shaders work on 0.9 and 1.0 too if your mod brings [a second bundle](shaders.md#one-bundle-per-unity-version). And since 0.9 doesn't say who is in a cutscene, `Teleport` and `Respawn` move a player there even during one.
 
 Our own mods:
 
@@ -75,7 +77,7 @@ Our own mods:
 - **Not yet:** we don't offer it there. It hasn't been tried enough, and we know of nothing that rules it out.
 - **No:** something it needs is missing there.
 
-The toolkit's own in-game test last ran on 0.9 and 1.0 with toolkit 0.5.0, and on 1.1 with 0.6.0. Toolkit 0.7.0 ran there too, during Lost and Found's test, and 0.7.2 during Easy Buttons' test. It loaded a world on all three.
+Toolkit 0.8.0 went through its own in-game test on all five. On 1.2 for Steam no check failed. On the others a few did, nearly all because of the test itself. On 1.0 and 0.9 it hosted a game, but nobody has joined one there yet.
 
 Easy Buttons 1.2.0 passed its test on 1.1. On 1.0 and 0.9 most of the test passed. On 1.0, a driver's door sometimes didn't close on the second press. On 0.9, the test couldn't try the driver's door key. That's why those two still say "Read".
 

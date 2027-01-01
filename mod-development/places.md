@@ -74,6 +74,18 @@ player.Teleport(this, spot, done: result =>
 
 The call returns nothing. The answer comes to `done`, once: right away when the move is refused, otherwise within about 25 seconds. [`ModMoveStatus`](xref:ModdingToolkit.ModMoveStatus) lists what it can say.
 
+**Someone who is lying down stays down.** With toolkit 0.8.0 or newer, a fourth value, `landOnFeet`, stands them up at the new place. Put it in when you start a round or bring somebody back:
+
+```csharp
+player.Teleport(this, spot, null, landOnFeet: true, done: result =>
+{
+    if (result.Status != ModMoveStatus.Done)
+        Log.LogWarning(result.Reason);
+});
+```
+
+`null` keeps the way they face. If something holds them down, such as another mod, they're moved all the same and the status is `StillLying`.
+
 | Who runs your mod | Who it can move |
 |---|---|
 | The host of an online game | Any player. Their PC doesn't need the mod |
@@ -106,4 +118,4 @@ if (ModWorld.Kind == WorldKind.Island)
 
 The island, with its interiors and missions, is `WorldKind.Island`, and Space is `WorldKind.Space`. It's `WorldKind.None` while a world loads. When your mod saves a place, save the map with it.
 
-To put something at a place, read [Things in the world](world-objects.md).
+To put something at a place, read [Things in the world](world-objects.md). To put a player into a vehicle, see [Put a player into a vehicle](world-objects.md#put-a-player-into-a-vehicle).

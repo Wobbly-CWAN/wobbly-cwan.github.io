@@ -262,7 +262,7 @@ ModSettings.AddPage(mod, Texts.PageTitle, page =>
 });
 ```
 
-The same code runs on both editions, and the page works with a mouse and with a controller. [`ModSettings.AddPage`](xref:ModdingToolkit.ModSettings.AddPage*) is for settings. For buttons that do something, use the in-game mod menu, [`ModMenu`](xref:ModdingToolkit.ModMenu): [the Examples page has one](examples.md#a-menu-entry-and-console-commands).
+The same code runs on both editions, and the page works with a mouse and with a controller. [`ModSettings.AddPage`](xref:ModdingToolkit.ModSettings.AddPage*) is for settings. For buttons that do something, use the in-game mod menu, [`ModMenu`](xref:ModdingToolkit.ModMenu): [the Examples page has one](examples.md#a-menu-entry-and-console-commands). It also has [a window of its own](examples.md#a-window-full-of-pictures).
 
 From [LostAndFound/Page.cs](https://github.com/Wobbly-CWAN/LostAndFound/blob/v0.1.1/LostAndFound/Page.cs), Lost and Found 0.1.1.
 

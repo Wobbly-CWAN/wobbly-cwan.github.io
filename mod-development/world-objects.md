@@ -18,6 +18,8 @@ You need the project from [Make your first mod](getting-started.md). The code he
 - [Keep one of the game's own things](#keep-one-of-the-games-own-things)
 - [Find it again](#find-it-again)
 - [Add a part to a vehicle](#add-a-part-to-a-vehicle)
+- [Put a player into a vehicle](#put-a-player-into-a-vehicle)
+- [Swap one vehicle for another](#swap-one-vehicle-for-another)
 - [When it doesn't work](#when-it-doesnt-work)
 
 ## The world loads in squares
@@ -441,6 +443,54 @@ ModConsole.Add(mod, "roofbox", "roofbox: puts a box on the nearest vehicle.", ca
 In our test the centre of mass was the same with and without the box. We haven't compared how the car drives.
 
 Write the values back each time you move the part, or switch its collider on or off. Helicopter Doors does so whenever its door moves ([HeliDoor.cs](https://github.com/Wobbly-CWAN/HelicopterDoors/blob/v1.0.0/HelicopterDoors/HeliDoor.cs#L390-L404)). If the part is only there to be seen, remove its collider before you attach it.
+
+## Put a player into a vehicle
+
+With toolkit 0.8.0 or newer, [`EnterVehicle`](xref:ModdingToolkit.ModPlayer.EnterVehicle*) seats a player. This command uses `NearestVehicle` from above:
+
+```csharp
+ModConsole.Add(mod, "ride", "ride: puts you into the nearest vehicle.", call =>
+{
+    PlayerVehicle vehicle = NearestVehicle(call.Player);
+    if (vehicle == null) { call.Error("No vehicle is loaded near you"); return; }
+    call.Player.EnterVehicle(mod, vehicle.gameObject, ModVehicleSeat.Any, result =>
+    {
+        if (result.Status != ModMoveStatus.Done) Plugin.L.LogWarning("ride: " + result.Reason);
+    });
+});
+```
+
+- **Who can be seated:** the same people [`Teleport` can move](places.md#move-a-player). The host can seat anybody, also a friend without mods. A friend who joined can't seat anyone.
+- **The seat:** `Driver`, `Passenger`, or `Any`, which is the driver's seat when it's free. The first one in always becomes the driver. To fill a car, seat the driver, wait for `Done`, then seat the passengers.
+- **Go on with `result.Vehicle`.** When somebody gets in, the game may [put a copy in the car's place](#find-it-again), and then your variable holds the old one.
+- [`ModMoveStatus`](xref:ModdingToolkit.ModMoveStatus) lists the answers, such as `SeatTaken`, or `SeatRefused` for a locked vehicle.
+
+`EnterVehicle` passed the toolkit's own test in the game, on every version from 0.9 on. We've built the command above and haven't run it yet.
+
+## Swap one vehicle for another
+
+A race where the car turns into a boat, or a power-up that gives a faster car: [`ModVehicles.MovePlayers`](xref:ModdingToolkit.ModVehicles.MovePlayers*) moves everybody from one vehicle into another, in seat order, so the driver keeps driving. It needs toolkit 0.8.0 or newer on the host's PC, and nothing on the others.
+
+```csharp
+// The host's PC. Both are vehicles your mod made; the new one has stood there for half a second or more.
+internal static void Swap(Plugin mod, GameObject oldCar, GameObject newCar, float speed)
+{
+    ModVehicles.MovePlayers(mod, oldCar, newCar, speed, result =>
+    {
+        if (result.Status != ModMoveStatus.Done) { Plugin.L.LogWarning("swap: " + result.Reason); return; }
+        foreach (ModPlayer player in result.LeftOut) ModNotify.Banner(mod, player, "There was no seat left for you.");
+        Plugin.L.LogInfo($"{result.Moved.Count} players now sit in {result.Vehicle.name}");
+    });
+}
+```
+
+- **Speed** is in metres a second, the way the new vehicle's nose points. It's a push at the start, and after that the driver drives. Leave `speed` out if the new vehicle should start from a standstill.
+- **Make the new vehicle first,** at least half a second before, with a free way ahead and nobody in the way. The toolkit's own test [spawns one like this](https://github.com/Wobbly-CWAN/ModdingToolkit/blob/v0.8.0/tests/ToolkitSelfTest/SelfTest080p.cs#L451-L460).
+- **The old vehicle** is empty, switched off and hidden afterwards, and it's still yours. Delete it after a second or more. Sooner, and a camera that's still on it freezes.
+- **Too few seats?** Those without one get out, and `LeftOut` names them. If the swap is refused, everybody still sits in the old vehicle.
+- **Planes** need height and speed: start at least 150 metres above the highest ground ahead. 50 is their top speed, and under 20 they fall.
+
+What we know so far, from the toolkit's own test: it works with one friend who joined, with and without mods. The method above is built and not yet run. A car loses about 2.5 metres a second right after the swap. Somebody who has a menu open during a swap may have to open and close a menu once after getting out before they can walk. We haven't tried it with several friends who joined, with Crossplay or friends on PC Game Pass, with passengers in planes, helicopters or balloons, or with a car on its roof.
 
 ## When it doesn't work
 
