@@ -15,6 +15,8 @@ end }
 
 The list is for game version 1.2. In our tests we drove only some of these vehicles, among them the sports car, the police super car, a plane and a boat. The other names come from the game's list. The second column has the game's own name for each vehicle, spelled as the game spells it.
 
+The [Race pack](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/race/README.md) uses these names too: type one as the value `vehicle` of start place number 1 on your course, and everybody starts in that vehicle.
+
 For props and number boards too, see [everything that can be spawned](https://github.com/Wobbly-CWAN/WobblyScript/blob/v1.2.0/docs/spawn-ids.md).
 
 ## Land vehicles

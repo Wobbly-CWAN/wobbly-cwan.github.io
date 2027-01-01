@@ -59,14 +59,15 @@ These packs are finished. You can play them, or open their files and see how the
 |---|---|
 | [Football](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/football/README.md) | Red against Blue with a big ball, five goals win |
 | [Hide and seek](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/hide-and-seek/README.md) | Whoever is found seeks too |
+| [Race](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/race/README.md) | Through the checkpoints of a course that you build yourself |
 | [Roleplaying](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/roleplaying/README.md) | A small town with coins, burgers and police |
 | [Game manager](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/game-manager/README.md) | The players vote on the next game |
 
-Only the host installs them. Each page says how: install WobblyScript with CWAN, and WobblyScript-Utilities if the pack needs it. Then download the pack's zip from [the releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases) and unzip it into `CWAN/scripts/`. CWAN can't install packs itself yet.
+Only the host installs them. Each page says how: install WobblyScript with CWAN, and WobblyScript-Utilities if the pack needs it. Race also needs Map Overlay 0.4.0, and Build Mode 0.4.0 to build a course, because it comes without one. Then download the pack's zip from [the releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases) and unzip it into `CWAN/scripts/`. CWAN can't install packs itself yet.
 
 [Play on two PCs at home](../two-pcs/) goes through all the steps for Football and Hide and seek, from the download to the vote. One Steam account is enough.
 
-All four packs were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
+Football, Hide and seek, Roleplaying and Game manager were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
 
 ## Only the host needs the mod
 
