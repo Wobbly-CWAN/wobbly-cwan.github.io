@@ -170,7 +170,7 @@ Without the tick the pack still loads. The call then does nothing and gives back
 
 A mod can give scripts more calls. They come in a **module**. List it under `uses` with its major version, for example `"uses": { "hosttools": 1 }`, and get it in the script with `use("hosttools")`. The host needs that mod too, and some modules have a permission of their own.
 
-- **[Host Tools](../mods/hosttools/)** has calls for looking after a game with many players, in its module `hosttools`: who belongs to the staff, who just gave a thumbs up, and removing somebody from the game.
+- **[Host Tools](../mods/hosttools/)** has calls for looking after a game with many players, from version 0.4.0 on. They are in its module `hosttools`: who belongs to the staff, who just gave a thumbs up, and removing somebody from the game.
 
 <!-- WAITS: Host Tools 0.4.0. If it isn't out with WobblyScript 1.2.0, take out its line. Link to Host Tools' list of calls once its manual is on the site. -->
 

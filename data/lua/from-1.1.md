@@ -174,7 +174,7 @@ What isn't in these tables has kept its name and its form.
 
 ### Calls from Host Tools
 
-Host Tools 0.4.0 comes out together with WobblyScript 1.2.0. It has one module, `hosttools`, in place of `hosttools.info`, `hosttools.emotes`, `hosttools.kick` and `hosttools.ban`. In `wobblyscript.json`, that is `"uses": { "hosttools": 1 }`, and in the script `local hosttools = use("hosttools")`.
+This part is only for packs that use Host Tools. With WobblyScript 1.2, they need Host Tools 0.4.0 or newer. From that version on, it has one module, `hosttools`, in place of `hosttools.info`, `hosttools.emotes`, `hosttools.kick` and `hosttools.ban`. In `wobblyscript.json`, that is `"uses": { "hosttools": 1 }`, and in the script `local hosttools = use("hosttools")`.
 
 In this table, `info`, `emotes`, `kick` and `ban` stand for the old modules, as `use` gave them to you:
 
