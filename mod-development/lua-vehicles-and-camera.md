@@ -10,7 +10,7 @@ You need to know [areas](lua-places.md#areas) and how [holding players](lua-plac
 
 **What friends without mods see:** they sit in their go-kart, are held and let go, and see the banners, the flags and the winner in the camera like everybody else. They need nothing installed.
 
-<!-- picture: lua12-race-play | clip, 10 s | Two go-karts next to each other at the start, "Go!", both drive off past a flag; then the winner's picture from the front. -->
+<figure class="cwan-preview"><img src="previews/l03-race-start.jpg" alt="Three red go-karts side by side on a village street, each with a player at the wheel." width="960" height="540" loading="lazy"><figcaption>Each go-kart stands 6 metres from the next one.</figcaption></figure>
 
 ## The pack
 
@@ -81,8 +81,6 @@ A player can leave, or have their place blocked. A script that waits for everyon
 
 The race counts answers instead. `waiting` goes up by one for each accepted order, and down by one each time `done` runs, with a good answer or a bad one. At 0 the race can begin. Who has a go-kart takes part, and the others get a banner and watch. If nobody has one, the mode ends.
 
-`done` in `player:drive` is new and hasn't been tried in a game yet.
-
 ## Hold them until "Go!"
 
 `player:anchor()` without a place holds a player where they are. In a vehicle it holds the vehicle too. `player:release()` lets them go. Friends without mods are held in the same way.
@@ -96,9 +94,9 @@ The start is on a street in the Village, north of the one from [Places and areas
 ```lua
 local start = position.new(276, 29.4, 48, 0)
 local checkpoints = {
-  position.new(280, 27.8, 92),
-  position.new(276, 27.6, 144),
-  position.new(286, 29.1, 60),
+  position.new(280, 26.85, 92),
+  position.new(276, 27.43, 144),
+  position.new(286, 28.76, 60),
 }
 
 -- Four beside each other, 6 metres apart. The next row is 8 metres behind.
@@ -208,6 +206,8 @@ end }
 
 Switch **Village race** on under **Mods** in the pause menu, tick both permissions, and load the world again. Start it with `mode race` in the console (F6). You can drive it alone.
 
+**What we tried:** three players on two PCs, the second PC without mods. All of them sat in their go-karts about a second after the start, were held until "Go!", and saw the winner at the end. A test program put the go-karts at the checkpoints. Nobody has driven the whole way in a real race yet.
+
 `racers` holds an entry for each driver, under the player's `id`: the player, the checkpoint they need next, and their laps. `pairs` goes through a table with keys like these, as `ipairs` does through a list. Who got no go-kart has no entry, so the checkpoints ignore them.
 
 Who joins during the race isn't in `racers`, so they watch until the next one.
@@ -218,7 +218,7 @@ Who joins during the race isn't in `racers`, so they watch until the next one.
 
 A circle has no top and no bottom, so hills and jumps don't matter. An area also notices a vehicle that goes through quickly.
 
-The flags are for the players, because nobody sees an area. The game loads only the parts of the map near the players, and a flag can't arrive in the other parts. With [`respawn = true`](lua-things-and-goals.md#let-the-game-bring-it-back) each flag waits until somebody is near. When everybody has driven away from it, the game can take it out, and it comes back the same way.
+The flags are for the players, because nobody sees an area. Each one stands 5 metres east of its checkpoint. The height in `checkpoints`, the second number, is that of the ground under the flag. For the checkpoint itself it makes no difference. The game loads only the parts of the map near the players, and a flag can't arrive in the other parts. With [`respawn = true`](lua-things-and-goals.md#let-the-game-bring-it-back) each flag waits until somebody is near. When everybody has driven away from it, the game can take it out, and it comes back the same way.
 
 The race doesn't check whether somebody is still in their go-kart. A player who gets out can go on by foot. If you don't want that, add `or not player.is_seated` to the line with `racer.next ~= number`.
 
@@ -226,7 +226,7 @@ The race doesn't check whether somebody is still in their go-kart. A player who 
 
 A banner is gone after a few seconds. `player:status(text)` keeps a line of text at the top of one player's screen until you change it, and `players.status(text)` does that for everyone. `player:status(nil)` takes the line away. The end of the mode does that too.
 
-The line stays only for players who have ModdingToolkit, such as the host. Friends without mods get a banner each time the text changes. So use it for something that changes now and then, like a lap or a score, and not for a clock that counts every second. This comes from the code and hasn't been tried in a game yet.
+The line stays only for players who have ModdingToolkit, such as the host. Friends without mods get a banner each time the text changes. When two of them share a PC in split screen, a text for everyone comes as one banner. So use it for something that changes now and then, like a lap or a score, and not for a clock that counts every second.
 
 ## Move the camera, and give it back
 
@@ -240,6 +240,8 @@ Each call is for one player. To show something to everyone, go through `players.
 
 `at:forward(8)` is 8 metres in front of the winner, in the direction they face. Together with `:offset(0, 3, 0)` the camera stands 3 metres higher and looks back at them.
 
+<figure class="cwan-preview"><img src="previews/l04-race-winner.jpg" alt="A player in a go-kart seen from the front, a flag at the side of the street and two empty go-karts behind." width="960" height="540" loading="lazy"><figcaption>What everyone sees at the end: the camera stands in front of the winner.</figcaption></figure>
+
 - `from` and `at` have to be at least 0.1 metres apart.
 - A pack can use at most 5 different fixed places in a second. More are refused with `too fast`. The same place for all players counts once.
 - When the mode ends, everyone has their own camera again, also when your script never gave it back.
@@ -249,11 +251,58 @@ Each call is for one player. To show something to everyone, go through `players.
 
 A pack can have 32 vehicles at once. When the mode ends, empty ones are removed. A player who still sits in one keeps it until they get out.
 
+## One game after the other
+
+`modes.stop` ends the race, and then the host has to start the next game. A small pack of its own can do that. This one goes back and forth between the race and the [football game](lua-things-and-goals.md).
+
+Make a new folder `evening` in `CWAN/scripts`, with a folder `server` in it. This is `evening/wobblyscript.json`. It has no mode, because the script runs beside the games:
+
+```json
+{
+  "id": "evening",
+  "name": "Game evening",
+  "version": "0.1.0",
+  "wobblyscript": "1.2",
+  "permissions": [ "modes.start" ]
+}
+```
+
+And this is `evening/server/main.lua`:
+
+```lua
+local next_game = {
+  ["race:race"] = "football:football",
+  ["football:football"] = "race:race",
+}
+
+modes.ended:connect(function(mode, how)
+  local following = next_game[mode.id]
+  if how ~= "finished" or not following then return end
+
+  players.banner("The next game begins in 10 seconds")
+  task.wait(10)
+  for _, other in ipairs(modes.all()) do
+    if other.is_running then return end
+  end
+  local ok, why = modes.start(following)
+  if not ok then print("No next game: " .. why) end
+end)
+```
+
+Switch on all three packs under **Mods** in the pause menu, and tick their permissions. The one for **Game evening** says "start and end game modes, also those of other packs". Load the world again, and start the first game with `mode race`.
+
+- `modes.ended` runs when a mode of any pack is over. `mode.id` is the `id` of the pack and the one of the mode, with a colon between them. Because of the colon, the names in the table stand in square brackets and quotes.
+- `how` is `"finished"` when the game ended itself with `modes.stop`. When the host ends it with `mode none`, it's `"stopped"`, and the script leaves it at that.
+- `modes.all()` is the list of all modes. The script looks through it for one that is running, in case the host has started a game in those 10 seconds.
+- `modes.start` starts a mode, and would end one that is running. It answers `false` and a reason when it can't.
+
+Friends without mods see the banner, and then the next game. Starting a mode from a script hasn't been tried in the game yet, only in our tests outside it.
+
 ## Try three changes
 
 - Race with `golf_cart` instead of `go_kart`.
 - Let the players without a go-kart watch a driver. After "Go!", go through `players.all()`, and call `player:set_camera("player", driver)` for everyone who isn't in `racers`. For `driver`, take the `player` of any entry in `racers`.
-- Add a checkpoint. Drive there, type `pos` in the console, and put the place into the list at the right position. The rest of the script stays the same.
+- Add a checkpoint. Drive there, type `pos` in the console, and put the place into the list at the right position. For the height, go to where the flag will stand, 5 metres east, and type `pos` again. The rest of the script stays the same.
 
 ## What went wrong
 

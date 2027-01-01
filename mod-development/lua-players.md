@@ -64,6 +64,8 @@ end }
 
 <!-- picture: lua12-players-teams | still | Four characters without outfits, two red and two blue, with the banner "Red 2 : 1 Blue". If only two players are at hand: one of each. -->
 
+`new_team` and `team_of` are functions with a name. What stands between `function` and `end` doesn't run where it's written. It runs each time the script uses the name, and `return` says what comes back from it. [Two teams](#two-teams) goes through both.
+
 Load the world again and start the game with `mode teams` in the console (F6). Alone you can try it too: you are the whole red team, and each time you die, Blue gets a point.
 
 ## One player

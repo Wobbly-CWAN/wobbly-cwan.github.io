@@ -11,9 +11,9 @@ WobblyScript 1.2.0 changed the names and forms of many script calls. A pack writ
 1. Make a copy of the pack's folder, so that you can look at the old version.
 2. Change `wobblyscript.json`, as [below](#change-wobblyscriptjson).
 3. Go through the script with [the tables](#old-and-new-names), and change each old name that you find. The search of your text editor helps: look for `events.`, `timer.`, `notify.`, `log.`, `settings.get`, `wait(` and `:valid(`.
-4. Load the world again and type `ws list` in the console (F6). When something at the top of `main.lua` is still old, the pack doesn't start, and the reason stands beside it with file and line.
+4. Load the world again and type `ws list` in the console (F6). When the script still uses one of these old names, the pack doesn't start. The reason stands beside it, with the file, the line and what to write now. It names the first one, and the log lists up to 20.
 5. Read [What works differently](#what-works-differently). Most of those changes give no error.
-6. Play it through to the end, and type `ws errors`. An old name inside a mode or a handler is only noticed when its line runs. For most of them, the error tells you the new name.
+6. Play it through to the end, and type `ws errors`. Two kinds of old lines don't keep the pack from starting, and are an error only when they run: old names after a player, an area or a thing, such as `player:valid()`, and calls that take something else now, such as `areas.circle` with loose numbers. The log warns about the first kind when the pack loads. For most of both, the error tells you what to write.
 
 The folder is the same as before: `CWAN/scripts/<id>` in the folder of the game you play with mods. [Make the folder](../../../lua-first-script.md#make-the-folder) shows the way there for Steam and PC Game Pass.
 
@@ -176,7 +176,23 @@ What isn't in these tables has kept its name and its form.
 
 Host Tools 0.4.0 comes out together with WobblyScript 1.2.0. It has one module, `hosttools`, in place of `hosttools.info`, `hosttools.emotes`, `hosttools.kick` and `hosttools.ban`. In `wobblyscript.json`, that is `"uses": { "hosttools": 1 }`, and in the script `local hosttools = use("hosttools")`.
 
-<!-- WAITS: Host Tools 0.4.0. Its final calls aren't in WobblyScript 6364296. Add a row for each call here when dev-xp has the commit, or link to Host Tools' own page of calls. -->
+In this table, `info`, `emotes`, `kick` and `ban` stand for the old modules, as `use` gave them to you:
+
+| 0.3.0 | 0.4.0 |
+|---|---|
+| `info.active()`, `info.max_players()` | `hosttools.is_active`, `hosttools.max_players`, without brackets |
+| `info.is_staff(player)`, `info.is_guest(player)`, `info.same_pc(player)`, `info.pc(player)`, `info.platform(player)` | The same names after `hosttools.` |
+| `info.on_host_pc(player)` | `player.is_on_host_pc` |
+| `info.player_count()` | `#players.all()` |
+| `info.leaving(player)` | Gone. `hosttools.can_kick(player)` answers it |
+| `info.version`, `info.is_banned`, `info.ban_count`, `info.cheats_allowed`, `emotes.keys` | Gone |
+| `emotes.thumbs_up()`, `emotes.thumbs_down()` | `hosttools.thumbs_up`, `hosttools.thumbs_down`, without brackets |
+| `kick.kick(...)`, `kick.can(...)` | `hosttools.kick(...)`, `hosttools.can_kick(...)` |
+| `ban.ban(...)`, `ban.can(...)` | `hosttools.ban(...)`, `hosttools.can_ban(...)` |
+| the event `hosttools.emotes.played` | `hosttools.emoted:connect(fn)` |
+| the events `hosttools.info.kicked`, `hosttools.info.banned` | `hosttools.kicked:connect(fn)`, `hosttools.banned:connect(fn)` |
+
+<!-- WAITS: Host Tools 0.4.0. The table follows its changelog at 219a7d9. If Host Tools isn't out with WobblyScript 1.2.0, take this section out. -->
 
 ## What works differently
 
@@ -219,6 +235,9 @@ You can update a pack without any of these.
 - `world.map` is the map you are on.
 - `area.object_entered` runs when a thing that your pack spawned comes into an area.
 - Number boards show a whole number in the world.
+- With `respawn = true`, `world.spawn` brings a thing back when the game takes it away.
+- `players.status(...)` keeps a line of text on the screen.
+- `modes.start` starts a game mode, and `modes.ended` runs when one is over: [One game after the other](../../../lua-vehicles-and-camera.md#one-game-after-the-other).
 - Settings can be a number with a slider: [Let the host choose a number](../../../lua-first-script.md#let-the-host-choose-a-number).
 
 ## What went wrong
@@ -228,6 +247,7 @@ You can update a pack without any of these.
 | `Refused` in `ws list`, and the text says that the pack was made for 1.1 | `"wobblyscript"` in `wobblyscript.json` is still the old number |
 | `"grants" is called "permissions" since 1.2` | The list has a new name |
 | `the permission "spawn" is called "world.spawn" since 1.2` | The permission has a new name too |
+| `events.on is gone since 1.2, use area.entered:connect(fn) (and 2 more, see the log)` in `ws list` | The script still has names from 1.1. The file and the line stand in front, and the log has the others |
 | `the name stands in wobblyscript.json, not here` | Take `name` out of `modes.register` |
 | `use player:tint(color.rgb(1, 0.8, 0))` | A colour is one value now. The text shows the new line |
 | `areas.circle: y is part of the position` | Take `y` out of the curly brackets, and use it in `position.new` |

@@ -33,7 +33,7 @@ A place you wrote down on the island is wrong in Space, and the other way round.
 | `"arcade_lobby"`, `"arcade"` | The arcade's lobby, and a game in the arcade |
 | `"other"` | A map that this version of WobblyScript doesn't know |
 
-**One place for each map.** Put the places into a table, with the names of the maps as keys. A map that isn't in the table gives `nil`, and then the mode refuses to start. The script needs a mode in `wobblyscript.json`, like the treasure hunt below:
+**One place for each map.** Put the places into a table, with the names of the maps as keys. A map that isn't in the table gives `nil`, and then the mode refuses to start: `not` turns no into yes, so `if not meeting_point then` asks whether the place is missing. The mode for this script is `"modes": [ { "id": "meet", "name": "Meeting point" } ]`:
 
 ```lua
 local places = {
@@ -253,7 +253,8 @@ Holding has no time limit of its own. If a mode holds somebody for a minute, the
 | `a position can't be changed, use pos:offset(x, y, z) or position.new(x, y, z, yaw)` | `player.position.y = 30` doesn't move anybody. Make a new position and use `player:teleport`. You can leave out `yaw`, the direction |
 | `attempt to index a nil value (reading 'offset')` | The player has no position at the moment. Ask `if player.position then` first |
 | `areas.circle: radius is 0.5 to 2000, got 0.1` | The size is too small or too large. The text shows the limits |
-| `player.anchor needs "players.control"` in the log, and nobody is held | The line with `permissions` is missing in `wobblyscript.json`, or the host hasn't allowed it |
+| `player.anchor needs "players.control" in the manifest's "permissions"` in the log, and nobody is held | The line with `permissions` is missing in `wobblyscript.json`, which the log calls the manifest |
+| `player.anchor needs "players.control": the host hasn't allowed "players.control"` in the log, and nobody is held | The tick beside the pack is missing |
 | `this game has no place on this map` | Your own text from `return false`. The mode doesn't know a place on this map |
 | Nothing happens in the area | The numbers belong to another place, or a box sits too high. Go there and type `pos` again |
 | A player lands inside something or falls | The place itself is the point for the feet. Read it with `pos` where someone can stand |

@@ -46,7 +46,6 @@ tag/
 `wobblyscript.json` describes the pack. `rules.lua` has the rules that can be worked out from numbers and names alone. `main.lua` does everything that needs the game: it looks where players are, colours them and shows banners. Rules in a file of their own are easier to find, and you can check them without starting a round.
 
 You can read the complete files on GitHub, in [Packs/tag](https://github.com/Wobbly-CWAN/WobblyScript/tree/v1.2.0/Packs/tag).
-<!-- WAITS: this link works once 1.2.0 is released under the tag v1.2.0. -->
 
 ## Settings for the host
 
@@ -251,7 +250,7 @@ When the time is over, `server/main.lua` shows the result, takes the colours off
 
 `rules.ranking` sorts the scores, and `rules.score_line` makes the text, such as "Ann wins with 142! Bob 98, Cy 40". Two players who are at most one point apart share the win.
 
-Tag never calls `modes.stop`. It plays round after round until the host ends it. Then `on_stop` shows "Tag is over", with the best scores if the round had been running for at least 30 seconds.
+Tag never calls `modes.stop`. It plays round after round until the host ends it, or another mode starts. Then `on_stop` shows "Tag is over", with the best scores if the round had been running for at least 30 seconds.
 
 ## When something unexpected happens
 

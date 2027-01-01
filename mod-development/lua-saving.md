@@ -68,7 +68,7 @@ There are two places to keep something:
 
 Watch the sign in front of `get`, `set` and `remove`: it's a `:` after `player.data`, and a `.` after `storage`.
 
-Each world has its own values, and so does each pack. A second pack can't read what `town` saved. The island and Space are two maps of the same world. Going by the code, a pack finds the same values on both, but that hasn't been tried in the game yet.
+Each world has its own values, and so does each pack. A second pack can't read what `town` saved. The island and Space are two maps of the same world. A pack finds the same values on both.
 
 You can save numbers, texts, `true` and `false`, positions, colours, and tables of these. A player, a spawned thing or a function can't be saved. To remember a player, use their `player.data`.
 
@@ -186,6 +186,8 @@ players.joined:connect(function(player)
   end
 end)
 ```
+
+`elseif` asks the next question when the answer to the first one was no, and `else` is for everybody who is left.
 
 There are cases in which WobblyScript can't recognise a player the next time, and [What isn't saved](#what-isnt-saved) lists them. `player.data.is_saved` is `false` then. `get` and `set` still work, so the player can take part today. Tell them, so that nobody collects coins for an evening and wonders where they went.
 
@@ -310,8 +312,8 @@ For most players and places, saving works or should work. This table has all cas
 | The host | Saved. Also after the world was closed and hosted again | Tried in the game |
 | A friend who joined by IP address | Works while they are here. After they leave and join again, they start from nothing | Tried in the game |
 | A friend who joined with a Steam or Epic account | Should be saved, under their account | **Not proven yet:** we haven't tried it with a second account |
-| The second player on a split screen | Should be saved for the seat, so whoever plays there gets the same values | Not tried yet |
-| Anybody, when the host goes from the island to Space or back | The values should be the same on both maps | Read in the code |
+| The second player on a split screen | Saved for the seat, so whoever plays there gets the same values. Also after the world was closed and hosted again | Tried in the game |
+| Anybody, when the host goes from the island to Space or back | The values are the same on both maps | Tried in the game |
 | Anybody in the arcade | Nothing is saved, neither `player.data` nor `storage` | Read in the code |
 | A file that can't be read | WobblyScript leaves the file alone and saves nothing over it. The log says so | Read in the code |
 
@@ -346,7 +348,7 @@ The host can type these in the console (F6). They also work when dev mode is off
 | `ws data town reset 3f9a1c` | Removes the values of the player with that code |
 | `ws data town reset all` | Removes both, for everybody |
 | `ws data town prune 90` | Removes players who haven't been here for 90 days. Hosts and players who are here stay |
-| `ws data town copy-to newtown` | Copies everything to a pack with another `id`. Both packs have to be off |
+| `ws data town copy-to newtown` | Copies everything to a pack with another `id`. Both packs have to be off, and the world loaded again after that |
 
 The answer to `ws data town` looks like this:
 
@@ -357,7 +359,6 @@ town, the world: 157 B: "deliveries", "places_island"
 ```
 
 Only the first one works at once. The others tell you what they would do. To do it, type the same line again with `confirm` at the end, for example `ws data town reset world confirm`. `reset` and `prune` first write a copy of the values into the world's `Mods` folder, and the answer tells you its name.
-<!-- WAITS: with WobblyScript 32da6fb and the toolkit of the first game run, the console takes the trailing "confirm" for itself and ws data never sees it. Check this command again before the release. -->
 
 `copy-to` is for the day you rename your pack. The values belong to the `id` in `wobblyscript.json`, so a pack with a new `id` starts empty.
 
@@ -388,7 +389,7 @@ They can't type `cmd place` or `ws data`, because they have no console. Nothing 
 | `call it with ':' like player.data:get(key)` | `player.data` needs a `:` before `get`, `set` and `remove` |
 | `call it with '.' like storage.get(...)` | `storage` needs a `.` |
 | The mode doesn't start, and the host reads `place the farm, the harbour and the market first, with cmd place` | One of the three places is missing for this map. Go there and type its command |
-| No signs | Nobody is near, somebody stands on the spot, or the host hasn't allowed the permission. `ws errors` and the log tell you which |
+| No signs | Nobody is near, somebody stands on the spot, or the host hasn't allowed the permission. The log tells you which: `something is in its place` means that the spot isn't free. Step aside and wait up to 10 seconds |
 | `town's saved data isn't loaded yet; try again in a few seconds` | You typed `ws data` right after the world was opened. Type it again |
 
 Next: [A whole game: Tag](lua-mode-tag.md)

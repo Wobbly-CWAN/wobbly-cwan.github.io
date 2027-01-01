@@ -273,5 +273,33 @@
   "alt": "UnityExplorer over the game: a search for BuyableHouse with 23 results, and the inspector showing the fields of Apartment_1, with houseCost 500.",
   "taken": "ModdingToolkit 0.7.2",
   "caption": "UnityExplorer on Steam. The list on the left has the 23 houses that can be bought, and this one costs 500."
+ },
+ {
+  "file": "l01-football-field.jpg",
+  "on": [],
+  "alt": "A snowy yard with a red and a blue player in front. Behind them a beach ball lies between two goals marked with flags, and two number boards both show 0.",
+  "caption": "The field from the south: a goal at each side, the ball in the middle, and the boards at the far edge.",
+  "taken": "WobblyScript 1.2.0"
+ },
+ {
+  "file": "l02-number-boards.jpg",
+  "on": [],
+  "alt": "Two number boards side by side in front of a building. The red one shows 1 and the blue one shows 0.",
+  "caption": "Red leads by 1 to 0.",
+  "taken": "WobblyScript 1.2.0"
+ },
+ {
+  "file": "l03-race-start.jpg",
+  "on": [],
+  "alt": "Three red go-karts side by side on a village street, each with a player at the wheel.",
+  "caption": "Each go-kart stands 6 metres from the next one.",
+  "taken": "WobblyScript 1.2.0"
+ },
+ {
+  "file": "l04-race-winner.jpg",
+  "on": [],
+  "alt": "A player in a go-kart seen from the front, a flag at the side of the street and two empty go-karts behind.",
+  "caption": "What everyone sees at the end: the camera stands in front of the winner.",
+  "taken": "WobblyScript 1.2.0"
  }
 ]

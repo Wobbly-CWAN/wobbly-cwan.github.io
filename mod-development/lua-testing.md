@@ -73,6 +73,15 @@ Loading the world for each change takes long. With **dev mode**, WobblyScript no
 
 When the packs load again, a running mode stops. Start it again, for example with `mode run`. A pack that is new still needs the world to be loaded again.
 
+**Let the script start the mode.** While you work on a mode, two lines at the very end of `main.lua` save you the typing:
+
+```lua
+task.wait(1)
+modes.start("run")
+```
+
+`run` is the `id` of the mode. The pack needs the permission for it: add `"permissions": [ "modes.start" ]` to `wobblyscript.json`, load the world again, and tick it beside the pack. From then on the mode starts each time the pack loads, also after a change of map. Take the lines and the permission out before you give the pack to somebody, or the game starts when they don't expect it. This was tried only in our tests outside the game.
+
 ## Look at what a pack has saved
 
 When your script uses `player.data` or `storage`, `ws data hello` lists what the pack `hello` has saved in this world: the names of the world's values, and a line for each player with a code, the size and the last day they were here. It works without dev mode.

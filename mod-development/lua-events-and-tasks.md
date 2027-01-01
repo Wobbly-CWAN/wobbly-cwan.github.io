@@ -53,7 +53,7 @@ These events are about players:
 | `players.respawned` | A player is back, after dying or after `player:respawn()` |
 | `players.seated`, `players.unseated` | A player sat down in something, or got out |
 
-Areas and spawned things have events too. They're on the pages [Places and areas](lua-places.md#areas) and [A ball, two goals and a score](lua-things-and-goals.md).
+Areas and spawned things have events too, and `modes.ended` runs when a game mode is over. [One game after the other](lua-vehicles-and-camera.md#one-game-after-the-other) uses that one. Areas are on the page [Places and areas](lua-places.md#areas), things on [A ball, two goals and a score](lua-things-and-goals.md).
 
 To listen to one player only, use the same names on that player: `player.died:connect(...)`. The handler gets nothing in its brackets then, because you know who it is.
 
@@ -201,7 +201,7 @@ A loop that never pauses is stopped by the game, and so is a function that uses 
 | What you see | What it means |
 |---|---|
 | `players.joined:connect takes a function, got nil; pass the function itself, without ()` | `connect(greet())` runs `greet` at once and connects what it gives back, which is nothing. Write `connect(greet)` |
-| `timer.after is called task.delay since 1.2` | The script was written for an older WobblyScript. The text gives you the new name |
+| `timer.after is called task.delay since 1.2` | The script was written for an older WobblyScript. The pack doesn't start, and the text gives you the file, the line and the new name |
 | `task.wait doesn't work inside table.sort, string.gsub or __tostring` | Wait before or after sorting |
 | A mode starts although it has `return false` | The line comes after a `task.wait`. The mode is already running then. Put the check at the top of `on_start`, or end the mode with `modes.stop` |
 | `aborted: budget` | A loop ran on and on without a pause. A loop that should go on for long needs a `task.wait` in it. Three times within a minute, and the pack is stopped |

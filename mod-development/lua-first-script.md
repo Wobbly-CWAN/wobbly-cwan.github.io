@@ -131,7 +131,7 @@ modes.register{ on_start = function()
 end }
 ```
 
-Save it and load the world again. Then open the console with F6 and type `mode run`. You can also pick the mode under **Mods** in the pause menu. Run!
+Save it and load the world again. Then open the console with F6, type `mode run` and press Enter. You can also pick the mode under **Mods** in the pause menu. Run!
 
 <!-- picture: lua12-first-run | clip, 10 s | The start banner "Run! You have 20 seconds", two characters running off in different directions, cut to the end banner "(name) ran 63 metres". One of the two PCs has no mods if possible. -->
 

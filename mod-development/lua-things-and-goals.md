@@ -10,7 +10,7 @@ You need a mode and one permission. If `modes.register` or `areas.box` is new to
 
 **What friends without mods see:** the ball, the flags, the boards, the colours and the banners. The script runs on the host's PC, and they need nothing installed to play.
 
-<!-- picture: lua12-goals-play | clip, 8 s | A player pushes the beach ball between two flags, the banner "Goal for Red!" appears, the number on the red board goes up and the ball is back in the middle. -->
+<figure class="cwan-preview"><img src="previews/l01-football-field.jpg" alt="A snowy yard with a red and a blue player in front. Behind them a beach ball lies between two goals marked with flags, and two number boards both show 0." width="960" height="490" loading="lazy"><figcaption>The field from the south: a goal at each side, the ball in the middle, and the boards at the far edge.</figcaption></figure>
 
 ## Put a ball into the world
 
@@ -50,7 +50,7 @@ if player and player.position then
 end
 ```
 
-`players.all()[1]` is the first player in the list. The log also says that no `modes.register` is for the mode in `wobblyscript.json`. That's right for now, because the mode comes with the whole game below.
+`players.all()[1]` is the first player in the list. What stands after `else` runs when the answer to the `if` above it is no. The log also says that no `modes.register` is for the mode in `wobblyscript.json`. That's right for now, because the mode comes with the whole game below.
 
 `world.spawn` takes three things in its brackets. The first is the **kind** of thing. Type `ws spawnables` in the console (F6) for the names in your version of the game, or `ws spawnables ball` for the ones with "ball" in them. The second is the place, and the third is a table with options:
 
@@ -74,13 +74,13 @@ There are also two kinds of "no". If the call itself is refused, there is no obj
 
 With `respawn = true` your script doesn't have to look after a thing:
 
-- When somebody stands at the place, or that part of the map isn't loaded, the thing waits and tries again every second.
+- When somebody stands at the place, or that part of the map isn't loaded, the thing waits and tries again every second. If something has been in the way for 10 seconds, the log says so once, and from then on it tries every 10 seconds.
 - When the game takes it away, for example in deep water or because everybody went far away, it comes back to the place where you spawned it.
 - It stays the same object, so the name `ball` in your script goes on working. While it's away, `ball.is_valid` is `false`.
 
 `done` then runs once, when the thing arrives for the first time. The call itself can still be refused, for example without the host's permission, so look at the second value, `why`. The football game uses `respawn` for the ball, the flags and the boards.
 
-This option is new in 1.2.0 and hasn't been tried in a game yet.
+In our test, a ball and a board that were taken away came back after about a second, the board with the same number.
 
 ## Put the ball back
 
@@ -125,8 +125,7 @@ Some cases that are good to know:
 | The ball has `respawn = true` and disappears while it's inside | Nothing. If it comes back inside the area, `object_entered` runs again |
 | The ball was inside before you connected the function | Nothing, until it goes out and comes in again |
 
-A rolling ball, a fast one and a teleported one have been tried in the game. Carrying hasn't been tried with a joined player yet.
-<!-- WAITS: the football run. The rows on carrying are read from LookAtObjects in Areas.cs; remove the last sentence after the run. -->
+We tried a rolling ball, a fast one, a teleported one and a carried one in the game. The one who carried it had joined from another PC without mods: the goal counted when they let go, and not before. The other rows come from the code.
 
 ## Who scored?
 
@@ -157,6 +156,8 @@ spawn_fixed("number_board_red", middle:offset(-6, 0, 13):facing(180))
 0 is north, 90 is east and 270 is west. `spawn_fixed` is a function of the whole game below.
 
 There are four: `number_board_red`, `number_board_blue`, `number_board_green` and `number_board_yellow`. The number has to be whole. A board shows numbers from -128 to 127, and stays at the end of that range when the script sets more. You can set the number before the board has arrived. It appears as soon as the board is there, and a board with `respawn = true` keeps its number when it comes back.
+
+<figure class="cwan-preview"><img src="previews/l02-number-boards.jpg" alt="Two number boards side by side in front of a building. The red one shows 1 and the blue one shows 0." width="960" height="540" loading="lazy"><figcaption>Red leads by 1 to 0.</figcaption></figure>
 
 Friends without mods see the board and its number. A board is a thing like the others and needs the same permission.
 
@@ -238,6 +239,8 @@ end }
 
 Load the world again and start it with `mode football` in the console (F6). Two players are enough for a match. Alone you are Red, and you can push the ball into both goals to see the counting.
 
+**What we tried on this field:** two PCs, the second one without mods. The ball lay still in the middle, its player carried it into the goal for a point, and the match ended at the third goal. Our test program put the ball in for the other two. Pushing the ball in was tried only on an earlier field, where it counted.
+
 ## How do the parts work together?
 
 **Notes in the script.** What stands after `--` is a note for whoever reads the script. The game skips it. A name in capitals, such as `GOALS_TO_WIN`, is a habit of many scripts for a value that never changes while the game runs.
@@ -252,7 +255,7 @@ Load the world again and start it with `mode football` in the console (F6). Two 
 
 **Which thing is it?** The flags and boards come from this pack too. `~=` means "is not": when the object isn't the ball, `return` ends the function, and nobody scores.
 
-**One goal at a time.** After a goal, `kickoff` is `true` until the ball is back. In that time the ball can roll out of the goal and in again, and it isn't counted a second time.
+**One goal at a time.** After a goal, `kickoff` is `true` until the ball is back. In that time the ball can roll out of the goal and in again, and it isn't counted a second time. `ball:teleport` answers `true` when it has worked, and `not` turns that into `false`. So `kickoff` stays `true` until the ball has really moved.
 
 **A ball that is lost.** When the ball disappears, `respawn = true` brings it back to the middle. When it only rolls off the field, the last loop notices that and teleports it. The loop asks `ball.is_valid` first, because a ball that is away can't be moved.
 
@@ -285,7 +288,7 @@ A pack can have 150 things in the world at once, and all packs together 300. It 
 |---|---|
 | `not allowed` | The line with `permissions` is missing in `wobblyscript.json`, or the host hasn't allowed it |
 | `no kind 'beachball'` and more text | The name of the kind is wrong. `ws spawnables ball` lists the right ones |
-| The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. The game tries again each second |
+| The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. Step aside and wait up to 10 seconds. In the log, `something is in its place` means the first of the two |
 | The ball goes through a goal and nothing happens | The ball's centre is above or below the box, `BALL` doesn't fit the ball, or the ball isn't one that your script spawned |
 | The ball rolls away from the middle | The ground isn't level. Check the heights with `pos` |
 | A board shows no number from the field | You see its back. Turn it with `:facing(...)` |
