@@ -15,7 +15,7 @@ SOURCE = os.path.join(SITE, "_src", "WobblyScript")
 PAGE = os.path.join(SITE, "mod-development", "reference", "wobblyscript")
 PAGES = tuple(f"lua-{n}.md" for n in (
     "scripts", "first-script", "events-and-tasks", "players", "places", "things-and-goals", "vehicles-and-camera",
-    "saving", "mode-tag", "map-things", "testing")) + ("examples.md",)
+    "saving", "mode-tag", "testing")) + ("examples.md",)
 KEPT = os.path.join(SITE, "data", "script-calls", "WobblyScript")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[`~]* *$", re.M | re.S)
 LUA_BLOCK = re.compile(r"^ {0,3}```lua[^\n]*\n(.*?)^ {0,3}```", re.M | re.S)

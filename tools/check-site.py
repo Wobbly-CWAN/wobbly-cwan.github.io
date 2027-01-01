@@ -50,7 +50,7 @@ for p in ("index.html", "install/index.html", "help/index.html", "mod-developmen
           "mod-development/csharp.html", "mod-development/saving.html", "mod-development/publishing.html",
           "mod-development/lua-examples.html", "mod-development/lua-scripts.html",
           *(f"mod-development/lua-{n}.html" for n in ("first-script", "events-and-tasks", "players", "places",
-            "things-and-goals", "vehicles-and-camera", "saving", "mode-tag", "map-things", "testing")),
+            "things-and-goals", "vehicles-and-camera", "saving", "mode-tag", "testing")),
           # The address WobblyScript 1.2.0 writes into its log.
           "mod-development/reference/wobblyscript/lua/from-1.1.html",
           "mod-development/inspecting.html", "mod-development/patching.html",
