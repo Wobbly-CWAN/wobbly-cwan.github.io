@@ -337,10 +337,16 @@ def marks_html(entry):
     return "".join(f" {m}" for m in (mark(entry.works_for), setting, CHEATS if cheats else "") if m)
 
 
+def needs_words(needs, form):
+    """"Needs a", "Needs a and b", "Needs a, b and c". A line of the first format is shown as it is written."""
+    named = [esc(p) for p in (script_calls.permissions(needs) if form == 2 else [needs])]
+    return "Needs " + " and ".join(filter(None, [", ".join(named[:-1]), named[-1]]))
+
+
 def facts_line(entry, form):
     """The line above an entry: since when, what it needs. Who can't use it is in the banner."""
     since = f"Since {esc(entry.since)}"
-    needs = [f"Needs {esc(entry.needs)}"] if entry.needs else []
+    needs = [needs_words(entry.needs, form)] if entry.needs else []
     cheats = [CHEATS] if entry.cheats else []
     if form == 2 and entry.kind == "field":
         if not entry.set_for:

@@ -227,6 +227,18 @@ class Second(unittest.TestCase):
         line = re.sub(r"<[^>]+>", "", facts_of(page, "lamp.watts"))
         self.assertEqual(line, "Read only · Since 1.0.0 · Needs test.paint")
 
+    def test_two_permissions(self):
+        doc = second(cls("lamp"), member("lamp:go()", "needs: test.move, test.paint"),
+                     member("lamp:all()", "needs: a.one, b.two, c.three"),
+                     member("lamp.watts -> number", "needs: test.move, test.paint"))
+        page = made(doc)["lua/lamp.md"]
+        self.assertEqual(facts_of(page, "lamp:go"), "Since 1.0.0 · Needs test.move and test.paint")
+        self.assertEqual(facts_of(page, "lamp:all"), "Since 1.0.0 · Needs a.one, b.two and c.three")
+        self.assertEqual(facts_of(page, "lamp.watts"), "Read only · Since 1.0.0 · Needs test.move and test.paint")
+        # A file of the first format shows the line as it is written.
+        first = small(entry("lamp()").replace("- works for: host\n", "- works for: host\n- needs: a, b\n"))
+        self.assertIn("Needs a, b", made(first)["lua/global-calls.md"])
+
     def test_cheats(self):
         entries = [cls("lamp"), member("lamp.color -> color", "set: host", "cheats: on")]
         entries += [member(f"lamp:go{n}()", "cheats: on" if not n else "needs: test.go") for n in range(3)]

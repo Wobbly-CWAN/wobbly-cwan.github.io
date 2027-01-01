@@ -29,6 +29,8 @@ RULES = {
               "bad-name-twice": "member", "bad-class-and-call": "member", "bad-core-event": "member",
               "bad-set-on-call": "set", "bad-cheats-value": "cheats", "bad-cheats-read-only": "cheats",
               "bad-set-order": "list-order", "bad-format-number": "format", "bad-format-late": "format",
+              "bad-needs-empty": "needs", "bad-needs-twice": "needs", "bad-needs-no-space": "needs",
+              "bad-needs-two-spaces": "needs", "bad-needs-trailing": "needs",
               "bad-format-no-colon": "format", "bad-class-old-format": "heading"},
 }
 

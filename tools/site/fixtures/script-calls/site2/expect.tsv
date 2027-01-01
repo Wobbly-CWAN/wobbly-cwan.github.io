@@ -22,3 +22,9 @@ bad-name-twice.md	reject	reject
 bad-no-class.md	reject	reject	
 bad-set-on-call.md	reject	reject	
 bad-set-order.md	reject	reject	
+good-needs-two.md	accept	accept	call=test.thing.drive
+bad-needs-empty.md	reject	reject	
+bad-needs-twice.md	reject	reject	
+bad-needs-no-space.md	reject	reject	
+bad-needs-two-spaces.md	reject	reject	
+bad-needs-trailing.md	reject	reject	

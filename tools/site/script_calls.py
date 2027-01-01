@@ -2,7 +2,8 @@
 
 The format is the one WobblyScript's own gate checks (WobblyScript.GateTests/ScriptCallsDoc.cs). This reader checks
 structure only and never reads a type: everything after an entry's key is text to show. It is never stricter than
-that gate, so a file the gate passes is a file this reads. The one type it looks at is a field's whole type, to see
+that gate, so a file the gate passes is a file this reads (one thing is asked here that the gate doesn't ask: in
+format 2, several permissions on a "needs" line are written "a, b"). The one type it looks at is a field's whole type, to see
 whether the field is a part (parts()).
 
 Two formats. A file whose line 3 is "Format: 2" may have classes, "set" and "cheats" lines; one without a Format line
@@ -99,6 +100,11 @@ def heading(text, form):
     if not KEY.match(name):
         return None, ("heading", f'"{name}" isn\'t a name')
     return kind, ("event " + name if event else name)
+
+
+def permissions(needs):
+    """The permissions of a "needs" line of format 2: "a.b, c.d" -> ["a.b", "c.d"]."""
+    return needs.split(", ")
 
 
 def owner(key):
@@ -258,6 +264,10 @@ def parse(data, name="docs/script-calls.md"):
                 refuse(i, "cheats", '"- cheats:" is on, or the line isn\'t there')
             if kind == "field" and "cheats" in values and "set" not in values:
                 refuse(i, "cheats", 'on a field "- cheats:" is about setting it, so it needs a "- set:" line')
+            if form >= 2 and "needs" in values:
+                named = permissions(values["needs"])
+                if len(set(named)) != len(named) or not all(re.fullmatch(r"[^\s,]+", p) for p in named):
+                    refuse(i, "needs", '"- needs:" is a permission, or several with ", " between them, each once')
             first = lines[at + 1].strip() if at + 1 < len(lines) and not lines[at].strip() else ""
             if not first or first.startswith(("#", "- ")) or FENCE.match(first):
                 refuse(i, "description", "a blank line and one line of text follow the list")
