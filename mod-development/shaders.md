@@ -135,6 +135,8 @@ public static class BuildBundle
         graphics.FindProperty("m_FogKeepLinear").boolValue = true;
         graphics.FindProperty("m_FogKeepExp").boolValue = true;
         graphics.FindProperty("m_FogKeepExp2").boolValue = false;
+        // Keep the versions for GPU instancing too, which draws many copies of one thing at once.
+        graphics.FindProperty("m_InstancingStripping").intValue = 2;   // 2 is "Keep All"
         graphics.ApplyModifiedPropertiesWithoutUndo();
 
         // Every shader, compute shader, material and prefab in the folder goes into the bundle.
@@ -172,7 +174,7 @@ What the settings are for:
 
 ### Build it
 
-In Unity's menu, choose **Tools > Build mod bundle**. The Console says `Built Bundles/shaders.2022.3.bundle from ...`. The file is in the folder `Bundles`, next to `Assets`. It's about 40 KB. The files around it, such as the `.manifest`, aren't needed in your mod.
+In Unity's menu, choose **Tools > Build mod bundle**. The Console says `Built Bundles/shaders.2022.3.bundle from ...`. The file is in the folder `Bundles`, next to `Assets`. It's about 47 KB. The files around it, such as the `.manifest`, aren't needed in your mod.
 
 You can also build without opening the editor. Close it first, because a project can only be open once.
 
@@ -303,9 +305,10 @@ Objects like the ball belong to the world and go when it goes. Textures, meshes 
 
 ### Versions of a shader
 
-Unity compiles one shader into many versions, called [variants](https://docs.unity3d.com/2022.3/Documentation/Manual/shader-variants.html): with and without fog, with and without shadows, and so on. To save space it [leaves out those it thinks nobody needs](https://docs.unity3d.com/2022.3/Documentation/Manual/shader-variant-stripping.html). It decides that from your project, not from the game. There are two traps:
+Unity compiles one shader into many versions, called [variants](https://docs.unity3d.com/2022.3/Documentation/Manual/shader-variants.html): with and without fog, with and without shadows, and so on. To save space it [leaves out those it thinks nobody needs](https://docs.unity3d.com/2022.3/Documentation/Manual/shader-variant-stripping.html). It decides that from your project, not from the game. There are three traps:
 
 - **Fog.** Your project has no scene with fog, so Unity drops the fog versions. In our test, the first pass of the stripes shader went from 24 variants to 8. The build script on this page switches this off. You can also do it by hand, in **Project Settings > Graphics > Shader Stripping**.
+- **GPU instancing.** Code that draws many copies at once with `Graphics.DrawMeshInstanced` needs its own versions, and Unity drops those as well. The build script on this page keeps them. A shader you write by hand also needs the line `#pragma multi_compile_instancing`. We've checked the versions in the built file, and haven't drawn with them in the game yet.
 - **`shader_feature`.** An option declared this way is only kept if a material in the build uses it. If your code switches it on later, use `multi_compile`, or add a material that has it on.
 
 `build.log` shows the numbers for every pass, after "After built-in stripping".
