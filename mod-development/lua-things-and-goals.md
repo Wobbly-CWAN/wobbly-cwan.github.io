@@ -95,14 +95,18 @@ Friends without mods see the ball at its new place.
 An area reports things as well as players. A goal is a box, and `object_entered` runs when something comes into it:
 
 ```lua
-    local goal = areas.box(middle:offset(team.side * 11, -1, 0), 2, 4, 6)
+    local goal = areas.box(middle:offset(team.side * 11, -BALL / 2, 0), 2, 3 * BALL, 6)
     goal.object_entered:connect(function(object, by)
       if object ~= ball or kickoff then return end
       kickoff = true
     end)
 ```
 
-These are the first lines of what happens at a goal, and [the whole game](#the-whole-game) has the rest. The box is 2 metres wide (along `x`), 4 high and 6 deep (along `z`). Nobody sees an area, so the game puts a flag at each side of a goal.
+These are the first lines of what happens at a goal, and [the whole game](#the-whole-game) has the rest. The box is 2 metres wide (along `x`) and 6 deep (along `z`). Nobody sees an area, so the script puts a flag at each side of a goal.
+
+**How high does the box have to be?** An area looks at one point of a thing: its centre. The beach ball is about 1.7 metres across, so when it lies on the ground, its centre is 0.85 metres up. A box that ends below that point never finds the ball, even when half of the ball is in it.
+
+So the script takes the height from the ball. `BALL` is the ball's size, 1.7. The box starts half a ball below the ground, in case the ground dips a little, and is three balls high. A lying ball is well inside, and so is one that somebody holds up in front of them. That one doesn't count yet: a thing in somebody's hands counts once they let go of it.
 
 `object_entered` tells you only about things that **your own pack** spawned. A ball that somebody brought from elsewhere doesn't count, and vehicles don't either. `goal.object_left:connect(...)` is the opposite, and its function gets only the object.
 
@@ -144,16 +148,27 @@ The game has boards with a number on them. You spawn one like a ball, and set it
 board.number = 3
 ```
 
+**Which way does it face?** A board shows its number on one side only. Without a direction that side faces north. In the football game the boards stand at the north edge of the field, so the players would see only their backs. `place:facing(180)` is the same place with a direction, and 180 is south:
+
+```lua
+spawn_fixed("number_board_red", middle:offset(-6, 0, 13):facing(180))
+```
+
+0 is north, 90 is east and 270 is west. `spawn_fixed` is a function of the whole game below.
+
 There are four: `number_board_red`, `number_board_blue`, `number_board_green` and `number_board_yellow`. The number has to be whole. A board shows numbers from -128 to 127, and stays at the end of that range when the script sets more. You can set the number before the board has arrived. It appears as soon as the board is there, and a board with `respawn = true` keeps its number when it comes back.
 
 Friends without mods see the board and its number. A board is a thing like the others and needs the same permission.
 
 ## The whole game
 
-The field lies on flat ground in the Village, north of the street from [Places and areas](lua-places.md). It's 30 metres long, from west to east, and 22 metres wide. For a field of your own, choose a flat place and change line 1.
+The field lies in the yard behind the Village's train station, about 250 metres north of the street from [Places and areas](lua-places.md). The script takes the players there. The field is 30 metres long, from west to east, and 22 metres wide.
+
+For a field of your own, change line 1. Choose level ground: on a street that drops only 1 metre in 20, the ball rolled 10 metres away in 7 seconds. To check a place, type `pos` in the middle and at each corner. The second number is the height, and it should be nearly the same everywhere. Look for fences and hedges too, above all in the goals.
 
 ```lua
-local middle = position.new(286, 29.4, 44)
+local middle = position.new(236, 21.24, 237)
+local BALL = 1.7    -- how many metres the ball is across
 local GOALS_TO_WIN = 3
 
 local function spawn_fixed(kind, place)
@@ -165,7 +180,9 @@ end
 modes.register{ on_start = function()
   if world.map ~= "island" then return false, "this game is for the island" end
 
-  local ball, why = world.spawn("beach_ball", middle:offset(0, 1, 0), { respawn = true })
+  -- The ball's centre, a little higher than when it lies on the ground.
+  local ball_start = middle:offset(0, BALL / 2 + 0.1, 0)
+  local ball, why = world.spawn("beach_ball", ball_start, { respawn = true })
   if not ball then return false, "no ball: " .. why end
 
   local field = areas.box(middle:offset(0, -4, 0), 30, 20, 22)
@@ -190,9 +207,9 @@ modes.register{ on_start = function()
   for number, team in ipairs(teams) do
     spawn_fixed("flag", middle:offset(team.side * 10, 0, -3))
     spawn_fixed("flag", middle:offset(team.side * 10, 0, 3))
-    team.board = spawn_fixed(team.board_kind, middle:offset(team.side * 6, 0, 10))
+    team.board = spawn_fixed(team.board_kind, middle:offset(team.side * 6, 0, 13):facing(180))
 
-    local goal = areas.box(middle:offset(team.side * 11, -1, 0), 2, 4, 6)
+    local goal = areas.box(middle:offset(team.side * 11, -BALL / 2, 0), 2, 3 * BALL, 6)
     goal.object_entered:connect(function(object, by)
       if object ~= ball or kickoff then return end
       kickoff = true
@@ -207,7 +224,7 @@ modes.register{ on_start = function()
 
   while teams[1].points < GOALS_TO_WIN and teams[2].points < GOALS_TO_WIN do
     if ball.is_valid and (kickoff or not field:contains(ball)) then
-      kickoff = not ball:teleport(middle:offset(0, 1, 0))
+      kickoff = not ball:teleport(ball_start)
     end
     task.wait(1)
   end
@@ -224,6 +241,8 @@ Load the world again and start it with `mode football` in the console (F6). Two 
 ## How do the parts work together?
 
 **Notes in the script.** What stands after `--` is a note for whoever reads the script. The game skips it. A name in capitals, such as `GOALS_TO_WIN`, is a habit of many scripts for a value that never changes while the game runs.
+
+**The height of the ball.** The place of a ball is its centre, and not the point where it touches the ground. `ball_start` is half a ball above the ground and 10 centimetres more, so the ball isn't put into the ground and hardly drops.
 
 **Teams.** `teams` is a list with two tables. `side` is -1 for the west and 1 for the east, so one line can place things for both teams. `teams[3 - number]` is the other team: 3 - 1 is 2, and 3 - 2 is 1.
 
@@ -257,7 +276,7 @@ A pack can have 150 things in the world at once, and all packs together 300. It 
 ## Try three changes
 
 - Play to 5 goals: change `GOALS_TO_WIN`.
-- Use another ball. `beach_ball_large` and `football_large` are in the list of `ws spawnables ball`. A larger ball may need a wider goal.
+- Use another ball. `football_large` is about 3.9 metres across and heavy. Change the kind in `world.spawn`, and `BALL` to 3.9. The goals and the start height follow from that number.
 - Play for two minutes and not to 3 goals: write `local finish = time.now() + 120` above the last `while`, and make that line `while time.now() < finish do`. `time.now()` is a clock that counts seconds. Then decide what happens when both have the same score.
 
 ## What went wrong
@@ -267,7 +286,9 @@ A pack can have 150 things in the world at once, and all packs together 300. It 
 | `not allowed` | The line with `permissions` is missing in `wobblyscript.json`, or the host hasn't allowed it |
 | `no kind 'beachball'` and more text | The name of the kind is wrong. `ws spawnables ball` lists the right ones |
 | The ball doesn't appear | Somebody stands in the middle, or nobody is near the field. The game tries again each second |
-| The ball goes through a goal and nothing happens | The box sits too high or too low, or the ball isn't one that your script spawned |
+| The ball goes through a goal and nothing happens | The ball's centre is above or below the box, `BALL` doesn't fit the ball, or the ball isn't one that your script spawned |
+| The ball rolls away from the middle | The ground isn't level. Check the heights with `pos` |
+| A board shows no number from the field | You see its back. Turn it with `:facing(...)` |
 | `attempt to index a nil value (reading 'name')` | `by` was `nil`. Ask `if by then` first |
 | `board.number: a whole number, got 2.5` and more text | Use `math.floor` on the number first |
 | `beach_ball has no number` and more text | Only the four number boards have a `number` |

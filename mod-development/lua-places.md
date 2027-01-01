@@ -138,7 +138,7 @@ An area works for all players, also for friends without mods. It tells you who c
 - `area:players()` is the list of players inside at this moment.
 - `area:contains(player)` answers yes or no for one player.
 
-An area can also notice things, such as a ball in a goal. [A ball, two goals and a score](lua-things-and-goals.md) shows how.
+An area can also notice things, such as a ball in a goal. It looks at the centre of a thing, so the box has to reach up to there. [A ball, two goals and a score](lua-things-and-goals.md) shows how.
 
 An area made in a mode is gone when the mode ends.
 

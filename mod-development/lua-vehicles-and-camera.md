@@ -91,7 +91,7 @@ The script holds each player in `done`, as soon as the game says that they sit. 
 
 ## The whole race
 
-The start is on the flat ground in the Village where the [football field](lua-things-and-goals.md#the-whole-game) is. The route goes north, turns at the second flag, and comes back. This is all of `race/server/main.lua`:
+The start is on a street in the Village, north of the one from [Places and areas](lua-places.md). The route goes north, turns at the second flag, and comes back. This is all of `race/server/main.lua`:
 
 ```lua
 local start = position.new(276, 29.4, 48, 0)
