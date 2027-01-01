@@ -1,6 +1,8 @@
 # Builtins a pack can reach
 
-These are the parts of Lua a pack can use, and the ones that were taken out. The word beside a name says how it is
+These are the parts of Lua a pack can use, and the ones that were taken out. To write a pack you only need the names: one
+marked "removed" isn't there, and the others work as in Lua 5.2. The rest of the page is for people who work on the sandbox,
+which keeps a script from reading files or freezing the game. The word beside a name says how it is
 limited: "cap" means the input is checked first, "bounded" that the work grows only with the input, "constant" that it
 does a fixed amount of work. [How the sandbox checks these](#how-the-sandbox-checks-these) has the details.
 
@@ -10,7 +12,9 @@ does a fixed amount of work. [How the sandbox checks these](#how-the-sandbox-che
 | `assert`, `error`, `type` | constant |
 | `select`, `tonumber` | bounded |
 | `tostring` | bounded (its `__tostring` is charged or runs Lua under the guard) |
-| `collectgarbage`, `print` | removed |
+| `collectgarbage` | removed |
+
+`print` and `warn` are WobblyScript's own. Each writes one line to the log on the host's PC, cut at 500 characters.
 
 ## Global constants
 `_G`, `_VERSION`: constant. `_MOONSHARP`: removed.
@@ -50,7 +54,7 @@ All functions: constant.
 ## Coroutine
 | Builtin | |
 |---|---|
-| `create`, `wrap` | cap (16 live); Lua functions only |
+| `create`, `wrap` | cap (64 live per pack); Lua functions only |
 | `resume` | only a live scope's own coroutines (and dead ones, which it refuses itself); resumed Lua runs under the guard |
 | `status`, `running`, `yield` | constant |
 
@@ -58,9 +62,12 @@ All functions: constant.
 | Call | |
 |---|---|
 | `require` | runs a file compiled at load, in a coroutine of its own under the caller's budget; 8 deep at most; never reads a file |
-| `task.spawn` | queued, not run at once; a task counts in the 16 live coroutines until it ends, asleep or not |
-| `wait` | only in a task's own body; anywhere else an error |
-| `commands.register` | load only; its `run` is queued by `cmd`, never run at once |
+| `task.spawn` | queued, not run at once |
+| `task.delay`, `task.every` | run the function later, on a timer |
+| `task.wait` | pauses the function that calls it; 256 paused functions per pack at most. It doesn't work in a coroutine the pack made, at the top of a required file, in `on_stop`, or inside `table.sort`, `string.gsub` or `__tostring` |
+| `commands.register` | while the pack loads only; its `run` is queued by `cmd`, never run at once |
+
+The global `wait` of 1.1 is gone: a call to it fails and names `task.wait`.
 
 ## Removed besides the above
 `load`, `loadsafe`, `loadfile`, `loadfilesafe`, `dofile`, MoonSharp's `require`, `package`, `getfenv`, `setfenv`. The IO, OS,
@@ -83,14 +90,9 @@ call is followed by a look, never by a second slow one.
 budget, memory or deadline. `Sandbox.NewScript` wraps everything reachable from `_G`; module functions, the sort's
 comparator calls, gsub's replacement calls, the `gmatch` iterator and the `coroutine.wrap` callbacks charge themselves.
 A handle to a module's object has its own `__tostring` and `__eq`, which charge and run no Lua.
-`world.spawn`, `world.spawnables`, `world.objects`, `world.hour`, `world.set_hour`, `world.weather`, `world.weathers`,
-`world.set_weather`, `areas.circle` and `areas.box` are module functions. An object
-handle's `valid`, `position`, `yaw`, `move`, `fix`, `loosen` and `remove`, and an area handle's `contains`, `players`,
-`remove` and `valid`, charge like the player's methods; their `__tostring` and `__eq` call nothing.
-The player handle's methods (`teleport`, `free_spots`, `tint`, `outfit`, `respawn`, `shake`) and its `valid`, `position` and `has_perm`
-charge too: each runs the game's or another mod's code.
-Not charged: the player handle's `__tostring` and `__eq` and the iterators that `pairs` and `ipairs` return, which call
-nothing.
+The functions of `world` and `areas` are module functions. The methods and properties of players, objects and areas
+charge like them; their `__tostring` and `__eq` call nothing.
+Not charged: the iterators that `pairs` and `ipairs` return, which call nothing.
 
 ## What one instruction can cost
 No cap applies to these: each counts as one instruction. Milliseconds for one, .NET 6 / system Mono, on a 2026 desktop;
