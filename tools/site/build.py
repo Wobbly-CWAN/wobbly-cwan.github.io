@@ -1126,7 +1126,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 </ul></li>
 </ol>
 <p>Without Host Tools, use the game's own <b>Host</b> button, for up to 4 players. The Custom Game button only shows when you have a mod that uses it, such as Host Tools or WobblyScript.</p>
-<p><b>On PC Game Pass,</b> CWAN doesn't have Host Tools yet. You can install it by hand from <a href="{chrome.ORG}/HostTools#pc-game-pass">its GitHub page</a>.</p>
+<p><b>On PC Game Pass,</b> CWAN has Host Tools too, from version 0.4.0 on. One thing hasn't been tried there yet: a script that kicks or bans a player on another PC.</p>
 <h2>Play Tag</h2>
 <p>Install <a href="../mods/wobblyscript/">WobblyScript</a>. In the Custom Game window, choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
 <h2>Kick or ban a player</h2>
