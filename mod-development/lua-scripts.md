@@ -67,7 +67,7 @@ Only the host installs them. Each page says how: install WobblyScript with CWAN,
 
 [Play on two PCs at home](../two-pcs/) goes through all the steps for Football and Hide and seek, from the download to the vote. One Steam account is enough.
 
-Football, Hide and seek, Roleplaying and Game manager were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
+All five packs were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
 
 ## Only the host needs the mod
 
