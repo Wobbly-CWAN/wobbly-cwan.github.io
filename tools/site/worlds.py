@@ -6,19 +6,6 @@ BODY = r"""<h1>Back up and move your worlds</h1>
 <p class="intro">This page is for Wobbly Life on a computer with mods from CWAN. It covers whole worlds, with everything your mods keep in them, and the things you made with Build Mode.</p>
 <p>Your modded worlds are only on your computer. Steam Cloud and the Xbox cloud don't keep a copy of them.</p>
 <p><b>Before you start, every time:</b> close Wobbly Life, then make a copy of what you're about to change. The game saves while it runs, and it can write over files you just put back.</p>
-<nav aria-label="Contents"><p><b>On this page</b></p>
-<ul>
-<li><a href="#what-a-world-is-made-of">What a world is made of</a></li>
-<li><a href="#where-your-worlds-are">Where your worlds are</a></li>
-<li><a href="#back-up-your-worlds">Back up your worlds</a></li>
-<li><a href="#restore-a-backup">Restore a backup</a></li>
-<li><a href="#copy-a-world-into-another-place">Copy a world into another place</a></li>
-<li><a href="#put-what-you-built-into-another-world">Put what you built into another world</a></li>
-<li><a href="#move-to-another-computer">Move to another computer</a></li>
-<li><a href="#start-building-over">Start building over</a></li>
-<li><a href="#what-is-kept-and-what-isn-t">What is kept and what isn't</a></li>
-<li><a href="#steam-cloud">Steam Cloud</a></li>
-</ul></nav>
 <h2 id="what-a-world-is-made-of">What a world is made of</h2>
 <p>Each world has its own folder. World 2 is in the folder <code>SaveSlot_2</code>.</p>
 <div class="mtable"><table>

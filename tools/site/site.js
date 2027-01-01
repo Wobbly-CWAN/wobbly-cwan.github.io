@@ -33,7 +33,7 @@
   if (search) {
     const slot = bar.querySelector('.cwan-search')
     const panel = bar.querySelector('.cwan-panel')
-    const narrow = matchMedia('(max-width: 860px)')
+    const narrow = matchMedia('(max-width: 960px)')
     const place = () => (narrow.matches ? panel : slot).appendChild(search)
     narrow.addEventListener('change', place)
     place()
@@ -81,4 +81,13 @@ function ago(d) {
 ;(() => {
   const pages = document.querySelector('.mside details')
   if (pages && matchMedia('(max-width: 860px)').matches) pages.open = false
+})()
+
+// The list of guides is a panel on a narrow screen (guides.py). A wider window shows it in the page, so close the panel.
+;(() => {
+  const side = document.getElementById('gside')
+  if (!side || !side.hidePopover) return
+  matchMedia('(min-width: 768px)').addEventListener('change', e => {
+    if (e.matches && side.matches(':popover-open')) side.hidePopover()
+  })
 })()

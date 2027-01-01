@@ -6,6 +6,7 @@ import yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "site"))
 import guide  # noqa: E402
+import guides  # noqa: E402
 import holds  # noqa: E402
 import chrome  # noqa: E402
 import lua_pages  # noqa: E402
@@ -297,6 +298,25 @@ else:
             errors.append(f"navigation: entry without a page: {rel}")
     print(f"navigation: {nav_pages} Mod Development pages, {sum(in_nav.values())} entries, one list")
 
+# The Guides section (tools/site/guides.py): every guide is built at its old address, with the one list marking it.
+for folder in ["guides", *guides.FOLDERS]:
+    path = os.path.join(site, folder, "index.html")
+    if not os.path.isfile(path):
+        errors.append(f"missing page: {path}")
+        continue
+    text = open(path, encoding="utf-8").read()
+    lists = re.findall(r'<nav class="gside".*?</nav>', text, re.S)
+    linked = re.findall(r'<a href="\.\./([^"/]+)/"', lists[0]) if len(lists) == 1 else []
+    marked = re.findall(r'<a href="\.\./([^"/]+)/" aria-current="page"', lists[0]) if len(lists) == 1 else []
+    if linked != ["guides", *guides.FOLDERS] or marked != [folder]:
+        errors.append(f"{path}: the list of guides is incomplete or doesn't mark this page")
+    ids = collections.Counter(re.findall(r'\sid="([^"]*)"', text))
+    errors += [f"{path}: id {i!r} is there {n} times" for i, n in ids.items() if n > 1]
+    toc = re.search(r'<nav class="gtoc".*?</nav>', text, re.S)
+    errors += [f"{path}: 'In this article' leads to no {i!r}"
+               for i in re.findall(r'href="#([^"]*)"', toc[0] if toc else "") if i not in ids]
+print(f"guides: {len(guides.FOLDERS)} pages and the start page, one list")
+
 # The versions of the reference. Every page of a set has the control; an older version's page also asks not to be
 # indexed, says which version it is, and is in neither the search nor the sitemap.
 recorded = {entry["id"]: entry.get("lines", []) for entry in json.load(open(os.path.join(site, "versions.json")))}
@@ -585,7 +605,8 @@ class Home(HTMLParser):
 home = Home()
 home.feed(open(os.path.join(site, "index.html"), encoding="utf-8").read())
 size = lambda rel: os.path.getsize(os.path.join(site, rel))
-for label, value, limit in (("home html", size("index.html"), 40), ("site.css", size("assets/site.css"), 30),
+# site.css: 35 since the Guides section and its list came in.
+for label, value, limit in (("home html", size("index.html"), 40), ("site.css", size("assets/site.css"), 35),
                             ("site.js", size("assets/site.js"), 4),
                             ("hero pictures (480 WebP)", sum(map(size, home.hero)), 150),
                             ("everything Home loads (960 WebP)", size("index.html") + sum(map(size, home.files)), 1229)):

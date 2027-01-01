@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import chrome  # noqa: E402
 import guide  # noqa: E402
+import guides  # noqa: E402
 import holds  # noqa: E402
 import manual  # noqa: E402
 
@@ -396,9 +397,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('<li><b>My normal worlds are older than they were.</b> Steam Cloud may have replaced them. '
                       'See <a href="../steam-cloud/">Steam Cloud and your worlds</a>.</li>', read("help/index.html"))
         self.assertIn("<loc>https://wobbly-cwan.github.io/help/</loc>", read("sitemap.xml"))
-        self.assertIn('<a href="../friends/">Play with friends</a><a href="../two-pcs/">Play on two PCs at home</a>'
-                      '<a href="../steam-cloud/">Steam Cloud and your worlds</a>',
-                      read("parents/index.html"))
+        self.assertIn('<a href="../help/">Help</a><a href="../parents/">For parents</a><a href="../contact/">Contact</a>',
+                      read("parents/index.html").split('aria-label="Footer"')[1])
+        self.assertIn("<loc>https://wobbly-cwan.github.io/guides/</loc>", read("sitemap.xml"))
 
     def test_missing_media_index_fails(self):
         with self.assertRaises(SystemExit):
@@ -627,7 +628,7 @@ class SteamCloudPageTest(unittest.TestCase):
         self.assertEqual(re.findall(r"<h2[^>]*>([^<]*)</h2>", page),
                          ["Which worlds are affected", "Why it happens", "What CWAN does", "Get your worlds back",
                           "Should you turn Steam Cloud on again?"])
-        self.assertEqual(page.split('<h2>Get your worlds back</h2>')[1].split("</ol>")[0].count("<li>"), 7)
+        self.assertEqual(page.split('<h2 id="get-your-worlds-back">Get your worlds back</h2>')[1].split("</ol>")[0].count("<li>"), 7)
         self.assertIn("<code>%USERPROFILE%\\AppData\\LocalLow\\RubberBandGames\\Wobbly Life\\CWAN</code>", page)
 
 
@@ -639,7 +640,7 @@ class WorldsPageTest(unittest.TestCase):
         self.assertIn("<title>Back up and move your worlds: CWAN for Wobbly Life</title>", page)
         ids = re.findall(r'<h[23] id="([^"]+)"', page)
         self.assertEqual(len(ids), len(set(ids)))
-        contents = page.split('<nav aria-label="Contents">')[1].split("</nav>")[0]
+        contents = page.split('<nav class="gcontents" aria-label="On this page">')[1].split("</nav>")[0]
         self.assertEqual(re.findall(r'href="#([^"]+)"', contents), re.findall(r'<h2 id="([^"]+)"', page))
         for anchor in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(f'id="{anchor}"', page)
@@ -652,7 +653,7 @@ class TwoPcsPageTest(unittest.TestCase):
         pages = build.Pages(build.Site(tmp), {}, {}, "", {}, "1")
         page = pages.two_pcs_page()
         self.assertIn("<title>Play on two PCs at home: CWAN for Wobbly Life</title>", page)
-        contents = page.split('<nav aria-label="Contents">')[1].split("</nav>")[0]
+        contents = page.split('<nav class="gcontents" aria-label="On this page">')[1].split("</nav>")[0]
         self.assertEqual(re.findall(r'href="#([^"]+)"', contents), re.findall(r'<h2 id="([^"]+)"', page))
         for anchor in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(f'id="{anchor}"', page)
@@ -764,7 +765,7 @@ class SmallPagesTest(unittest.TestCase):
     def test_install_page_anchors_and_signed_switch(self):
         anchors = ("windows", "windows-warning", "smart-app-control", "linux", "first-start", "steam", "game-pass",
                    "not-found", "pick-mods", "play", "update", "remove-a-mod", "remove-everything", "help",
-                   "get-cwan", "later")
+                   "get-cwan", "later", "normal-game")
         page = self.pages().install_page()
         for anchor in anchors:
             self.assertEqual(page.count(f'id="{anchor}"'), 1, anchor)
@@ -873,6 +874,58 @@ class SmallPagesTest(unittest.TestCase):
         self.assertIn("<loc>https://example.org/a.html</loc>", xml)
         self.assertIn("<loc>https://example.org/install/</loc>", xml)
         self.assertEqual(xml.count("<url>"), 3)
+
+
+class GuidesTest(unittest.TestCase):
+    """The Guides section: one list (guides.py), on every guide, and the guides keep their addresses."""
+    def setUp(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        pages = build.Pages(build.Site(tmp), {}, {"unsigned": True}, "", {}, "1")
+        self.made = {"install": pages.install_page(), "help": pages.help_page(), "console": pages.console_page(),
+                     "friends": pages.friends_page(), "two-pcs": pages.two_pcs_page(), "worlds": pages.worlds_page(),
+                     "steam-cloud": pages.steam_cloud_page(), "parents": pages.parents_page()}
+        self.start = pages.guides_page()
+
+    def side(self, page):
+        self.assertEqual(page.count('<nav class="gside"'), 1)
+        return page.split('<nav class="gside"')[1].split("</nav>")[0]
+
+    def test_every_guide_is_in_the_list_once_and_marks_itself(self):
+        self.assertEqual(sorted(guides.FOLDERS), sorted(self.made))
+        for folder, page in {**self.made, "guides": self.start}.items():
+            side = self.side(page)
+            self.assertEqual(re.findall(r'<a href="\.\./([^"]+)/"', side), ["guides", *guides.FOLDERS])
+            self.assertEqual(re.findall(r'<a href="\.\./([^"]+)/" aria-current="page"', side), [folder])
+            self.assertIn('<a href="../guides/" aria-current="page">Guides</a>', page.split("</header>")[0])
+            self.assertEqual(page.count("<h1"), 1)
+
+    def test_start_page_has_a_line_for_every_guide(self):
+        body = self.start.split("<article")[1].split("</article>")[0]
+        for group, listed in guides.GROUPS:
+            self.assertIn(f">{group}</h2>", body)
+            for folder, name, line in listed:
+                self.assertIn(f'<a href="../{folder}/"><b>{name}</b><span>{line}</span></a>', body)
+
+    def test_in_this_article_leads_to_headings(self):
+        for folder, page in self.made.items():
+            toc = page.split('<nav class="gtoc"')[1].split("</nav>")[0]
+            found = re.findall(r'href="#([^"]+)"', toc)
+            self.assertTrue(found, folder)
+            for ident in found:
+                self.assertEqual(page.count(f'id="{ident}"'), 1, f"{folder}#{ident}")
+
+    def test_old_anchors_stay(self):
+        for folder, anchors in (("parents", "what-it-changes removing the-code windows-warning"),
+                                ("friends", "crossplay-or-steam-workshop"), ("console", "CheatsMenu"),
+                                ("two-pcs", "if-it-doesn-t-work both-pcs"), ("worlds", "steam-cloud")):
+            for ident in anchors.split():
+                self.assertEqual(self.made[folder].count(f'id="{ident}"'), 1, f"{folder}#{ident}")
+
+    def test_headings(self):
+        body, found = guides.headings('<h2>If it doesn\'t work</h2><h2 id="x">A</h2><div id="y"><h2>B</h2>')
+        self.assertEqual(found, [("if-it-doesn-t-work", "If it doesn't work"), ("x", "A"), ("y", "B")])
+        self.assertEqual(body, '<h2 id="if-it-doesn-t-work">If it doesn\'t work</h2><h2 id="x">A</h2><div id="y"><h2>B</h2>')
 
 
 class ChromeTest(unittest.TestCase):

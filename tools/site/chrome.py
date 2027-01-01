@@ -66,7 +66,7 @@ const theme = localStorage.getItem('theme') || 'auto'
 document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
 </script>"""
 
-SECTIONS = [("home", "Home", "index.html"), ("mods", "Mods", "mods/"),
+SECTIONS = [("home", "Home", "index.html"), ("mods", "Mods", "mods/"), ("guides", "Guides", "guides/"),
             ("mod-development", "Mod Development", "mod-development/"), ("contact", "Contact", "contact/")]
 
 SUN = ('<svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" '
@@ -94,8 +94,9 @@ def bar(rel, section, search=""):
 
 
 def footer(rel):
-    links = [(name, rel + href) for _, name, href in SECTIONS]
-    links += [("Install guide", rel + "install/"), ("Help", rel + "help/"), ("Console and commands", rel + "console/"), ("Play with friends", rel + "friends/"), ("Play on two PCs at home", rel + "two-pcs/"), ("Steam Cloud and your worlds", rel + "steam-cloud/"), ("Back up and move your worlds", rel + "worlds/"), ("For parents", rel + "parents/"), ("Download", rel + "install/"), ("GitHub", ORG)]
+    # Short on purpose: every guide is in the Guides section's list (guides.py), not here.
+    links = [("Mods", rel + "mods/"), ("Guides", rel + "guides/"), ("Mod Development", rel + "mod-development/"),
+             ("Help", rel + "help/"), ("For parents", rel + "parents/"), ("Contact", rel + "contact/"), ("GitHub", ORG)]
     nav = "".join(f'<a href="{html.escape(href)}">{name}</a>' for name, href in links)
     return ('<div class="cwan-foot"><div class="cwan-footin">\n'
             f'<div>{wordmark("c", 30)}<p>A fan project for Wobbly Life: a mod manager, a catalog of mods, and tools for mod makers. '

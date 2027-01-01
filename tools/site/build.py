@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import chrome  # noqa: E402
 import guide  # noqa: E402
+import guides  # noqa: E402
 import manual  # noqa: E402
 import previews  # noqa: E402
 import versions  # noqa: E402
@@ -845,25 +846,25 @@ class Pages:
 
         return "\n".join(card(*c) for c in layout)
 
-    def guide_body(self, title, intro, layout):
-        return f"""<section class="guide"><div class="wrap">
-<h1>{title}</h1>
+    def guide_body(self, folder, title, intro, layout):
+        body = f"""<h1>{title}</h1>
 {intro}
 <p class="gtools"><button type="button" class="btn" id="gall" hidden>Open all</button></p>
 <div class="gacc">
 {self.guide_cards(layout)}
 </div>
-{self.guide_script()}
-</div></section>"""
+{self.guide_script()}"""
+        contents = [(anchor, e(name)) for kind, anchor, _, name, _ in layout if kind in ("step", "later")]
+        return guides.frame(folder, body, "guide", contents)
 
     def install_page(self):
-        main = self.guide_body(guide.TITLE, guide.INTRO, guide.LAYOUT)
-        return self.document("../", "home", "How to install CWAN: CWAN for Wobbly Life",
+        main = self.guide_body("install", guide.TITLE, guide.INTRO, guide.LAYOUT)
+        return self.document("../", "guides", "How to install CWAN: CWAN for Wobbly Life",
                              "Step by step: get CWAN on Windows or Linux and add your first mods to Wobbly Life.", main)
 
     def help_page(self):
-        main = self.guide_body(guide.HELP_TITLE, guide.HELP_INTRO, guide.HELP_LAYOUT)
-        return self.document("../", "home", "Help: CWAN for Wobbly Life",
+        main = self.guide_body("help", guide.HELP_TITLE, guide.HELP_INTRO, guide.HELP_LAYOUT)
+        return self.document("../", "guides", "Help: CWAN for Wobbly Life",
                              "What to do when mods or CWAN go wrong, how to send a log, and how to update or remove mods.",
                              main)
 
@@ -872,8 +873,7 @@ class Pages:
 <div id="windows-warning"><h2>The Windows warning</h2>
 <p>CWAN isn't signed yet, so Windows shows a blue warning the first time you start it. The <a href="../install/#windows-warning">step by step guide</a> shows what it looks like and what to press.</p>
 </div>""" if self.config.get("unsigned") else ""
-        main = f"""<section class="parents"><div class="wrap">
-<h1>For parents</h1>
+        body = f"""<h1>For parents</h1>
 <div class="facts">
 <div id="what-it-changes"><h2>What it changes</h2>
 <p><b>Steam:</b> CWAN makes a copy of Wobbly Life and puts the mods in the copy. The game Steam installed stays as it was. The copy starts with a copy of your saved worlds, and after that the two are kept apart.</p>
@@ -892,9 +892,9 @@ class Pages:
 <h2>Who makes it</h2>
 <p>CWAN and these mods are made by fans. They are not made or supported by RubberBandGames, the makers of Wobbly Life.</p>
 <h2>Talk to us</h2>
-<p>A question, or something wrong? <a href="../contact/">Go to Contact</a>.</p>
-</div></section>"""
-        return self.document("../", "parents", "For parents: CWAN for Wobbly Life",
+<p>A question, or something wrong? <a href="../contact/">Go to Contact</a>.</p>"""
+        main = guides.frame("parents", body, "gparents")
+        return self.document("../", "guides", "For parents: CWAN for Wobbly Life",
                              "What CWAN changes on your computer, how to remove it, and where its code is.", main)
 
     def contact_page(self):
@@ -992,8 +992,7 @@ class Pages:
             f'<h2 id="{e(g["id"])}">{e(g["title"])}</h2>\n' + self.command_table(
                 ("Command", "What it does", "Needs cheats", "Who it affects"),
                 [(r["type"], r["what"], r["cheats"], r["who"]) for r in g["rows"]]) for g in self.commands)
-        main = f"""<section class="guide"><div class="wrap mbody">
-<h1>Console and commands</h1>
+        body = f"""<h1>Console and commands</h1>
 <p class="intro">The console is a window in the game where you type commands. It's made for PC, and has nothing to do with game consoles such as Xbox or PlayStation.</p>
 <h2>Open it</h2>
 <ol>
@@ -1017,14 +1016,13 @@ class Pages:
 <li>Names with spaces go in quotes: <code>config "My Mod" Rules.Name "Big Bob"</code>.</li>
 <li>In split screen, add <code>p2</code>, <code>p3</code> or <code>p4</code> at the end to run a command as that player.</li>
 <li>Online, the host decides what's allowed. Friends without mods have no console.</li>
-</ul>
-</div></section>"""
-        return self.document("../", "console", "Console and commands: CWAN for Wobbly Life",
+</ul>"""
+        main = guides.frame("console", body, "guide mbody")
+        return self.document("../", "guides", "Console and commands: CWAN for Wobbly Life",
                              "How to open the console in Wobbly Life with mods, and the commands you can type.", main)
 
     def steam_cloud_page(self):
-        main = r"""<section class="guide"><div class="wrap mbody">
-<h1>Steam Cloud and your worlds</h1>
+        body = r"""<h1>Steam Cloud and your worlds</h1>
 <p class="intro">Steam Cloud keeps a copy of your normal Wobbly Life worlds online, so you can play them on more than one computer. Sometimes it puts older worlds over newer ones. This page is about Wobbly Life from Steam. The Xbox app doesn't use Steam Cloud.</p>
 <h2>Which worlds are affected</h2>
 <p>Only your normal worlds, the ones you see when you start the game from Steam. Steam Cloud doesn't sync the worlds in your modded instance.</p>
@@ -1055,21 +1053,21 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p><b>More than one computer:</b> first check that the computer you're on has the right worlds. When you turn Steam Cloud on, its worlds go online and can replace the ones on your other computers.</p>
 <p><b>Several Windows accounts with the same Steam account:</b> leave it off for Wobbly Life, and check the setting in every Windows account. Everyone then keeps their own worlds, but they no longer travel to other computers.</p>
 <p>To make your own copies of your modded worlds, or to move them to another computer, see <a href="../worlds/">Back up and move your worlds</a>.</p>
-<p>Something else wrong? See the <a href="../help/">Help page</a>.</p>
-</div></section>"""
-        return self.document("../", "steam-cloud", "Steam Cloud and your worlds: CWAN for Wobbly Life",
+<p>Something else wrong? See the <a href="../help/">Help page</a>.</p>"""
+        main = guides.frame("steam-cloud", body, "guide mbody")
+        return self.document("../", "guides", "Steam Cloud and your worlds: CWAN for Wobbly Life",
                              "Why your normal worlds can change, where CWAN keeps backups, and how to get your worlds back.",
                              main)
 
     def worlds_page(self):
-        main = f'<section class="guide"><div class="wrap mbody">\n{worlds.BODY}\n</div></section>'
-        return self.document("../", "worlds", f"{worlds.TITLE}: CWAN for Wobbly Life",
+        main = guides.frame("worlds", worlds.BODY, "guide mbody")
+        return self.document("../", "guides", f"{worlds.TITLE}: CWAN for Wobbly Life",
                              "Back up your modded Wobbly Life worlds, restore them, copy them and move them to another computer.",
                              main)
 
     def two_pcs_page(self):
-        main = f'<section class="guide"><div class="wrap mbody">\n{twopcs.BODY}\n</div></section>'
-        return self.document("../", "two-pcs", f"{twopcs.TITLE}: CWAN for Wobbly Life",
+        main = guides.frame("two-pcs", twopcs.BODY, "guide mbody")
+        return self.document("../", "guides", f"{twopcs.TITLE}: CWAN for Wobbly Life",
                              "Play Football and Hide and seek in Wobbly Life on two PCs at home, with one Steam account.",
                              main)
 
@@ -1094,8 +1092,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
                                       "The Custom Multiplayer Game window, with the settings of the installed mods")
         code_host = self.friends_picture("invite-code-host", "The screen with the invite code")
         code_friend = self.friends_picture("invite-code-friend", "The screen where a friend types the invite code")
-        main = f"""<section class="guide"><div class="wrap mbody">
-<h1>Play with friends</h1>
+        body = f"""<h1>Play with friends</h1>
 <p class="intro">You host the game on your PC and your friends join you. With most mods, only you need to install anything.</p>
 <p>Two PCs in one home and one Steam account? See <a href="../two-pcs/">Play on two PCs at home</a>.</p>
 <h2>Who can join?</h2>
@@ -1154,10 +1151,13 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p>Something not working? See the <a href="../help/">Help page</a>.</p>
 <h2>What we've tested</h2>
 <p>Kicking, banning and Tag are tested, with two PCs in one home.</p>
-<p>When you host from Steam, these aren't tested yet: playing over the internet, Steam invites, more than one other PC, a full game of 16, and console players. We expect most of this to work, but try it with one friend first.</p>
-</div></section>"""
-        return self.document("../", "friends", "Play with friends: CWAN for Wobbly Life",
+<p>When you host from Steam, these aren't tested yet: playing over the internet, Steam invites, more than one other PC, a full game of 16, and console players. We expect most of this to work, but try it with one friend first.</p>"""
+        main = guides.frame("friends", body, "guide mbody")
+        return self.document("../", "guides", "Play with friends: CWAN for Wobbly Life",
                              "How to host a modded Wobbly Life game, who can join, and what to install.", main)
+
+    def guides_page(self):
+        return self.document("../", "guides", f"{guides.TITLE}: CWAN for Wobbly Life", guides.INTRO, guides.start_page())
 
     def not_found_page(self, base):
         """GitHub serves this at any depth, so its links start at the site root."""
@@ -1331,6 +1331,7 @@ def build(meta, media, out, base="/", manuals=None, strict=False):
     if note:
         print(note)
     site.write("index.html", pages.page())
+    site.write("guides/index.html", pages.guides_page())
     site.write("install/index.html", pages.install_page())
     site.write("help/index.html", pages.help_page())
     site.write("mods/index.html", pages.mods_index())

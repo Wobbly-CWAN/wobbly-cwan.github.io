@@ -47,7 +47,7 @@ body>header:has(>.cwan-bar){position:sticky;top:0;z-index:1030;height:60px;paddi
 .cwan-panel nav a{display:block;padding:14px 16px;font-size:18px;border-radius:12px}
 .cwan-panel nav a:hover,.cwan-panel nav a[aria-current=page]{background:var(--band)}
 .cwan-panel form.search{margin-top:6px}
-@media (max-width:860px){.cwan-links,.cwan-search{display:none}.cwan-menu{display:block}.cwan-barin{gap:10px}}
+@media (max-width:960px){.cwan-links,.cwan-search{display:none}.cwan-menu{display:block}.cwan-barin{gap:10px}}
 
 /* ----------------------------------------------------------------- footer */
 body>footer:has(>.cwan-foot){display:block;padding:0;margin:0;border:0!important}
@@ -233,8 +233,7 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .make p{margin:0;font-size:1.1rem;max-width:34em}
 
 /* install guide */
-.cwan section.guide{padding-top:32px}
-.cwan .guide .wrap,.cwan .contact .wrap{max-width:760px;overflow-wrap:anywhere}
+.cwan .contact .wrap{max-width:760px;overflow-wrap:anywhere}
 .cwan .guide li,.cwan .contact li{margin-bottom:8px}
 .cwan .guide h3{font-size:1.2rem;margin:20px 0 8px}
 .cwan .guide h4{font:800 1.1rem/1.25 var(--round);margin:18px 0 6px}
@@ -283,15 +282,14 @@ body.cwan{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounde
 .cwan .gmoved p{margin:0}
 @media print{.cwan .gtablist,.cwan .gtools,.cwan .gnextrow{display:none}.cwan .gpanel[hidden]{display:block!important}.cwan .tabbed>.gpanel>.ptitle{display:block}.cwan .gstep{box-shadow:none}}
 
-/* contact, for parents, not found */
-.cwan section.contact,.cwan section.parents,.cwan section.lost{padding-top:32px}
+/* contact, not found */
+.cwan section.contact,.cwan section.lost{padding-top:32px}
 .cwan section.contact{background:var(--band2);border-bottom:3px solid var(--line)}
 .cwan em.soon{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--band);font-style:normal;font-weight:800;font-size:.9rem}
 .cwan .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 32px}
 .cwan .facts>div{min-width:0;padding:16px;background:var(--panel);border:3px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
 .cwan .facts h2{font-size:1.35rem}
 .cwan .facts p{font-size:1.05rem}
-.cwan .parents>.wrap>h2{font-size:1.35rem;margin-top:20px}
 .cwan section.lost{text-align:center;padding-top:72px;padding-bottom:88px}
 .cwan .lost .btns{justify-content:center}
 
@@ -345,6 +343,56 @@ body.cwan{font-size:17px}
 .cwan .mnext a:last-child{margin-left:auto}
 @media (max-width:860px){.cwan .mgrid{grid-template-columns:minmax(0,1fr);gap:12px}.cwan .mside{position:static;max-height:none}}
 @media (prefers-reduced-motion:reduce){html:has(>body.cwan){scroll-behavior:auto}.cwan .btn:hover{transform:none}}
+
+/* ----------------------------------------------------------------- Guides (guides.py)
+   The same measures, widths and marks as Mod Development's pages (templates/cwan/public/main.css): the list from
+   768px up, "In this article" from 1141px up. Below 768px the list is a panel from the left, opened by a button;
+   the popover attribute does that without a script. */
+.cwan section.guides{padding:0 0 48px}
+.cwan .gwrap{display:grid;grid-template-columns:clamp(185px,20%,360px) minmax(0,1fr);gap:0 1rem;align-items:start;max-width:1768px;margin:0 auto;padding:0 12px}
+.cwan .gmain{min-width:0;padding-top:1.6rem}
+.cwan .gmain>article{max-width:760px;overflow-wrap:anywhere}
+.cwan .gbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 .75rem}
+.cwan .guides .crumb{font-size:.875rem}
+.cwan .guides .crumb a{padding:.25rem 0;color:var(--soft);text-decoration:none}
+.cwan .guides .crumb a:hover{color:var(--blue);text-decoration:underline}
+.cwan .gside{font-size:.9375rem;line-height:1.35;color:var(--ink);background:none}
+.cwan .gside ul{list-style:none;margin:0;padding:0}
+.cwan .gside a{display:block;padding:.4rem .5rem;border-radius:8px;color:var(--ink);text-decoration:none}
+.cwan .gside a:hover{text-decoration:underline}
+.cwan .gside a[aria-current=page]{background:var(--band);font-weight:800}
+.cwan .gsgroup{margin:.95rem 0 .2rem;padding:0 .5rem;font:800 1rem/1.3 var(--round)}
+.cwan .gshead,.cwan .gsbtn{display:none}
+.cwan .gtoc{display:none;font-size:14px}
+.cwan .gtoc p{margin:0 0 .5rem;padding:0 0 .5rem;border-bottom:1px solid var(--rule);font:800 .78rem/1.3 var(--round);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.cwan .gtoc ul{list-style:none;margin:0;padding:0}
+.cwan .gtoc a{display:block;padding:.25rem 0;line-height:1.35;color:var(--ink);text-decoration:none}
+.cwan .gtoc a:hover{text-decoration:underline}
+.cwan .gstart h2{font-size:1.35rem;margin:28px 0 10px}
+.cwan .glist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cwan .glist a{display:block;padding:12px 16px;background:var(--panel);border:3px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none}
+.cwan .glist a:hover{background:var(--band2)}
+.cwan .glist b{display:block;font:800 1.1rem/1.3 var(--round);color:var(--blue)}
+.cwan .glist span{display:block;font-size:1rem;color:var(--soft)}
+.cwan .gafter{margin-top:28px}
+.cwan .gparents>h2{font-size:1.35rem;margin-top:20px}
+.cwan .gparents .facts{grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.cwan .gside{display:block;position:sticky;inset:auto;top:calc(60px + 1.6rem);width:auto;height:auto;max-height:calc(100vh - 60px - 1.6rem);margin:1.6rem 0 0;padding:0 .25rem 1rem;border:0;overflow:auto}}
+@media (min-width:992px){.cwan .gwrap{column-gap:3rem}}
+@media (min-width:1141px){.cwan .gwrap{grid-template-columns:clamp(185px,20%,360px) minmax(0,1fr) 230px}.cwan .gtoc{display:block;position:sticky;top:calc(60px + 1.6rem);max-height:calc(100vh - 60px - 1.6rem);margin-top:1.6rem;overflow:auto}.cwan .gcontents{display:none}}
+@media (max-width:767.98px){
+.cwan .gwrap{grid-template-columns:minmax(0,1fr);padding:0 20px}
+.cwan .gbar{flex-direction:column;align-items:flex-start}
+.cwan .gside{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);height:100%;max-height:none;margin:0;padding:12px 16px 24px;border:0;border-right:3px solid var(--rule);background:var(--bg);overflow:auto;font-size:1rem}
+.cwan .gside::backdrop{background:rgba(11,18,38,.55)}
+.cwan .gside a{padding:11px .5rem}
+.cwan .gshead{display:flex;align-items:center;justify-content:space-between;font:800 1.25rem/1.2 var(--round)}
+.cwan .gshead button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.cwan .gsbtn{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.4rem .9rem;border:2px solid var(--ink);border-radius:12px;background:var(--panel);color:var(--ink);font:800 1rem/1.2 var(--round);cursor:pointer}
+html:has(.gside:popover-open){overflow:hidden}
+}
+@supports not selector(:popover-open){@media (max-width:767.98px){.cwan .gsbtn,.cwan .gshead{display:none}.cwan .gside{position:static;width:auto;height:auto;padding:12px 0;border:0}}}
+@media print{.cwan .gside,.cwan .gtoc,.cwan .gbar{display:none}.cwan .gwrap{display:block}}
 
 /* ------------------------------------------- Mod Development's start page */
 article .route{margin:0 0 22px;padding:18px 20px 6px;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}

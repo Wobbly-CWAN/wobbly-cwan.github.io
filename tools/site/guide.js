@@ -88,6 +88,11 @@
   folds.forEach(d => { d.open = false })
   if (!show(wanted(), false, false) && acc.dataset.start !== 'closed') steps[0].open = true   // the browser scrolls to the anchor itself once the page is parsed
   addEventListener('hashchange', () => show(wanted(), true, false))
+  // "In this article": opens the part again when its address is already in the address bar
+  document.addEventListener('click', e => {
+    const link = e.target.closest('.gtoc a')
+    if (link && link.hash === location.hash) show(wanted(), true, false)
+  })
 
   acc.addEventListener('click', e => {
     const link = e.target.closest('a.gnext')

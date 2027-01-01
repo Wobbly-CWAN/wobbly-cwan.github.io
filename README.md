@@ -26,6 +26,8 @@ You need the .NET SDK and Python with `tools/site/requirements.txt`.
 
 A mod whose catalog entry points `resources.manual` at a folder of Markdown in its own GitHub repository gets those pages under `/mods/<id>/manual/`. `build.py --manuals <folder>` makes them from a fetched copy; without it the mod's Manual button goes to GitHub. `manuals_off` in `data/site.yml` turns one mod's pages off.
 
+The player guides (`/install/`, `/friends/` and so on) are made by `tools/site/build.py`. Their list, their order and the Guides start page are in `tools/site/guides.py`; a new guide gets its entry there.
+
 The top bar and footer are defined once, in `tools/site/chrome.py`. After changing them, run `python3 tools/site/build.py --sync-chrome`.
 
 `templates/cwan/layout/_master.tmpl` is a copy of DocFX 2.82.0's `modern` master page with our bar and footer. When you upgrade DocFX, compare it with the new stock file again. Ours differs in four more places: the panel title, the `cwan:toc-top` marker, the `cwan-secnav` button and the `cwan-crumbs` wrapper. The section has one navigation list, `mod-development/toc.yml`.

@@ -5,17 +5,6 @@ TITLE = "Play on two PCs at home"
 BODY = r"""<h1>Play on two PCs at home</h1>
 <p class="intro">Play Football or Hide and seek together on two PCs in the same home. One Steam account is enough for both.</p>
 <p>One PC opens the game. This page calls it the <b>host</b>. The <b>second PC</b> joins it over your home network, by typing the host's address.</p>
-<nav aria-label="Contents"><p><b>On this page</b></p>
-<ul>
-<li><a href="#what-you-need">What you need</a></li>
-<li><a href="#set-up-once">Set up once</a></li>
-<li><a href="#each-time-on-the-host">Each time, on the host</a></li>
-<li><a href="#each-time-on-the-second-pc">Each time, on the second PC</a></li>
-<li><a href="#play">Play</a></li>
-<li><a href="#afterwards">Afterwards</a></li>
-<li><a href="#if-it-doesn-t-work">If it doesn't work</a></li>
-<li><a href="#what-we-ve-tested">What we've tested</a></li>
-</ul></nav>
 <h2 id="what-you-need">What you need</h2>
 <ul>
 <li>Two PCs on the same home network, with Windows or Linux.</li>
