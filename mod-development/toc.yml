@@ -94,6 +94,8 @@
       href: lua-saving.md
     - name: "A whole game: Tag"
       href: lua-mode-tag.md
+    - name: "Doors, lamps and buttons: a clubhouse"
+      href: lua-map-things.md
   - name: Find out and fix
     expanded: true
     items:

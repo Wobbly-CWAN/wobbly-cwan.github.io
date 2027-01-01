@@ -45,6 +45,7 @@ The first four articles explain the basics, and each uses what the ones before i
 | play one game after the other | [One game after the other](lua-vehicles-and-camera.md#one-game-after-the-other) |
 | keep jobs, coins or records for the next time | [A game that remembers its players](lua-saving.md) |
 | <a id="a-full-example-tag"></a>read a finished game and change it | [A whole game: Tag](lua-mode-tag.md) |
+| open doors, switch lamps and use buttons that I placed in Build Mode | [Doors, lamps and buttons: a clubhouse](lua-map-things.md) |
 | <a id="when-something-goes-wrong"></a>find out why a script doesn't work | [When a Lua script doesn't work](lua-testing.md) |
 | repair a pack that was made for 1.0 or 1.1 | [Update a script pack from 1.1 to 1.2](reference/wobblyscript/lua/from-1.1.md) |
 | look up the name of a vehicle | [Vehicle names for Lua scripts](lua-vehicle-names.md) |
@@ -187,11 +188,12 @@ Without the tick the pack still loads. The call then does nothing and gives back
 
 ## Calls from other mods
 
-A mod can give scripts more calls. They come in a **module**. List it under `uses` with its major version, for example `"uses": { "hosttools": 1 }`, and get it in the script with `use("hosttools")`. The host needs that mod too, and some modules have a permission of their own.
+A mod can give scripts more calls. They come in a **module**. List it under `uses` with its major version, for example `"uses": { "mapoverlay.things": 1 }`, and get it in the script with `use("mapoverlay.things")`. The host needs that mod too, and some modules have a permission of their own.
 
+- **Map Overlay** has calls for the doors, lamps and buttons that you placed. [The clubhouse](lua-map-things.md) uses them.
 - **[Host Tools](../mods/hosttools/)** has calls for looking after a game with many players, from version 0.4.0 on. They are in its module `hosttools`: who belongs to the staff, who just gave a thumbs up, and removing somebody from the game.
 
-<!-- WAITS: Host Tools 0.4.0. If it isn't out with WobblyScript 1.2.0, take out its line. Link to Host Tools' list of calls once its manual is on the site. -->
+<!-- WAITS: Host Tools 0.4.0 and Map Overlay 0.4.0. If one of them isn't out with WobblyScript 1.2.0, take out its line; without Map Overlay, use `hosttools` in the example. Link to Host Tools' list of calls once its manual is on the site. -->
 
 ## A key for your command
 

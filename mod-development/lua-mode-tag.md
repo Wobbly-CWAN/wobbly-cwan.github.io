@@ -322,4 +322,4 @@ Put these three lines in its place:
 
 If your copy doesn't start, `ws list` in the console shows why. [When a Lua script doesn't work](lua-testing.md) helps with the rest.
 
-Next: [When a Lua script doesn't work](lua-testing.md), which has a list of things to check before you give your game to friends.
+Next: [Doors, lamps and buttons: a clubhouse](lua-map-things.md), if you play with Build Mode. Otherwise go on to [When a Lua script doesn't work](lua-testing.md), which has a list of things to check before you give your game to friends.
