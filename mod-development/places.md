@@ -116,6 +116,6 @@ if (ModWorld.Kind == WorldKind.Island)
     player.Teleport(this, spot);
 ```
 
-The island, with its interiors and missions, is `WorldKind.Island`, and Space is `WorldKind.Space`. It's `WorldKind.None` while a world loads. When your mod saves a place, save the map with it.
+The island, with its interiors and missions, is `WorldKind.Island`, and Space is `WorldKind.Space`. The game's empty lawn is `WorldKind.Empty`, with toolkit 0.9.0 or newer: [Play in the empty world](game-modes.md#play-in-the-empty-world). It's `WorldKind.None` while a world loads. When your mod saves a place, save the map with it.
 
 To put something at a place, read [Things in the world](world-objects.md). To put a player into a vehicle, see [Put a player into a vehicle](world-objects.md#put-a-player-into-a-vehicle).

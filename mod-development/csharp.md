@@ -23,6 +23,9 @@ A C# mod is a program the game loads when it starts. It can change or add nearly
 | put a player into a vehicle, or swap vehicles | [Put a player into a vehicle](world-objects.md#put-a-player-into-a-vehicle) |
 | make my mod work with friends online | [Multiplayer in a C# mod](multiplayer.md) |
 | let players pay for something | [Let players pay](multiplayer.md#let-players-pay) |
+| make a game mode, or step back while one runs | [Game modes in a C# mod](game-modes.md) |
+| show a clock on the screen | [A clock on the screen](game-modes.md#a-clock-on-the-screen) |
+| take everybody to an empty world | [Play in the empty world](game-modes.md#play-in-the-empty-world) |
 | save a setting or a score | [Saving in a C# mod](saving.md) |
 | use my own pictures and sounds | [Your own pictures and sounds](pictures-and-sounds.md) |
 | use my own shaders or models | [Shaders and bundles](shaders.md) |

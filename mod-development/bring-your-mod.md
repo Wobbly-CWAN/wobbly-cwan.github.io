@@ -95,7 +95,7 @@ If your mod uses [`Config.Bind`](https://docs.bepinex.dev/articles/dev_guide/plu
 Add the toolkit to your project file:
 
 ```xml
-<PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.8.0" />
+<PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.9.0" />
 ```
 
 Use the newest [toolkit release](https://github.com/Wobbly-CWAN/ModdingToolkit/releases/latest). The number is the lowest version your mod accepts. When you raise it, change it in each of these places:
@@ -109,7 +109,7 @@ Use the newest [toolkit release](https://github.com/Wobbly-CWAN/ModdingToolkit/r
 
 ```csharp
 [BepInPlugin("you.mymod", "My Mod", "1.2.0")]
-[BepInDependency("cwan.moddingtoolkit", "0.8.0")]
+[BepInDependency("cwan.moddingtoolkit", "0.9.0")]
 public class Plugin : BaseUnityPlugin
 {
     void Awake()
@@ -129,7 +129,7 @@ Add the toolkit to your entry too:
 depends:
   - name: BepInEx
   - name: ModdingToolkit
-    min_version: 0.8.0
+    min_version: 0.9.0
 ```
 
 Two things to know. The build now puts a `ModdingToolkit.dll` next to yours: leave it out of your zip. And your mod no longer loads without the toolkit. CWAN players always have it. Anyone who installs by hand has to [download it](https://github.com/Wobbly-CWAN/ModdingToolkit/releases/latest) as well: `ModdingToolkit-<version>.zip` for Steam, not the one with `IL2CPP` in its name.
@@ -149,7 +149,7 @@ Replace the whole file with this, keeping your own values:
     <Product>My Mod</Product>
     <Version>1.3.0</Version>
     <BepInExPluginGuid>you.mymod</BepInExPluginGuid>
-    <ToolkitVersion>0.8.0</ToolkitVersion>
+    <ToolkitVersion>0.9.0</ToolkitVersion>
   </PropertyGroup>
   <ItemGroup>
     <GameReference Include="Game;HawkNetworking" />

@@ -331,9 +331,9 @@ private void FixedUpdate() => Things.FixedTick();
 
 Unity calls `FixedUpdate` each time it's about to move everything that has weight.
 
-- [`ModWorld.AreaAt`](xref:ModdingToolkit.ModWorld.AreaAt*) gives the name of the square at a place, or null when it isn't loaded.
+- [`ModWorld.AreaAt`](xref:ModdingToolkit.ModWorld.AreaAt*) gives the name of the square at a place, or null when it isn't loaded. With toolkit 0.9.0 or newer it's also null for a moment when everybody left and somebody comes straight back, because the game is still clearing the old square away. Ask again a little later.
 - A `Rigidbody` with `isKinematic` on ignores gravity and stays where it is. The method changes it only when it has the wrong value.
-- [`Net.IsAuthority`](xref:ModdingToolkit.Net.IsAuthority) is true when you play alone and on the host's PC. On the PC of a friend who joined, the game doesn't keep the list of loaded squares, so `AreaAt` is null everywhere and the ball would never move. Objects with weight don't move by themselves there anyway.
+- [`Net.IsAuthority`](xref:ModdingToolkit.Net.IsAuthority) is true when you play alone and on the host's PC. On the PC of a friend who joined, the game doesn't keep the list of loaded squares, so `AreaAt` is null on the whole island and the ball would never move. Objects with weight don't move by themselves there anyway.
 
 In our test the ball was held while we were away. When we came back it lay at the same height as before, to the centimetre.
 
@@ -460,7 +460,7 @@ ModConsole.Add(mod, "ride", "ride: puts you into the nearest vehicle.", call =>
 });
 ```
 
-- **Who can be seated:** the same people [`Teleport` can move](places.md#move-a-player). The host can seat anybody, also a friend without mods. A friend who joined can't seat anyone.
+- **Who can be seated:** the same people [`Teleport` can move](places.md#move-a-player). The host can seat anybody, vanilla players (who play without mods) too. A friend who joined can't seat anyone.
 - **The seat:** `Driver`, `Passenger`, or `Any`, which is the driver's seat when it's free. The first one in always becomes the driver. To fill a car, seat the driver, wait for `Done`, then seat the passengers.
 - **Go on with `result.Vehicle`.** When somebody gets in, the game may [put a copy in the car's place](#find-it-again), and then your variable holds the old one.
 - [`ModMoveStatus`](xref:ModdingToolkit.ModMoveStatus) lists the answers, such as `SeatTaken`, or `SeatRefused` for a locked vehicle.
@@ -490,7 +490,7 @@ internal static void Swap(Plugin mod, GameObject oldCar, GameObject newCar, floa
 - **Too few seats?** Those without one get out, and `LeftOut` names them. If the swap is refused, everybody still sits in the old vehicle.
 - **Planes** need height and speed: start at least 150 metres above the highest ground ahead. 50 is their top speed, and under 20 they fall.
 
-What we know so far, from the toolkit's own test: it works with one friend who joined, with and without mods. The method above is built and not yet run. A car loses about 2.5 metres a second right after the swap. Somebody who has a menu open during a swap may have to open and close a menu once after getting out before they can walk. We haven't tried it with several friends who joined, with Crossplay or friends on PC Game Pass, with passengers in planes, helicopters or balloons, or with a car on its roof.
+What we know so far, from the toolkit's own test: it works with one friend who joined, with mods or vanilla. The method above is built and not yet run. A car loses about 2.5 metres a second right after the swap. Somebody who has a menu open during a swap may have to open and close a menu once after getting out before they can walk. We haven't tried it with several friends who joined, with Crossplay or friends on PC Game Pass, with passengers in planes, helicopters or balloons, or with a car on its roof.
 
 ## When it doesn't work
 

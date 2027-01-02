@@ -137,7 +137,7 @@ If it isn't there, look for one of these:
 
 | In the log | What to do |
 |---|---|
-| `Could not load [Hello Wobbly 0.1.0] because it has missing dependencies: cwan.moddingtoolkit (v0.8.0 or newer)` | ModdingToolkit is missing or too old. Update it in CWAN |
+| `Could not load [Hello Wobbly 0.1.0] because it has missing dependencies: cwan.moddingtoolkit (v0.9.0 or newer)` | ModdingToolkit is missing or too old. Update it in CWAN |
 | `Skipping [...] because it has a dependency that was not loaded` | Another mod it needs has a problem. Its own line is further up |
 | `Skipping [...] because a newer version exists` | There are two copies of your DLL in `BepInEx/plugins`. Delete the old one |
 | `Skipping type [...] because its version is invalid` | On Steam, `[BepInPlugin]` needs a plain version such as `0.1.0`. BepInEx 5 doesn't accept `0.1.0-beta` |

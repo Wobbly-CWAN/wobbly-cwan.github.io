@@ -79,6 +79,12 @@ Our own mods:
 
 Toolkit 0.8.0 went through its own in-game test on all five. On 1.2 for Steam no check failed. On the others a few did, nearly all because of the test itself. On 1.0 and 0.9 it hosted a game, but nobody has joined one there yet.
 
+Toolkit 0.9.0 hasn't been through that full test yet, only short ones on 1.2, for Steam and for Game Pass. Here is what we know about its new parts on older versions:
+
+- **[Game modes](game-modes.md) and the clock on the screen** haven't been tried on 1.1, 1.0 or 0.9. `ModGameMode.Available` and `ModHud.Available` are false where they can't work.
+- **[The empty world](game-modes.md#play-in-the-empty-world)** ran on 1.0 and 0.9 with a build from before the release. It hasn't been tried on 1.1.
+- **The fix for things that vanish** when everybody leaves a place and somebody comes straight back hasn't been tried on 1.1, 1.0 or 0.9.
+
 Easy Buttons 1.2.0 passed its test on 1.1. On 1.0 and 0.9 most of the test passed. On 1.0, a driver's door sometimes didn't close on the second press. On 0.9, the test couldn't try the driver's door key. That's why those two still say "Read".
 
 In the same test, a world saved on 1.2 opened on 0.9, 1.0 and 1.1. We didn't check whether anything in it was missing, so keep a copy of a world before you open it in an older version.

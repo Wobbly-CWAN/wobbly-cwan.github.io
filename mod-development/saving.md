@@ -50,7 +50,7 @@ private void KeepBest(int score)
 }
 ```
 
-Each world has its own value. It's stored in that world's save folder, so deleting or backing up the world takes it along. [`CanEdit`](xref:ModdingToolkit.WorldConfigFile.CanEdit) is `true` when a world is loaded and this PC is the host, or you play without others.
+Each world has its own value. It's stored in that world's save folder, so deleting or backing up the world takes it along. [`CanEdit`](xref:ModdingToolkit.WorldConfigFile.CanEdit) is `true` when a world is loaded and this PC is the host, or you play without others. In the game's empty world it's `false`.
 
 ## More text for one world
 
@@ -95,5 +95,6 @@ Map Overlay keeps what players build with Build Mode this way. Its file is descr
 | No world is loaded | Not stored. There's no error; the log gets one warning per setting | `Save` returns `false` |
 | You joined someone's game | You read the host's value. What you set is ignored | Nothing is loaded, and `Save` returns `false` |
 | The host doesn't have your mod | It has its default value | Nothing is loaded |
+| You're in the game's [empty world](game-modes.md#what-isnt-saved) | You read the island's value. What you set is ignored, unless the setting allows changes there | Nothing is loaded, and `Save` returns `false` |
 
 Check [`CanEdit`](xref:ModdingToolkit.WorldConfigFile.CanEdit) before you set a world setting, and [`CanSave`](xref:ModdingToolkit.ModWorldStore.CanSave) before you save text. A setting for this PC, made with `BindConfig`, is saved in every one of these situations.

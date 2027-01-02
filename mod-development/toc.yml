@@ -40,6 +40,8 @@
       href: world-objects.md
     - name: Multiplayer in a C# mod
       href: multiplayer.md
+    - name: Game modes in a C# mod
+      href: game-modes.md
     - name: Saving in a C# mod
       href: saving.md
     - name: Your own pictures and sounds

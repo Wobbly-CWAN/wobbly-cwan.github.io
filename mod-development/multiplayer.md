@@ -18,7 +18,7 @@ It assumes you have the project from [Make your first mod](getting-started.md).
 
 ## How multiplayer works
 
-One player starts the game and the others join it. The one who started it is the **host**. The others are **guests**. There's no separate server: the host's PC does that work while the host plays.
+One player starts the game and the others join it. The one who started it is the **host**. The others are **guests**. **Vanilla players** play without mods, and they can join a host who has some. There's no separate server: the host's PC does that work while the host plays.
 
 The world runs on the host's PC: cars, physics, jobs and weather. A guest's PC sends which keys its player presses, and shows what the host's PC sends back.
 
@@ -47,8 +47,8 @@ So the same line of code does different things on different PCs. If your mod pus
 | Your mod changes | Who installs it | Kind |
 |---|---|---|
 | Only your own screen or sound: a clock, a map | Whoever wants it | `Local` |
-| The world, with things the plain game can show: cars, weather, where players are | The host | `Host` |
-| Things the plain game doesn't have: a new object, a new key | Every player | `Everyone` |
+| The world, with things the vanilla game can show: cars, weather, where players are | The host | `Host` |
+| Things the vanilla game doesn't have: a new object, a new key | Every player | `Everyone` |
 
 **All three kinds work online.** `Local` doesn't mean "not for online play".
 
@@ -56,7 +56,7 @@ So the same line of code does different things on different PCs. If your mod pus
 - **`Host`**: the host needs it, the friends who join don't. It can move players, change the weather and set rules for everybody. It can't show guests anything that their own game doesn't have. Read [A mod that only the host installs](#a-mod-that-only-the-host-installs).
 - **`Everyone`**: every player needs it. It can do all of this. It's also the most work, because the copies of your mod have to send each other messages. Read [A mod that everybody installs](#a-mod-that-everybody-installs).
 
-Can't decide between the last two? Think of a friend who joins with the plain game. If their game can already show everything your mod does, make a `Host` mod. If not, make an `Everyone` mod.
+Can't decide between the last two? Think of a vanilla player who joins. If their game can already show everything your mod does, make a `Host` mod. If not, make an `Everyone` mod.
 
 You write the kind above your plugin class, and once more in your `.netkan` file, the one the catalog reads:
 
@@ -136,18 +136,20 @@ namespace Gather
 What it does, from top to bottom:
 
 - **`[TestedGameVersions]`** names the game version the mod was tried on. [Change it to the ones you've tried](game-versions.md#which-versions-should-your-mod-support).
-- **`Update`** runs once per frame on every PC that has the mod. If a guest has it too and presses J, `Net.IsAuthority` is false there and nothing happens. [`IsFreeRoam`](xref:ModdingToolkit.ModWorld.IsFreeRoam) is true in a loaded world, and [`IsTyping`](xref:ModdingToolkit.ModNotify.IsTyping) while somebody writes in the console.
+- **`Update`** runs once per frame on every PC that has the mod. If a guest has it too and presses J, `Net.IsAuthority` is false there and nothing happens. [`IsFreeRoam`](xref:ModdingToolkit.ModWorld.IsFreeRoam) is true on the island and in Space, and [`IsTyping`](xref:ModdingToolkit.ModNotify.IsTyping) while somebody writes in the console.
 - **`CallEverybody`** can wait in the middle, because it's a [coroutine](https://docs.unity3d.com/2022.3/Documentation/Manual/Coroutines.html): `yield return` stops it for three seconds while the game goes on.
 - **[`BannerToAll`](xref:ModdingToolkit.ModNotify.BannerToAll*)** shows the game's own message at the top left, on every PC.
-- **[`Net.Players`](xref:ModdingToolkit.Net.Players)** lists everybody in the game, with and without mods. The host is skipped, and each of the others gets a place in the circle. [`Ground`](xref:ModdingToolkit.ModWorldObjects.Ground*) finds the height of the ground there.
+- **[`Net.Players`](xref:ModdingToolkit.Net.Players)** lists everybody in the game, vanilla players too. The host is skipped, and each of the others gets a place in the circle. [`Ground`](xref:ModdingToolkit.ModWorldObjects.Ground*) finds the height of the ground there.
 - **[`Teleport`](xref:ModdingToolkit.ModPlayer.Teleport*)** moves a player. It takes a moment, because the place may have to load first. When it's over, it calls `Arrived` with the result. A player who is lying stays lying; [`landOnFeet`](places.md#move-a-player) stands them up.
 - **`Arrived`** writes the result to the log. If the move worked, [`ShakeCamera`](xref:ModdingToolkit.ModPlayer.ShakeCamera*) shakes that player's view.
 
 Change `x_cwan_network` in `Gather.netkan` to `host`. To try it with one PC, start split screen: player 2 comes to player 1.
 
-### What players without mods get
+<a id="what-players-without-mods-get"></a>
 
-A guest without mods gets everything the game itself sends. We've seen messages to everybody, moves, respawns, a shaking camera, the game's objects, the time and the weather arrive on a joined PC without ModdingToolkit and without our mods. That PC did have a mod loader and a small test program; a game without any mod loader hasn't been tried yet.
+### What vanilla players get
+
+A vanilla player gets everything the game itself sends. We've seen messages to everybody, moves, respawns, a shaking camera, the game's objects, the time and the weather arrive on a joined PC without ModdingToolkit and without our mods. That PC did have a mod loader and a small test program; a game without any mod loader hasn't been tried yet.
 
 | They get it | How |
 |---|---|
@@ -160,7 +162,7 @@ A guest without mods gets everything the game itself sends. We've seen messages 
 
 | They don't get it | Why |
 |---|---|
-| Text with [`ModNotify.Show`](xref:ModdingToolkit.ModNotify.Show*), questions, windows, map icons | ModdingToolkit draws them, and their PC doesn't have it |
+| Text with [`ModNotify.Show`](xref:ModdingToolkit.ModNotify.Show*), questions, windows, map icons, the [clock on the screen](game-modes.md#players-who-cant-see-it) | ModdingToolkit draws them, and their PC doesn't have it |
 | Your own pictures, sounds and models | The files aren't on their PC |
 | Objects your code builds, such as a cube | Each PC only shows the objects it knows. Theirs doesn't know about yours, but their character can still bump into it, because the host's PC moves the characters |
 | Parts of the game that your code copies on the host's PC, such as a wall of a house | The game only sends networked objects to other PCs. Being part of the game isn't enough |
@@ -196,7 +198,7 @@ private void SellTicket(ModPlayer player)
 }
 ```
 
-- **The player's PC needs toolkit 0.8.0 or newer,** and so does the host's. From a friend with an older one, or without mods, nothing can be taken. [`CanTakeMoney`](xref:ModdingToolkit.ModPlayer.CanTakeMoney) tells you before you offer something. Right after a friend joins, it can be false for a moment.
+- **The player's PC needs toolkit 0.8.0 or newer,** and so does the host's. From a friend with an older one, or a vanilla player, nothing can be taken. [`CanTakeMoney`](xref:ModdingToolkit.ModPlayer.CanTakeMoney) tells you before you offer something. Right after a friend joins, it can be false for a moment.
 - **Only `Done` means paid.** Give nothing for any other answer.
 - **Nobody is asked first.** The player sees a line that says who took how much, so name the price before they buy.
 - **The money is gone.** It doesn't go to the host or to another player.
@@ -204,7 +206,7 @@ private void SellTicket(ModPlayer player)
 
 ## A mod that everybody installs
 
-The example is a lamp that any player can switch on and off. The plain game doesn't have it, so every PC needs the mod to show it. And the host's PC has to decide whether it's on, or two players could see two different lamps.
+The example is a lamp that any player can switch on and off. The vanilla game doesn't have it, so every PC needs the mod to show it. And the host's PC has to decide whether it's on, or two players could see two different lamps.
 
 That takes two messages: one from the guest to the host, and one from the host to everybody.
 
@@ -436,7 +438,7 @@ The console command `net` shows who's in the game. Look at the log on both PCs, 
 |---|---|
 | Nothing happens for a guest | Does the host have the mod, in the same version? Write what `ToHost` gives back to the log: [each answer is explained](xref:ModdingToolkit.ModSendResult) |
 | It happens on the guest's screen only | The guest's PC changed its own copy of the world. Send a message to the host |
-| It happens for the host only | The host's PC never told the others. Is there a `ToClients`? Or is it something [players without mods don't get](#what-players-without-mods-get)? |
+| It happens for the host only | The host's PC never told the others. Is there a `ToClients`? Or is it something [vanilla players don't get](#what-vanilla-players-get)? |
 | It's wrong only for a guest who joined later | Nothing is sent in `PeerJoined`, or it arrives before the world has loaded |
 | Player 2's press counts as player 1's | `Net.LocalPlayers[0]` where the player who pressed should be |
 | The numbers in a message are nonsense | It's read in another order than it was written, or one PC has an older version |
@@ -446,5 +448,6 @@ The console command `net` shows who's in the game. Look at the log on both PCs, 
 ## Where to go next
 
 - [Testing a C# mod](testing.md): two PCs, split screen, both editions.
+- [Game modes in a C# mod](game-modes.md): start a round, and show everybody the time.
 - [Saving in a C# mod](saving.md): what belongs to the host's world, and what to each player.
 - [A message from one PC to another](examples.md#a-message-from-one-pc-to-another): the same thing in a released mod.
