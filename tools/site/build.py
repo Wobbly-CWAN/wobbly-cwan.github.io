@@ -244,6 +244,23 @@ def command_warnings(groups, mods):
             for g in groups if g["id"] in mods and version_key(mods[g["id"]]["version"]) > version_key(g["version"])]
 
 
+def gamepass_by_needs(ident, catalog, delisted, seen=()):
+    """A mod with no -IL2CPP edition of its own, such as a script pack, that asks for "X or X-IL2CPP" (any_of) and
+    can have everything it needs on PC Game Pass. It is one download for both editions."""
+    depends = catalog[ident].get("depends", [])
+    if ident + TWIN in catalog or ident in seen or not any("any_of" in d for d in depends):
+        return False
+
+    def met(need):
+        if "any_of" in need:
+            return any(met(option) for option in need["any_of"])
+        name = need["name"]
+        return name in catalog and name not in delisted and (
+            name.endswith(TWIN) or gamepass_by_needs(name, catalog, delisted, (*seen, ident)))
+
+    return all(met(d) for d in depends)
+
+
 def modules(meta, config):
     """Every module in the catalog that isn't delisted; a -IL2CPP twin is its mod's Game Pass build."""
     catalog = load_catalog(meta)
@@ -269,7 +286,7 @@ def modules(meta, config):
             print(f"warning: {ident}: no author in the catalog")
         mods[ident] = {
             "id": ident, "name": data["name"], "version": data["version"], "tagline": tagline,
-            "date": max(data.get("release_date", ""), twin.get("release_date", "")), "gamepass": ident + TWIN in catalog,
+            "date": max(data.get("release_date", ""), twin.get("release_date", "")), "gamepass": ident + TWIN in catalog or gamepass_by_needs(ident, catalog, delisted),
             "experimental": bool(data.get("x_cwan_experimental")) or ident in config.get("experimental", []),
             "library": is_helper(ident, catalog, helpers), "devtool": DEVTOOL in data.get("tags", []),
             "steam": not ident.endswith(TWIN),
@@ -1106,7 +1123,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <h2>What to install</h2>
 <ul>
 <li><b>You, the host:</b> <a href="../install/">CWAN</a> and the mods you want. <a href="../mods/hosttools/">Host Tools</a> adds games with up to 16 players (split-screen players count) and a Server window to kick and ban players.</li>
-<li><b>Your friends:</b> nothing, for most mods. That includes Host Tools and Tag.</li>
+<li><b>Your friends:</b> nothing, for most mods. That includes Host Tools and the games below. A player with no mods at all is called a vanilla player.</li>
 <li><b>Everyone:</b> <a href="../mods/helicopterdoors/">Helicopter Doors</a> and <a href="../mods/playableareaexpansion/">Playable Area Expansion</a>, if you use them. Consoles can't have mods, so leave these two out when a console friend joins.</li>
 </ul>
 <h2 id="crossplay-or-steam-workshop">Crossplay or Steam Workshop?</h2>
@@ -1133,9 +1150,9 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p>Without Host Tools, use the game's own <b>Host</b> button, for up to 4 players. The Custom Game button only shows when you have a mod that uses it, such as Host Tools or WobblyScript.</p>
 <p><b>On PC Game Pass,</b> CWAN has Host Tools too, from version 0.4.0 on. One thing hasn't been tried there yet: a script that kicks or bans a player on another PC.</p>
 <h2>Play Tag</h2>
-<p>Install <a href="../mods/wobblyscript/">WobblyScript</a>. In the Custom Game window, choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
+<p>Install <a href="../mods/gamemode-tag/">GameMode-Tag</a> with CWAN. It brings WobblyScript along. CWAN also offers Map Overlay: leave it ticked, because Tag's maps need it. In the Custom Game window, tick Tag under "Script packs" and every box of Tag's that starts with "Allow", and choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
 <h2>Play Football or Hide and seek</h2>
-<p>These games work with WobblyScript too, and you can vote on which one comes next. <a href="../two-pcs/">Play on two PCs at home</a> shows how to install and start them. So far we've only tried them with two PCs in one home, where the second one joined by the address of the first.</p>
+<p>These games are mods in CWAN too, and with <a href="../mods/serverscript-gamemanager/">ServerScript-GameManager</a> you can vote on which one comes next. <a href="../two-pcs/">Play on two PCs at home</a> shows how to install and start them. So far we've only tried them with two PCs in one home, where the second one joined by the address of the first.</p>
 <h2>Kick or ban a player</h2>
 <p>With Host Tools, press <b>F8</b> to open the Server window.</p>
 <ul>

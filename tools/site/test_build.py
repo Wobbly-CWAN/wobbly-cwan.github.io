@@ -70,6 +70,17 @@ class CatalogTest(unittest.TestCase):
         self.assertTrue(mods["Twin"]["gamepass"])
         self.assertFalse(mods["Old"]["gamepass"])
 
+    def test_any_of_gives_game_pass_without_a_twin(self):
+        either = lambda name: {"any_of": [{"name": name}, {"name": name + "-IL2CPP"}]}
+        self.mod("Pack", "1.0", depends=[either("Twin")])
+        self.mod("Manager", "1.0", depends=[either("Twin"), {"name": "Pack"}])
+        self.mod("SteamNeed", "1.0", depends=[either("Twin"), either("Old")])
+        self.mod("PlainNeed", "1.0", depends=[either("Twin"), {"name": "Twin"}])
+        self.mod("Plain", "1.0", depends=[{"name": "Twin-IL2CPP"}])
+        mods = self.listed()
+        self.assertEqual({i for i, m in mods.items() if m["gamepass"]}, {"Twin", "Pack", "Manager"})
+        self.assertTrue(mods["Pack"]["steam"])
+
     def test_tagline_gap(self):
         self.mod("Old", "1.0", abstract="First sentence. " + "more " * 40)
         self.assertEqual(self.listed()["Old"]["tagline"], "First sentence.")
