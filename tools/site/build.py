@@ -1150,7 +1150,7 @@ Each folder in there belongs to one modded instance. The backups are inside. The
 <p>Without Host Tools, use the game's own <b>Host</b> button, for up to 4 players. The Custom Game button only shows when you have a mod that uses it, such as Host Tools or WobblyScript.</p>
 <p><b>On PC Game Pass,</b> CWAN has Host Tools too, from version 0.4.0 on. One thing hasn't been tried there yet: a script that kicks or bans a player on another PC.</p>
 <h2>Play Tag</h2>
-<p>Install <a href="../mods/gamemode-tag/">GameMode-Tag</a> with CWAN. It brings WobblyScript along. CWAN also offers Map Overlay: leave it ticked, because Tag's maps need it. In the Custom Game window, tick Tag under "Script packs" and every box of Tag's that starts with "Allow", and choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
+<p>If CWAN shows updates, press "Update all" and "Apply changes" first. Then install <a href="../mods/gamemode-tag/">GameMode-Tag</a> with CWAN. It brings WobblyScript along. CWAN also offers Map Overlay: leave it ticked, because Tag's maps need it. In the Custom Game window, tick Tag under "Script packs" and every box of Tag's that starts with "Allow", and choose Tag under <b>Starting game mode</b>. To stop it, press F6, type <code>mode none</code> and press Enter.</p>
 <h2>Play Football or Hide and seek</h2>
 <p>These games are mods in CWAN too, and with <a href="../mods/serverscript-gamemanager/">ServerScript-GameManager</a> you can vote on which one comes next. <a href="../two-pcs/">Play on two PCs at home</a> shows how to install and start them. So far we've only tried them with two PCs in one home, where the second one joined by the address of the first.</p>
 <h2>Kick or ban a player</h2>

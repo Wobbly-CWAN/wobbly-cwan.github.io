@@ -64,7 +64,7 @@ These packs are finished. You can play them, or open their files and see how the
 | [Roleplaying](https://github.com/Wobbly-CWAN/GameMode-Roleplaying/blob/main/packs/roleplaying/README.md) | A small town with coins, burgers and police |
 | [Game Manager](https://github.com/Wobbly-CWAN/ServerScript-GameManager/blob/main/packs/game-manager/README.md) | The players vote on the next game and its map |
 
-Only the host installs them, with CWAN, like any mod. They're on the [Mods page](../mods/) under names that start with `GameMode-`, and Game Manager is `ServerScript-GameManager`. Press **Install**, then **Apply changes**. CWAN adds WobblyScript and WobblyScript-Utilities where a pack needs them.
+Only the host installs them, with CWAN, like any mod. They're on the [Mods page](../mods/) under names that start with `GameMode-`, and Game Manager is `ServerScript-GameManager`. If CWAN shows updates, press **Update all** and **Apply changes** first: with an old Modding Toolkit, installing a pack fails. Then press **Install** and **Apply changes**. CWAN adds WobblyScript and WobblyScript-Utilities where a pack needs them.
 
 Maps need [Map Overlay](../mods/mapoverlay/). Race brings it along. With Football, Tag, Hide and seek and Game Manager, CWAN offers it: leave it ticked. To build a town or a course of your own you also need [Build Mode](../mods/buildmode/).
 
