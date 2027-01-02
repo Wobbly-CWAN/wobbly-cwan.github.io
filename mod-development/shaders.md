@@ -198,7 +198,7 @@ Keep the finished bundle in your mod's repo, because the release build on GitHub
 
 ### Or use the toolkit's script
 
-Toolkit 0.8.0 has [a script](https://github.com/Wobbly-CWAN/ModdingToolkit/tree/v0.8.0/tools/shaders) that does all of this without a project of your own. We run it on Linux and haven't tried it on Windows. Put your `.shader` and `.compute` files in a folder `Shaders` in your mod and run:
+Toolkit 0.9.0 has [a script](https://github.com/Wobbly-CWAN/ModdingToolkit/tree/v0.9.0/tools/shaders) that does all of this without a project of your own. We run it on Linux and haven't tried it on Windows. Put your `.shader` and `.compute` files in a folder `Shaders` in your mod and run:
 
 ```text
 path/to/ModdingToolkit/tools/shaders/build-shaders.sh Shaders Shaders/Built
@@ -206,7 +206,9 @@ path/to/ModdingToolkit/tools/shaders/build-shaders.sh Shaders Shaders/Built
 
 It writes `shaders.2022.3.bundle` and a list of checksums. Later, the same line with `--check` at the end tells you whether a shader has changed since. If your Unity is in another folder than `~/Unity/Hub/Editor/2022.3.62f2`, put `UNITY=<path to the editor program>` in front.
 
-**It leaves the fog versions out.** With it, the stripes shader had 8 variants in its first pass instead of 24. For things that stand in the world, build with the project above. The script is fine for compute shaders, effects over the whole picture, and shaders without fog. It also takes shaders only, no materials or models.
+It takes shaders only, no materials or models. For those, build with the project above.
+
+**Did you build with the script from toolkit 0.8.0?** That one left out the versions for fog and GPU instancing. Get the script from 0.9.0 and build your shaders again. Your mod itself doesn't need toolkit 0.9.0 for this.
 
 ## Load it in your mod
 
@@ -295,7 +297,7 @@ Objects like the ball belong to the world and go when it goes. Textures, meshes 
 | `Method unstripping failed`, on Game Pass | `LoadAllAssets<T>()` in code of your own doesn't work there. Load by type, as [`MaterialsIn`](#materials-and-models) does |
 | **The object is pink** | The shader has an error, is missing, or was destroyed. Look for `Shader error` in `build.log`, and if you open a bundle yourself, check that nothing called `Unload(true)` |
 | The object is invisible | Look at its position and scale first, then its layer, then whether the camera is inside it |
-| It's there, and it ignores fog or shadows | That version of the shader was left out: see below. [The toolkit's script](#the-toolkits-build-script) leaves out fog |
+| It's there, and it ignores fog or shadows | That version of the shader was left out: see below. [The toolkit's script](#the-toolkits-build-script) left out fog before 0.9.0 |
 | Fine in the editor, different in the game | Colour space, or a setting that no material in the bundle uses |
 | Two colours are nearly the same | The stripes are there and you can't see them. Set both colours yourself and look again |
 
