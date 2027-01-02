@@ -8,7 +8,7 @@ On this page you build a race. Each player gets a go-kart at a start place of th
 
 You need to know [areas](lua-places.md#areas) and how [holding players](lua-places.md#hold-players-at-the-start) works. For the flags, read [A ball, two goals and a score](lua-things-and-goals.md) first.
 
-**What friends without mods see:** they sit in their go-kart, are held and let go, and see the banners, the flags and the winner in the camera like everybody else. They need nothing installed.
+**What vanilla players see** (players without any mods): they sit in their go-kart, are held and let go, and see the banners, the flags and the winner in the camera like everybody else. They need nothing installed.
 
 <figure class="cwan-preview"><img src="previews/l03-race-start.jpg" alt="Three red go-karts side by side on a village street, each with a player at the wheel." width="960" height="540" loading="lazy"><figcaption>Each go-kart stands 6 metres from the next one.</figcaption></figure>
 
@@ -48,7 +48,9 @@ This asks the game for a new go-kart at the place, with the player at the wheel.
 
 The kinds are the vehicles in `ws spawnables`, for example `golf_cart` or `speed_boat`. [Vehicle names for Lua scripts](lua-vehicle-names.md) lists them all. A boat needs a place on the water.
 
-Friends without mods see the vehicle and can drive it. That has been tried with a joined player, on land, on water and in the air.
+Vanilla players see the vehicle and can drive it. That has been tried with a joined player, on land, on water and in the air.
+
+**Change without stopping.** From WobblyScript 1.3.0, `player:drive(kind, place, { keep_speed = true })` swaps the vehicle of a player who is driving one from your pack, at the speed they had. [The call's page](reference/wobblyscript/lua.md#player:drive) says when it can't.
 
 **A direction for the place.** A place can have a direction as its fourth number, and the vehicle faces that way. 0 is north and 90 is east. From such a place, `start:right(6)` is 6 metres to the right, `start:forward(8)` is 8 metres ahead, and `start:forward(-8)` is 8 metres behind. The direction stays the same.
 
@@ -83,7 +85,7 @@ The race counts answers instead. `waiting` goes up by one for each accepted orde
 
 ## Hold them until "Go!"
 
-`player:anchor()` without a place holds a player where they are. In a vehicle it holds the vehicle too. `player:release()` lets them go. Friends without mods are held in the same way.
+`player:anchor()` without a place holds a player where they are. In a vehicle it holds the vehicle too. `player:release()` lets them go. Vanilla players are held in the same way.
 
 The script holds each player in `done`, as soon as the game says that they sit. If it waited for all of them first, the first one could already drive off.
 
@@ -206,7 +208,7 @@ end }
 
 Switch **Village race** on under **Mods** in the pause menu, tick both permissions, and load the world again. Start it with `mode race` in the console (F6). You can drive it alone.
 
-**What we tried:** three players on two PCs, the second PC without mods. All of them sat in their go-karts about a second after the start and were held there, and both PCs showed the winner at the end. We haven't checked yet when "Go!" appears on the second PC. A test program put the go-karts at the checkpoints. Nobody has driven the whole way in a real race yet.
+**What we tried:** three players on two PCs, the second PC vanilla. All of them sat in their go-karts about a second after the start and were held there, and both PCs showed the winner at the end. We haven't checked yet when "Go!" appears on the second PC. A test program put the go-karts at the checkpoints. Nobody has driven the whole way in a real race yet.
 
 `racers` holds an entry for each driver, under the player's `id`: the player, the checkpoint they need next, and their laps. `pairs` goes through a table with keys like these, as `ipairs` does through a list. Who got no go-kart has no entry, so the checkpoints ignore them.
 
@@ -220,13 +222,15 @@ A circle has no top and no bottom, so hills and jumps don't matter. An area also
 
 The flags are for the players, because nobody sees an area. Each one stands 5 metres east of its checkpoint. The height in `checkpoints`, the second number, is that of the ground under the flag. For the checkpoint itself it makes no difference. The game loads only the parts of the map near the players, and a flag can't arrive in the other parts. With [`respawn = true`](lua-things-and-goals.md#let-the-game-bring-it-back) each flag waits until somebody is near. When everybody has driven away from it, the game can take it out, and it comes back the same way.
 
+From WobblyScript 1.3.0, [`world.light_column`](reference/wobblyscript/lua.md#world.light_column) can show the next checkpoint with one of the game's columns of light, and `column:ding(player)` plays the game's checkpoint sound.
+
 The race doesn't check whether somebody is still in their go-kart. A player who gets out can go on by foot. If you don't want that, add `or not player.is_seated` to the line with `racer.next ~= number`.
 
 ## Keep the lap on the screen
 
 A banner is gone after a few seconds. `player:status(text)` keeps a line of text at the top of one player's screen until you change it, and `players.status(text)` does that for everyone. `player:status(nil)` takes the line away. The end of the mode does that too.
 
-The line stays only for players who have ModdingToolkit, such as the host. Friends without mods get a banner each time the text changes. When two of them share a PC in split screen, a text for everyone comes as one banner. So use it for something that changes now and then, like a lap or a score, and not for a clock that counts every second.
+The line stays only for players who have ModdingToolkit, such as the host. Vanilla players get a banner each time the text changes. When two of them share a PC in split screen, a text for everyone comes as one banner. So use it for something that changes now and then, like a lap or a score. For a clock, don't set the text every second: from WobblyScript 1.3.0, the option `ends_at` or `started_at` makes the line count by itself.
 
 ## Move the camera, and give it back
 
@@ -236,7 +240,7 @@ The line stays only for players who have ModdingToolkit, such as the host. Frien
 | `player:set_camera("player", other)` | The camera follows another player |
 | `player:set_camera("player")` | Their own camera again |
 
-Each call is for one player. To show something to everyone, go through `players.all()`. Friends without mods get the picture too, which has been tried with a joined player.
+Each call is for one player. To show something to everyone, go through `players.all()`. Vanilla players get the picture too, which has been tried with a joined player.
 
 `at:forward(8)` is 8 metres in front of the winner, in the direction they face. Together with `:offset(0, 3, 0)` the camera stands 3 metres higher and looks back at them.
 
@@ -296,7 +300,7 @@ Switch on all three packs under **Mods** in the pause menu, and tick their permi
 - `modes.all()` is the list of all modes. The script looks through it for one that is running, in case the host has started a game in those 10 seconds.
 - `modes.start` starts a mode, and would end one that is running. It answers `false` and a reason when it can't.
 
-Friends without mods see the banner, and then the next game. Starting a mode from a script has been tried in the game, with a joined player without mods.
+Vanilla players see the banner, and then the next game. Starting a mode from a script has been tried in the game, with a joined vanilla player.
 
 ## Try three changes
 

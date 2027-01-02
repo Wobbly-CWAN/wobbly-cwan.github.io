@@ -4,7 +4,7 @@ title: Roadmap
 
 # Roadmap
 
-Last updated: 30 December 2026.
+Last updated: 2 January 2027.
 
 This page is for you if you'd like to help, or just want to know where things are heading. It isn't a list of promises. We're a small hobby project, and nothing here has a date.
 
@@ -12,7 +12,7 @@ This page is for you if you'd like to help, or just want to know where things ar
 
 1. **Keeping up with the game.** When Wobbly Life gets an update, the mod manager, the Modding Toolkit and the listed mods are brought up to date first. Everything else waits.<br>
    *Why first:* a mod that doesn't start helps nobody.
-2. **A stable Modding Toolkit.** The toolkit is at 0.8 and its calls can still change. We're reviewing all of them, and then 1.0 freezes them, so a mod you write keeps working when the toolkit updates.<br>
+2. **A stable Modding Toolkit.** The toolkit is at 0.10 and its calls can still change. We're reviewing all of them, and then 1.0 freezes them, so a mod you write keeps working when the toolkit updates.<br>
    *Why before the rest:* every C# mod depends on it, ours and yours.
 3. **Stable infrastructure.** The mod manager (a simpler window with pictures and an update queue is being built), the catalog, both editions of the game, a signed Windows app, and this site with its docs.<br>
    *Why before new mods:* players have to be able to install a mod before a new one is worth making.
@@ -47,11 +47,11 @@ Multiplayer mods here go two ways on purpose.
 
 ### Being built: try it and tell us
 
-- **Mods on PC Game Pass.** *State:* the toolkit and a few mods are listed for Game Pass; others build for it and nobody has played them there.<br>*Help that fits:* you have Game Pass, you install a mod's Game Pass zip and report what works.<br>*Start:* [Steam and Game Pass](steam-and-game-pass.md), then the mod's issue tracker.
+- **Mods on PC Game Pass.** *State:* the toolkit and most mods are listed for Game Pass, and some have had little play there.<br>*Help that fits:* you have Game Pass, you install a mod's Game Pass zip and report what works.<br>*Start:* [Steam and Game Pass](steam-and-game-pass.md), then the mod's issue tracker.
 - **Host Tools with real friends.** *State:* released for Steam; tested by programs on two PCs, less by people. Joining from a console hasn't been tried.<br>*Help that fits:* host a game for more than four, with friends on other platforms if you have them, and report.<br>*Start:* [Host Tools](../mods/hosttools/), issues to [its tracker](https://github.com/Wobbly-CWAN/HostTools/issues). Why only the host needs it: [Multiplayer: two roads](#multiplayer-two-roads).
-- **WobblyScript.** *State:* version 1.2 is out, tested by programs more than by people. Joining through a Steam or Xbox invite hasn't been tried.<br>*Help that fits:* install it with CWAN, play Tag with friends and tell us what happens; write a pack and tell us which calls your game mode misses.<br>*Start:* [Lua scripts](lua-scripts.md), issues to [its tracker](https://github.com/Wobbly-CWAN/WobblyScript/issues).
+- **WobblyScript.** *State:* version 1.3 is out, tested by programs more than by people. Joining through a Steam or Xbox invite hasn't been tried.<br>*Help that fits:* install it with CWAN, play Tag with friends and tell us what happens; write a pack and tell us which calls your game mode misses.<br>*Start:* [Lua scripts](lua-scripts.md), issues to [its tracker](https://github.com/Wobbly-CWAN/WobblyScript/issues).
 - **The toolkit's calls, before they freeze.** *State:* being reviewed for 1.0.<br>*Help that fits:* you've written a mod with the toolkit and something felt awkward or missing. Say so now; after 1.0 it's much harder to change.<br>*Start:* [the reference](reference/index.md), then Discussions. Bugs go to the [toolkit's tracker](https://github.com/Wobbly-CWAN/ModdingToolkit/issues).
-- **Script packs in the catalog.** *State:* CWAN 1.36.5-cwan.14 can install them; the first packs aren't in the catalog yet.<br>*Help that fits:* an opinion on how you'd want to find and install a pack.<br>*Start:* Discussions, and [CWAN](https://github.com/Wobbly-CWAN/CWAN).
+- **Game packs.** *State:* Race, Football, Tag, Hide and seek, Roleplaying and Game Manager are in the catalog, tested by programs more than by people.<br>*Help that fits:* play them with friends and say what went wrong, or make a map or a game of your own.<br>*Start:* [Games you can play now](lua-scripts.md#games-you-can-play-now).
 
 Have an idea that isn't here? Mod ideas go in the [Ideas category](https://github.com/orgs/Wobbly-CWAN/discussions/categories/ideas).
 

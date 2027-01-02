@@ -8,7 +8,7 @@ You have an idea for a game to play in Wobbly Life: a race, a football match, a 
 
 Such a file and what belongs to it are called a **script pack**. It is written in Lua, a small programming language that many games use. A pack can have a **game mode**, which the host starts and stops, or something that runs all the time, such as a greeting for everyone who joins.
 
-These pages are for WobblyScript 1.2.0. A pack made for 1.0 or 1.1 has to be [updated](reference/wobblyscript/lua/from-1.1.md) first.
+These pages are for WobblyScript 1.2.0 and newer. A pack made for 1.0 or 1.1 has to be [updated](reference/wobblyscript/lua/from-1.1.md) first.
 
 ## What a script looks like
 
@@ -57,29 +57,32 @@ These packs are finished. You can play them, or open their files and see how the
 
 | Pack | What it is |
 |---|---|
-| [Football](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/football/README.md) | Red against Blue with a big ball, five goals win |
-| [Hide and seek](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/hide-and-seek/README.md) | Whoever is found seeks too |
-| [Race](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/race/README.md) | Through the checkpoints of a course that you build yourself |
-| [Roleplaying](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/roleplaying/README.md) | A small town with coins, burgers and police |
-| [Game manager](https://github.com/Wobbly-CWAN/ScriptPacks/blob/main/packs/game-manager/README.md) | The players vote on the next game |
+| [Race](https://github.com/Wobbly-CWAN/GameMode-Race/blob/main/packs/race/README.md) | Through the checkpoints, on one of seven courses or one you build |
+| [Football](https://github.com/Wobbly-CWAN/GameMode-Football/blob/main/packs/football/README.md) | Red against Blue with a big ball, five goals win |
+| [Tag](https://github.com/Wobbly-CWAN/GameMode-Tag/blob/main/packs/tag/README.md) | Stay away from whoever is "it", on three maps or around the host |
+| [Hide and seek](https://github.com/Wobbly-CWAN/GameMode-HideAndSeek/blob/main/packs/hide-and-seek/README.md) | Whoever is found seeks too, on three maps |
+| [Roleplaying](https://github.com/Wobbly-CWAN/GameMode-Roleplaying/blob/main/packs/roleplaying/README.md) | A small town with coins, burgers and police |
+| [Game Manager](https://github.com/Wobbly-CWAN/ServerScript-GameManager/blob/main/packs/game-manager/README.md) | The players vote on the next game and its map |
 
-Only the host installs them. Each page says how: install WobblyScript with CWAN, and WobblyScript-Utilities if the pack needs it. Race also needs Map Overlay 0.4.0, and Build Mode 0.4.0 to build a course, because it comes without one. Then download the pack's zip from [the releases page](https://github.com/Wobbly-CWAN/ScriptPacks/releases) and unzip it into `CWAN/scripts/`. CWAN can't install packs itself yet.
+Only the host installs them, with CWAN, like any mod. They're on the [Mods page](../mods/) under names that start with `GameMode-`, and Game Manager is `ServerScript-GameManager`. Press **Install**, then **Apply changes**. CWAN adds WobblyScript and WobblyScript-Utilities where a pack needs them.
 
-[Play on two PCs at home](../two-pcs/) goes through all the steps for Football and Hide and seek, from the download to the vote. One Steam account is enough.
+Maps need [Map Overlay](../mods/mapoverlay/). Race brings it along. With Football, Tag, Hide and seek and Game Manager, CWAN offers it: leave it ticked. To build a town or a course of your own you also need [Build Mode](../mods/buildmode/).
 
-All five packs were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or with PC Game Pass hasn't been tried with them yet.
+[Play on two PCs at home](../two-pcs/) goes through all the steps for Football and Hide and seek, up to the vote. One Steam account is enough.
+
+All six packs were tried in the Steam game, with a second PC that joined by the host's address on the same home network. Joining through a Steam invite, with Crossplay or from PC Game Pass hasn't been tried with them yet.
 
 ## Only the host needs the mod
 
-Scripts run on the PC of the host, the one who opened the game. That PC runs the world for everybody, so your friends can join without any mods.
+Scripts run on the PC of the host, the one who opened the game. That PC runs the world for everybody, so your friends can join without any mods. Players like that are called **vanilla players**.
 
 <figure class="dia" id="what-runs-where">
-<svg viewBox="0 0 360 335" role="img" aria-label="The host's PC runs WobblyScript, your script pack and the world. Friends with the plain game and friends with mods both see the result. A C# mod runs on each PC that installed it.">
+<svg viewBox="0 0 360 335" role="img" aria-label="The host's PC runs WobblyScript, your script pack and the world. Vanilla players and friends with mods both see the result. A C# mod runs on each PC that installed it.">
 <rect class="hi" x="10" y="10" width="340" height="84" rx="10"/>
 <text x="24" y="36">The host's PC</text><text class="s" x="24" y="58">WobblyScript and your script pack</text><text class="s" x="24" y="78">The world, for everybody</text>
 <path class="l" d="M92 94V130M268 94V130"/><path class="a" d="M92 144l-7-14h14zM268 144l-7-14h14z"/>
 <rect class="b" x="10" y="146" width="165" height="82" rx="10"/>
-<text x="22" y="170">Friend, no mods</text><text class="s" x="22" y="191">Sees banners, colours</text><text class="s" x="22" y="210">and can be moved</text>
+<text x="22" y="170">Vanilla player</text><text class="s" x="22" y="191">Sees banners, colours</text><text class="s" x="22" y="210">and can be moved</text>
 <rect class="b" x="185" y="146" width="165" height="82" rx="10"/>
 <text x="197" y="170">Friend with mods</text><text class="s" x="197" y="191">Sees the same, and</text><text class="s" x="197" y="210">can type commands</text>
 <rect class="b" x="10" y="252" width="340" height="72" rx="10"/>
@@ -88,7 +91,7 @@ Scripts run on the PC of the host, the one who opened the game. That PC runs the
 <figcaption>A friend can type your pack's commands only if you made them for everyone, and only with ModdingToolkit installed.</figcaption>
 </figure>
 
-**Friends without mods** see the banners, the colours, the things and vehicles that the script puts into the world, and the time and weather it sets. They can be moved, sit in the race's go-karts, join a team and win.
+**Vanilla players** see the banners, the colours, the things and vehicles that the script puts into the world, and the time and weather it sets. They can be moved, sit in the race's go-karts, join a team and win.
 
 **They don't have** the console or the menu with your pack's settings, so the host starts the game and chooses the settings. Don't build a game around typed commands. The few calls that need a mod on the friend's PC are marked **modkit-only** in these pages. [Players without mods](../mods/wobblyscript/manual/players-without-mods/index.html) goes through the calls one by one.
 
@@ -97,7 +100,7 @@ This was tried with a second PC that joined over the local network, without Wobb
 ## What you need
 
 - **Wobbly Life on a PC,** from Steam or PC Game Pass, in game version 1.2.
-- **WobblyScript 1.2.0.** Find [WobblyScript](../mods/wobblyscript/) in CWAN, press Install, then Apply changes. CWAN also installs the mods that it needs.
+- **WobblyScript 1.2.0 or newer.** Find [WobblyScript](../mods/wobblyscript/) in CWAN, press Install, then Apply changes. CWAN also installs the mods that it needs.
 - **A program that edits plain text,** such as Notepad.
 
 The same pack runs on both editions. What differs is the folder it goes into:
@@ -105,7 +108,7 @@ The same pack runs on both editions. What differs is the folder it goes into:
 - **Steam:** the folder of your modded instance, the separate copy of the game that CWAN made for mods.
 - **PC Game Pass:** the game's own folder. There is no copy, because mods go into the game itself.
 
-[Make the folder](lua-first-script.md#make-the-folder) shows how to find it. On PC Game Pass, hosting and Tag were tried with an earlier version. The calls that are new in 1.2 haven't been tried there yet.
+[Make the folder](lua-first-script.md#make-the-folder) shows how to find it. On PC Game Pass, hosting and some packs have been tried on one PC. Not every call has been tried there yet.
 <!-- WAITS: the Game Pass run of the examples (run-handoff.md). Change the last two sentences to what it shows. -->
 
 ## What it can't do
@@ -161,7 +164,7 @@ Each pack has this file. It tells WobblyScript what the pack is before any scrip
 | `id` | yes | The name of the folder. Small letters, digits, `_`, `.` and `-`, beginning with a letter or digit, up to 64 characters |
 | `name` | yes | What the host sees, up to 64 characters |
 | `version` | yes | Your pack's version, 2 to 4 numbers: `0.1.0` |
-| `wobblyscript` | yes | The oldest WobblyScript version that can run it. The calls in these pages need `"1.2"` |
+| `wobblyscript` | yes | The oldest WobblyScript version that can run it. Most calls in these pages need `"1.2"`, and what is new in 1.3 needs `"1.3"` |
 | `modes` | no | The game modes, up to 16, each with an `id` and a `name` |
 | `settings` | no | Up to 12 settings for the host: a `number`, a `toggle` or a `choice`. [Let the host choose a number](lua-first-script.md#let-the-host-choose-a-number) explains them |
 | `permissions` | no | What the host has to allow, see [Permissions](#permissions) |
@@ -191,7 +194,8 @@ Without the tick the pack still loads. The call then does nothing and gives back
 
 A mod can give scripts more calls. They come in a **module**. List it under `uses` with its major version, for example `"uses": { "mapoverlay.things": 1 }`, and get it in the script with `use("mapoverlay.things")`. The host needs that mod too, and some modules have a permission of their own.
 
-- **Map Overlay** has calls for the doors, lamps and buttons that you placed. [The clubhouse](lua-map-things.md) uses them.
+- **Map Overlay** has calls for the doors, lamps and buttons that you placed. [The clubhouse](lua-map-things.md) uses them. With Map Overlay 0.6.0, `mapoverlay.maps` also [loads a map](https://github.com/Wobbly-CWAN/MapOverlay/blob/main/docs/script-calls.md#mapoverlaymapsloadid-string---mapoverlaymapsmap-string), a file with walls and start places, while your game runs.
+- **[WobblyScript-Utilities](../mods/wobblyscript-utilities/)** has calls that games share, in its module `utilities`: a podium, a [vote](https://github.com/Wobbly-CWAN/WobblyScript-Utilities/blob/main/docs/script-calls.md) that players cast by walking into a lane, and a disco floor whose tiles you can light.
 - **[Host Tools](../mods/hosttools/)** has calls for looking after a game with many players, from version 0.4.0 on. They are in its module `hosttools`: who belongs to the staff, who just gave a thumbs up, and removing somebody from the game.
 
 <!-- WAITS: Host Tools 0.4.0 and Map Overlay 0.4.0. If one of them isn't out with WobblyScript 1.2.0, take out its line; without Map Overlay, use `hosttools` in the example. Link to Host Tools' list of calls once its manual is on the site. -->
@@ -223,8 +227,7 @@ Before you send it:
 
 A public GitHub repository with the zip in its releases is a good place for a pack. People can see what changed, and you can link to it in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
-CWAN 1.36.5-cwan.14 and newer can install script packs, but its catalog has none yet. For now, the zip is the way to share one.
-<!-- WAITS: D175, each game mode as a mod of its own in the CWAN catalog. When it is built, replace the paragraph above: how a host installs a game mode with CWAN, and how an author gets one listed. Then add a row "find games to play" to the first table too. -->
+CWAN can also install packs from its catalog, as it does the [games above](#games-you-can-play-now). To get yours listed, see [Get listed](index.md#get-listed). Each of those games has a `netkan` folder in its repository that you can copy from.
 
 ## Adding calls of your own
 

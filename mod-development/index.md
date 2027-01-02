@@ -14,7 +14,7 @@ Already made a mod without our toolkit? You don't need it to be listed. [Bring y
 ## Three tools you'll meet
 
 - **The Modding Toolkit** is our library for C# mods. It gives your mod settings pages, menus, messages and multiplayer, so you don't have to work out how the game does them.
-- **WobblyScript** runs Lua scripts: small text files that make up game modes. Version 1.2 is out. Tag and Vote Kick come with it; Vote Kick also needs Host Tools. [WobblyScript in the catalog](../mods/wobblyscript/)
+- **WobblyScript** runs Lua scripts: small text files that make up game modes. Version 1.3 is out. Tag and Vote Kick come with it; Vote Kick also needs Host Tools. [WobblyScript in the catalog](../mods/wobblyscript/)
 - **Host Tools** is a set of tools for people who host games: lobbies of up to 16 players, kick and ban, announcements, a few house rules. It's built so that only the host needs it, and everyone else joins with the plain game, no mods at all. We've tried it with players joining from Steam and from Game Pass, and not from a console yet. Playing with friends who have the plain game is one of two roads multiplayer takes here, and [the roadmap shows both](roadmap.md#multiplayer-two-roads). [Host Tools in the catalog](../mods/hosttools/)
 
 ## What you need
@@ -53,7 +53,7 @@ The first guide has [the full list](getting-started.md#what-you-need).
 | Share it | Publish a release, add one small file to our catalog, and players install it with CWAN. [Publish your mod](publishing.md), [what we ask and promise](for-authors.md) | Zip the pack's folder and send it; the host unzips it into one folder. CWAN 1.36.5-cwan.14 and newer can install packs, but the catalog has none yet. [Sharing a pack](lua-scripts.md#sharing-a-pack) |
 | Steam and Game Pass | One project builds both. Some game code needs care on Game Pass. [Steam and Game Pass](steam-and-game-pass.md) | The same script on both. [Why](steam-and-game-pass.md#lua-scripts) |
 | After a game update | Can break. The catalog says which game versions your release works on, and [patch groups](examples.md#changing-the-games-own-code-with-a-way-out) keep one broken patch from taking the mod down. [More](steam-and-game-pass.md#after-a-game-update) | A script calls WobblyScript, not the game's own code. When a game update changes that code, WobblyScript is what has to be updated, and a script that uses only its calls should keep working once it is. [Why](lua-scripts.md#what-it-cant-do) |
-| Today | Works. The toolkit is at 0.9, before 1.0, so its calls can still change. [What changed](https://github.com/Wobbly-CWAN/ModdingToolkit/blob/main/CHANGELOG.md), [where it's going](roadmap.md) | Works. Version 1.2 is out; CWAN installs it. [Where it's going](roadmap.md) |
+| Today | Works. The toolkit is at 0.10, before 1.0, so its calls can still change. [What changed](https://github.com/Wobbly-CWAN/ModdingToolkit/blob/main/CHANGELOG.md), [where it's going](roadmap.md) | Works. Version 1.3 is out; CWAN installs it. [Where it's going](roadmap.md) |
 
 **Pick C# if** you want to change how the game looks or works, or add something new to it, and you want anyone to install it with one click. Our own [Disasters](../mods/disasters/) (tornados, floods, tsunamis) and [Easy Buttons](../mods/easybuttons/) (press the red buttons with F) are C# mods.
 
@@ -100,7 +100,7 @@ Multiplayer here goes two ways.
 
 **Start here:** [Lua scripts](lua-scripts.md)
 
-**State:** works today. WobblyScript 1.2 is out, and CWAN installs it.
+**State:** works today. WobblyScript 1.3 is out, and CWAN installs it.
 
 </section>
 
