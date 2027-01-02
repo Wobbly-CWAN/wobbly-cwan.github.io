@@ -7,7 +7,7 @@ the app is unsigned. {next} marks a sentence to read again when the next client
 ships; it never reaches the page.
 """
 
-WRITTEN_FOR = "1.36.5-cwan.13"
+WRITTEN_FOR = "1.36.5-cwan.14"
 
 def version_warning(client_version):
     """The guide quotes one client's buttons. A warning only: the nightly build mustn't stop on a release."""

@@ -17,7 +17,7 @@ BODY = r"""<h1>Play on two PCs at home</h1>
 <h3 id="the-host">The host</h3>
 <ol>
 <li>In CWAN, press "Install" on <a href="../mods/wobblyscript/">WobblyScript</a> and on <a href="../mods/wobblyscript-utilities/">WobblyScript-Utilities</a>, then press "Apply changes".</li>
-<li>CWAN can't install the games themselves yet, so download three zip files from <a href="https://github.com/Wobbly-CWAN/ScriptPacks/releases">the ScriptPacks releases page</a>. Each one is under "Assets" in its own release:
+<li>The games aren't in CWAN's catalog yet, so download three zip files from <a href="https://github.com/Wobbly-CWAN/ScriptPacks/releases">the ScriptPacks releases page</a>. Each one is under "Assets" in its own release:
 <ul>
 <li><b>Football:</b> the file that starts with <code>GameMode-Football</code></li>
 <li><b>Hide and seek:</b> <code>GameMode-HideAndSeek</code></li>

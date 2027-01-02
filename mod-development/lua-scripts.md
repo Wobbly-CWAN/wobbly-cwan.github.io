@@ -223,7 +223,7 @@ Before you send it:
 
 A public GitHub repository with the zip in its releases is a good place for a pack. People can see what changed, and you can link to it in [Discussions](https://github.com/orgs/Wobbly-CWAN/discussions).
 
-CWAN can't install script packs yet, so they aren't in its catalog. For now, the zip is the way to share one.
+CWAN 1.36.5-cwan.14 and newer can install script packs, but its catalog has none yet. For now, the zip is the way to share one.
 <!-- WAITS: D175, each game mode as a mod of its own in the CWAN catalog. When it is built, replace the paragraph above: how a host installs a game mode with CWAN, and how an author gets one listed. Then add a row "find games to play" to the first table too. -->
 
 ## Adding calls of your own
